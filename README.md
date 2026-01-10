@@ -1,46 +1,8 @@
-# CHSM - Hierarchical State Machine (HSM) toolkit
+# C Reactive Framework
 
 :warning: **Experimental code, expect breaking changes.**
 
-The project has two main components:  
-
-- **Cgen**: A straightforward GUI tool for drawing state machines and generating code using Jinja2 templates. [Cgen Documentation](doc/index.md)
-- **CRF (C Reactive Framework)**: A C library providing advanced state machine features, such as event queuing and event deferral.  
-
-## Cgen:
-
-![Cgen](doc/ch1_anatomy_of_a_state_machine/pic/cgen.png)
-
-### Features
-- **Precalculated Transition Paths**: The code generator determines all the functions to be called during a state transition upfront. This ensures that every event is handled in a single pass, avoiding the need for repeated calls to handle events in parent states.  
-- **State Machine Flattening**: The generator simplifies the state hierarchy by retaining only leaf states (states without children), merging parent event handlers into them, and discarding complex states. This approach enables the generation of straightforward and readable `switch-case` code, even for complex hierarchical state machines.
-- **Minimalist Design**: Keeps the interface simple and focused.
-- **No Surprise Policy**: Objects on the drawing move only when you move them or something they're attached to. Lines won't snap to strange positions unexpectedly.  
-- **Standard HTML File Format**: Drawings are saved as standard HTML files, viewable in any browser.  
-- **Language-Independent Code Generation**: Achieved through Jinja templates. [Template design tutorial](doc/ch2_minimal_python_codegen/minimal_python_codegen.md)  
-- **Draw.io Export**: Allows exporting diagrams for broader compatibility.
-- **Job Descriptor-Based Outputs**: Code generation outputs are fully defined in a job descriptor file.
-- **Notes**: Function and signal identifiers can include notes that appear as popups when you hover over them with the mouse.
-
-### Installation
-
-1. Install a recent Python version (minimum supported version: 3.7)
-2. Install dependencies:
-   * eel
-   * docopt
-   * jinja2
-
-   You can install the packages like this:
-   `pip3 install eel docopt jinja2`
-
-### Usage
-1. Clone this repo
-3. Navigate into the **chsm** folder, open a command prompt and run this command:
-   `python3 cgen/chsm_backend.py`
-
-The result should be a new window with a simple state machine already in it.
-
-## CRF:
+A C library providing advanced state machine features, such as event queuing and event deferral.  
 
 CRF (C Reactive Framework) draws significant inspiration from Miro Samek's excellent book, [Practical UML Statecharts in C/C++](http://www.state-machine.com/psicc2/). If you're new to UML statecharts, this book is a great starting point. The first few chapters offer clear explanations of the essential concepts, supported by easy-to-follow examples.
 
