@@ -34,17 +34,17 @@ add_executable(crf_test
                 tsrc/chsm_simple_machine.c
                 tsrc/chsm_simple_machine_functions.c
                 tsrc/chsm_test_simple.c
-                ../src/chsm.c
-                ../src/cvalue.c
-                ../src/cpool.c
-                ../src/cqueue.c
-                ../src/crf.c
-                ../src/cbits.c
+                ../../crf/src/chsm.c
+                ../../crf/src/cvalue.c
+                ../../crf/src/cpool.c
+                ../../crf/src/cqueue.c
+                ../../crf/src/crf.c
+                ../../crf/src/cbits.c
                 )
 
 target_include_directories(crf_test PRIVATE
                 tinc
-                ../inc
+                ../../crf/inc
                 )
 
 
