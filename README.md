@@ -14,7 +14,6 @@ CRF (C Reactive Framework) draws significant inspiration from Miro Samek's excel
 - **Wait-free event queues**: Multi-producer, single-consumer event queues for each state machine.  
 - **Deferred and recalled events**: Support for deferring events and recalling them when needed.  
 - **Interrupt-safe event generation**: Events can be generated and distributed safely from interrupt contexts.  
-- **Event generators**: Built-in support for generating events from "analog" `int32` values and `uint8_t` bitfields.  
 - **Unit testing**: Includes tests using the Unity framework.  
 
 ## Running the tests

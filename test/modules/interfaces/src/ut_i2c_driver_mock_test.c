@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include "unity_fixture.h"
 #include "crf.h"
-#include "cbits.h"
 #include "ut_i2c_driver_mock.h"
 
 TEST_GROUP(i2c_drv_mock);

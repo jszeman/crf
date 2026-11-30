@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include "unity_fixture.h"
 #include "crf.h"
-#include "cbits.h"
 #include "ut_spi_driver_mock.h"
 #include "spi_master.h"
 #include "dac8565.h"

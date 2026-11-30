@@ -9,12 +9,10 @@ const std = @import("std");
 
 /// The framework sources every suite links against.
 const crf_sources = [_][]const u8{
-    "crf/src/cbits.c",
     "crf/src/chsm.c",
     "crf/src/cpool.c",
     "crf/src/cqueue.c",
     "crf/src/crf.c",
-    "crf/src/cvalue.c",
 };
 
 const c_flags = [_][]const u8{
@@ -52,8 +50,6 @@ const suites = [_]Suite{
             "test/crf/tsrc/cqueue_test.c",
             "test/crf/tsrc/chsm_test.c",
             "test/crf/tsrc/crf_test.c",
-            "test/crf/tsrc/cbits_test.c",
-            "test/crf/tsrc/cvalue_test.c",
             "test/crf/tsrc/chsm_test_functions.c",
             "test/crf/tsrc/chsm_test_machine.c",
             "test/crf/tsrc/chsm_test_machine4.c",
