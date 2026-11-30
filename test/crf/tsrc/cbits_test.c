@@ -33,7 +33,7 @@ void send(void *user_param_pv, const cevent_tst *e_pst)
 
     if (e_pst->sig & 0x100)
     {
-        active_bits_u32 |= (1UL << e_pst->sig);
+        active_bits_u32 |= (1UL << (e_pst->sig & 0xff));
     }
     else if (e_pst->sig & 0x200)
     {

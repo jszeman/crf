@@ -17,6 +17,18 @@ CRF (C Reactive Framework) draws significant inspiration from Miro Samek's excel
 - **Event generators**: Built-in support for generating events from "analog" `int32` values and `uint8_t` bitfields.  
 - **Unit testing**: Includes tests using the Unity framework.  
 
+## Running the tests
+
+The unit tests are built with [Zig](https://ziglang.org/) (0.16 or newer); Unity is fetched automatically as a Zig package.
+
+```
+zig build test              # build and run every test suite
+zig build test-crf          # run a single suite (see `zig build --help` for the list)
+zig build test -- -v        # pass arguments to the Unity runner
+```
+
+Framework tests live in `test/crf`, module tests in `test/modules/<module>`.
+
 ## Motivation
 
 After reading [*Practical UML Statecharts in C/C++*](http://www.state-machine.com/psicc2/) (*The Book*), I became convinced of the importance of state machines and reactive code in embedded systems. It also hit me that the only way to keep source code documentation truly up-to-date is to generate the code from the documentation itself. Too often, I've seen beautiful documentation fall out of sync with the code because it was treated as an afterthought—written once the code was *done*. And let's face it, code is rarely *done*. Released? Maybe. But finished? Hardly.

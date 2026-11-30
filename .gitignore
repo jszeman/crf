@@ -3,5 +3,7 @@
 /**/build/*
 !/**/build/.keep
 
-#dependencies
-**/deps/**
+# zig
+.zig-cache/
+zig-out/
+zig-pkg/

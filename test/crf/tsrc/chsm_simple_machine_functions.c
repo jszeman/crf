@@ -1,6 +1,8 @@
 #include "chsm_simple_machine.h"
 #include "chsm_simple_machine_functions.h"
 #include <stdint.h>
+#include <stdio.h>
+#include <string.h>
 
 static void load(simple_sm_tst *self, const char *str)
 {

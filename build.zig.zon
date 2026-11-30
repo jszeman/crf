@@ -1,0 +1,21 @@
+.{
+    .name = .crf,
+    .version = "1.0.0",
+    .fingerprint = 0xc087372a5e825fc,
+    .minimum_zig_version = "0.16.0",
+    .dependencies = .{
+        .unity = .{
+            .url = "https://github.com/ThrowTheSwitch/Unity/archive/67ca5c57c9c50cc1580518cc6f822558c0009b1e.tar.gz",
+            .hash = "N-V-__8AAECuEACYvmzqq3SuChEnMGruQeB3y0hhK9w8hO_z",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "crf",
+        "modules",
+        "test",
+        "LICENSE",
+        "README.md",
+    },
+}
