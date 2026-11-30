@@ -12,6 +12,19 @@
 #include <cqueue.h>
 #include "atomic_ops.h"
 
+/* Preemption points for unit tests.
+ *
+ * A test build defines CQUEUE_TEST_HOOKS and sets cqueue_preempt_hook to
+ * simulate an interrupt arriving at a numbered point inside a queue method.
+ * In normal builds the points compile to nothing.
+ */
+#ifdef CQUEUE_TEST_HOOKS
+void (*cqueue_preempt_hook)(cqueue_tst *self, int point) = NULL;
+#define CQUEUE_PREEMPT(self, point) do { if (cqueue_preempt_hook) cqueue_preempt_hook((self), (point)); } while (0)
+#else
+#define CQUEUE_PREEMPT(self, point) ((void)0)
+#endif
+
 
 /* Thread safety analysis:
  *
@@ -51,7 +64,12 @@ static int32_t cqueue_put(cqueue_tst *self, const cevent_tst *e)
 
 	// 1.
 
-	if (head - self->tail >= self->max)  // 2.
+	/* The cast matters: without it both operands are promoted to int on
+	 * 32-bit targets, and the difference goes negative whenever tail is
+	 * numerically above head (after head wraps forward, or put_left wraps
+	 * tail backward), so a full queue would look like it has room.
+	 */
+	if ((uint16_t)(head - self->tail) >= self->max)  // 2.
 	{
 	    // 3.
 	    self->head = head;
@@ -76,14 +94,33 @@ static int32_t cqueue_put_left(cqueue_tst *self, const cevent_tst *e_pst)
 
 	if (0 == self->max) return -1;
 
-	if ((uint16_t)(self->head - self->tail) >= self->max)
+	/* Main thread only, but an interrupt may call put at any point.
+	 *
+	 * When one slot is free, it is both the next slot at the head end and
+	 * the one in front of tail, so put and put_left compete for it. Claim it
+	 * first by moving tail, then check for space: an interrupt that comes
+	 * after the claim sees the queue as full, and one that came before it
+	 * has already advanced head, so the check below fails and the claim is
+	 * undone. Only tail is written here and put only reads it, so even a
+	 * non-atomic tail-- is safe: an interrupt between its read and write
+	 * sees the old tail, the same as interrupting before the claim.
+	 */
+
+	CQUEUE_PREEMPT(self, 0);
+
+	self->tail--;
+
+	CQUEUE_PREEMPT(self, 1);
+
+	if ((uint16_t)(self->head - self->tail) > self->max)
 	{
+		self->tail++;
         self->fault_cnt++;
 
 		return -1;
 	}
 
-	self->tail--;
+	CQUEUE_PREEMPT(self, 2);
 
 	cevent_ref_cnt_inc(e_pst);
 

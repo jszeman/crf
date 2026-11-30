@@ -743,6 +743,177 @@ TEST(hsm, defer_2)
 	TEST_ASSERT_EQUAL_STRING("s3_l_func ", hsm.log_buff);
 }
 
+/* Number of times e is in q, without removing anything. */
+static int count_in_queue(cqueue_tst *q, const cevent_tst *e)
+{
+	int n = 0;
+
+	for (uint16_t i = q->tail; i != (uint16_t)q->head; i++)
+	{
+		if (q->events[i & q->mask] == e) n++;
+	}
+
+	return n;
+}
+
+/* Position of e in the order the events will be dispatched: the event queue
+ * front to back, then the defer queue (recalled only after the event queue
+ * has been worked through). -1 if e is in neither queue.
+ */
+static int dispatch_position(chsm_tst *hsm_pst, const cevent_tst *e)
+{
+	cqueue_tst *q_apst[2] = {&hsm_pst->event_q_st, &hsm_pst->defer_q_st};
+	int pos = 0;
+
+	for (int qi=0; qi<2; qi++)
+	{
+		cqueue_tst *q = q_apst[qi];
+
+		for (uint16_t i = q->tail; i != (uint16_t)q->head; i++, pos++)
+		{
+			if (q->events[i & q->mask] == e) return pos;
+		}
+	}
+
+	return -1;
+}
+
+/* Checks after a recall that could not move everything:
+ *	- each deferred event is in exactly one queue, with ref_cnt 1 for it,
+ *	- all of them are in the same queue (all or nothing),
+ *	- they will still be dispatched in the order they were deferred.
+ */
+static void check_recall_kept_events(cevent_tst *deferred_ast, const char **name_apc, int count)
+{
+	cqueue_tst *event_q_pst = &hsm.super.event_q_st;
+	cqueue_tst *defer_q_pst = &hsm.super.defer_q_st;
+	int in_defer_q_total = 0;
+	char msg_ac[64];
+
+	for (int i=0; i<count; i++)
+	{
+		int in_event_q = count_in_queue(event_q_pst, &deferred_ast[i]);
+		int in_defer_q = count_in_queue(defer_q_pst, &deferred_ast[i]);
+
+		snprintf(msg_ac, sizeof(msg_ac), "%s: in %d queue(s)", name_apc[i], in_event_q + in_defer_q);
+		TEST_ASSERT_EQUAL_INT_MESSAGE(1, in_event_q + in_defer_q, msg_ac);
+
+		snprintf(msg_ac, sizeof(msg_ac), "%s: ref_cnt", name_apc[i]);
+		TEST_ASSERT_EQUAL_INT_MESSAGE(1, deferred_ast[i].gc_info.ref_cnt, msg_ac);
+
+		in_defer_q_total += in_defer_q;
+
+		if (i > 0)
+		{
+			snprintf(msg_ac, sizeof(msg_ac), "%s dispatched after %s", name_apc[i-1], name_apc[i]);
+			TEST_ASSERT_TRUE_MESSAGE(
+				dispatch_position(&hsm.super, &deferred_ast[i-1]) < dispatch_position(&hsm.super, &deferred_ast[i]),
+				msg_ac);
+		}
+	}
+
+	TEST_ASSERT_TRUE_MESSAGE((0 == in_defer_q_total) || (count == in_defer_q_total),
+		"recall moved only some of the deferred events");
+}
+
+/* recall_into_full_queue:
+ *		Recall when the event queue has room for only some of the deferred
+ *		events. chsm_recall must not lose any of them or move only some:
+ *		they all stay deferred, in order, with their reference counts intact
+ *		so the framework frees them once they are finally dispatched.
+ *
+ *		The events carry a non-zero pool id so the queues maintain their
+ *		reference counts. Nothing frees them here, so no real pool is needed.
+ */
+
+TEST(hsm, recall_into_full_queue)
+{
+	cevent_tst deferred_ast[2] = {
+		{.sig = TEST_SIG_K, .gc_info = {.pool_id = 1}},
+		{.sig = TEST_SIG_L, .gc_info = {.pool_id = 1}},
+	};
+	const char *name_apc[2] = {"K", "L"};
+	cevent_tst filler_st = {.sig = TEST_SIG_A, .gc_info = {.pool_id = 1}};
+	cqueue_tst *event_q_pst = &hsm.super.event_q_st;
+
+	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+
+	chsm_defer(&hsm.super, &deferred_ast[0]);
+	chsm_defer(&hsm.super, &deferred_ast[1]);
+
+	// Leave room for only one of the two deferred events
+	for (int i=0; i<EVENT_QUEUE_SIZE-1; i++)
+	{
+		TEST_ASSERT_EQUAL(0, event_q_pst->put(event_q_pst, &filler_st));
+	}
+
+	chsm_recall(&hsm.super, NULL);
+
+	check_recall_kept_events(deferred_ast, name_apc, 2);
+	TEST_ASSERT_EQUAL_INT(2, count_in_queue(&hsm.super.defer_q_st, &deferred_ast[0]) + count_in_queue(&hsm.super.defer_q_st, &deferred_ast[1]));
+}
+
+/* recall_races_isr_put:
+ *		There is room for every deferred event when the recall starts, but
+ *		an interrupt puts an event into the event queue during the first
+ *		put_left, so the last deferred event no longer fits. The recall has
+ *		to undo the moves it already made: all deferred events back in the
+ *		defer queue, in order, and the interrupt's event kept as well.
+ */
+extern void (*cqueue_preempt_hook)(cqueue_tst *self, int point);
+
+static const cevent_tst	*recall_isr_event_pst;
+static bool				recall_isr_fired_b;
+
+static void recall_simulated_isr(cqueue_tst *q, int point)
+{
+	if ((0 != point) || recall_isr_fired_b) return;
+
+	recall_isr_fired_b = true;
+	TEST_ASSERT_EQUAL(0, q->put(q, recall_isr_event_pst));
+}
+
+TEST(hsm, recall_races_isr_put)
+{
+	cevent_tst deferred_ast[3] = {
+		{.sig = TEST_SIG_K, .gc_info = {.pool_id = 1}},
+		{.sig = TEST_SIG_L, .gc_info = {.pool_id = 1}},
+		{.sig = TEST_SIG_M, .gc_info = {.pool_id = 1}},
+	};
+	const char *name_apc[3] = {"K", "L", "M"};
+	cevent_tst filler_st = {.sig = TEST_SIG_A, .gc_info = {.pool_id = 1}};
+	cevent_tst isr_st = {.sig = TEST_SIG_B, .gc_info = {.pool_id = 1}};
+	cqueue_tst *event_q_pst = &hsm.super.event_q_st;
+
+	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+
+	for (int i=0; i<3; i++)
+	{
+		chsm_defer(&hsm.super, &deferred_ast[i]);
+	}
+
+	// Exactly enough room for the three deferred events
+	for (int i=0; i<EVENT_QUEUE_SIZE-3; i++)
+	{
+		TEST_ASSERT_EQUAL(0, event_q_pst->put(event_q_pst, &filler_st));
+	}
+
+	recall_isr_event_pst = &isr_st;
+	recall_isr_fired_b = false;
+
+	cqueue_preempt_hook = recall_simulated_isr;
+	chsm_recall(&hsm.super, NULL);
+	cqueue_preempt_hook = NULL;
+
+	TEST_ASSERT_TRUE_MESSAGE(recall_isr_fired_b, "preemption point not reached");
+
+	check_recall_kept_events(deferred_ast, name_apc, 3);
+
+	TEST_ASSERT_EQUAL_INT(1, count_in_queue(event_q_pst, &isr_st));
+	TEST_ASSERT_EQUAL_INT(1, isr_st.gc_info.ref_cnt);
+	TEST_ASSERT_EQUAL_UINT16(EVENT_QUEUE_SIZE - 2, (uint16_t)(event_q_pst->head - event_q_pst->tail));
+}
+
 /* history:
  *		Check that we can use function as state title to implement
  *		history functionality.
@@ -982,6 +1153,8 @@ TEST_GROUP_RUNNER(hsm)
 	RUN_TEST_CASE(hsm, init_event_queue);
 	RUN_TEST_CASE(hsm, defer_1);
 	RUN_TEST_CASE(hsm, defer_2);
+	RUN_TEST_CASE(hsm, recall_into_full_queue);
+	RUN_TEST_CASE(hsm, recall_races_isr_put);
 	RUN_TEST_CASE(hsm, sm4_s5_entry);
 	RUN_TEST_CASE(hsm, sm4_s5_k);
 	RUN_TEST_CASE(hsm, sm4_s5_c);

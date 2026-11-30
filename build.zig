@@ -30,8 +30,10 @@ const Suite = struct {
     include_dirs: []const []const u8,
     /// Module tests select their signal class enum via `#include SIGNAL_CLASSES_H`.
     signal_classes: bool = true,
-    /// Extra compiler flags for this suite only.
+    /// Extra compiler flags for this suite's own sources (not the framework).
     extra_flags: []const []const u8 = &.{},
+    /// Macros defined for every source in the suite, framework included.
+    macros: []const []const u8 = &.{},
     /// Disabled suites keep their `test-<name>` step but are left out of `test`.
     enabled: bool = true,
 };
@@ -44,6 +46,8 @@ const suites = [_]Suite{
         // in void functions. GCC only warned about it, clang rejects it by default.
         // Keep it a warning until the code generator template is fixed.
         .extra_flags = &.{"-Wno-error=return-mismatch"},
+        // Lets cqueue_test.c simulate interrupts inside queue methods.
+        .macros = &.{"CQUEUE_TEST_HOOKS"},
         .sources = &.{
             "test/crf/tsrc/main.c",
             "test/crf/tsrc/cpool_test.c",
@@ -269,6 +273,7 @@ pub fn build(b: *std.Build) void {
         for (suite.include_dirs) |dir| mod.addIncludePath(b.path(dir));
         for (unity_include_dirs) |dir| mod.addIncludePath(dir);
         mod.addCMacro("NDEBUG", "1");
+        for (suite.macros) |name| mod.addCMacro(name, "1");
         if (suite.signal_classes) mod.addCMacro("SIGNAL_CLASSES_H", "\"signal_classes.h\"");
         mod.linkLibrary(unity);
 
