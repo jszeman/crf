@@ -136,6 +136,66 @@ TEST(ep, ignore_foreign_event)
 	TEST_ASSERT_FALSE(gc_result_b);
 }
 
+extern void (*cpool_preempt_hook)(cpool_tst *self, int point);
+
+static cevent_tst *isr_kept_pst;
+
+/* An interrupt that takes two blocks, keeps the second one and frees the
+ * first. That puts the block the interrupted cpool_new was about to take
+ * back at the head of the free list, but with a different next block.
+ */
+static void aba_isr(cpool_tst *self, int point)
+{
+	cevent_tst *first_pst;
+
+	(void)point;
+
+	cpool_preempt_hook = NULL; // Interrupts do not nest here
+
+	first_pst = self->new(self);
+	isr_kept_pst = self->new(self);
+	TEST_ASSERT_NOT_NULL(first_pst);
+	TEST_ASSERT_NOT_NULL(isr_kept_pst);
+
+	TEST_ASSERT_TRUE(self->gc(self, first_pst));
+}
+
+/**
+ * An interrupt between reading the next free block and the compare and
+ * swap in cpool_new frees and reallocates blocks so that the head offset
+ * is the same as before (ABA). cpool_new must not install the stale next
+ * block as the head: every block must still be handed out only once.
+ */
+TEST(ep, new_vs_isr_aba)
+{
+	cevent_tst *e[4] = {NULL};
+	int n = 0;
+
+	cpool_init(&pool, buff, 8, 4);
+
+	cpool_preempt_hook = aba_isr;
+	e[n++] = pool.new(&pool);
+	cpool_preempt_hook = NULL;
+
+	TEST_ASSERT_NOT_NULL(e[0]);
+	TEST_ASSERT_NOT_EQUAL(isr_kept_pst, e[0]);
+
+	// The interrupt holds one block, main holds one: two are left.
+	while (n < 4 && (e[n] = pool.new(&pool)))
+	{
+		TEST_ASSERT_NOT_EQUAL_MESSAGE(isr_kept_pst, e[n], "block owned by the interrupt handed out again");
+
+		for (int i = 0; i < n; i++)
+		{
+			TEST_ASSERT_NOT_EQUAL_MESSAGE(e[i], e[n], "block handed out twice");
+		}
+
+		n++;
+	}
+
+	TEST_ASSERT_EQUAL(3, n);
+}
+
 TEST_GROUP_RUNNER(ep)
 {
 	RUN_TEST_CASE(ep, new_1);
@@ -143,6 +203,7 @@ TEST_GROUP_RUNNER(ep)
 	RUN_TEST_CASE(ep, overallocate);
 	RUN_TEST_CASE(ep, reuse_event);
 	RUN_TEST_CASE(ep, ignore_foreign_event);
+	RUN_TEST_CASE(ep, new_vs_isr_aba);
 //	RUN_TEST_CASE(ep, new_1);
 //	RUN_TEST_CASE(ep, new_1);
 //	RUN_TEST_CASE(ep, new_1);

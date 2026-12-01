@@ -31,7 +31,7 @@ struct cpool_tst
 	uint8_t				*pool;	// Pointer to a user allocated buffer
 	uint16_t			esize;	// Unit size of events in the pool
 	uint16_t			ecnt;	// Max number of events in the pool
-	atomic_uint16_t 	head;	// Offset of the first free block
+	atomic_uint32_t 	head;	// Offset of the first free block (low 16 bits) and an ABA tag (high 16 bits), see cpool.c
 
 	void*				(*new)(cpool_tst *self);
 	bool 	    		(*gc)(cpool_tst *self, const cevent_tst *e);

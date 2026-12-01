@@ -35,6 +35,26 @@ bool atomic_compare_exchange_u16(atomic_uint16_t *obj, uint16_t *expected, uint1
 
 }
 
+typedef volatile uint32_t atomic_uint32_t;
+
+bool atomic_compare_exchange_u32(atomic_uint32_t *obj, uint32_t *expected, uint32_t desired)
+{
+  cpu_c28x_disable_interrupts();
+
+  if(*obj == *expected)
+  {
+      *obj = desired;
+      cpu_c28x_enable_interrupts();
+      return true;
+  }
+  else
+  {
+      *expected = *obj;
+      cpu_c28x_enable_interrupts();
+      return false;
+  }
+}
+
   /* atomic_fetch_add_u16:
    * Atomically replaces the value pointed by obj with the result of addition of
    * value to the old value of obj, and returns the value obj held previously.
@@ -42,11 +62,17 @@ bool atomic_compare_exchange_u16(atomic_uint16_t *obj, uint16_t *expected, uint1
    */
 uint16_t atomic_fetch_add_u16(atomic_uint16_t *obj, uint16_t value)
 {
-    atomic_uint16_t tmp = *obj;
+    uint16_t tmp;
 
+    /* The read must be inside the critical section too: an interrupt
+     * between reading and disabling could do its own fetch_add, and both
+     * callers would get the same old value (two cqueue_put calls writing
+     * the same slot).
+     */
     cpu_c28x_disable_interrupts();
 
-    *obj += value;
+    tmp = *obj;
+    *obj = tmp + value;
 
     cpu_c28x_enable_interrupts();
 

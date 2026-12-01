@@ -46,8 +46,8 @@ const suites = [_]Suite{
         // in void functions. GCC only warned about it, clang rejects it by default.
         // Keep it a warning until the code generator template is fixed.
         .extra_flags = &.{"-Wno-error=return-mismatch"},
-        // Lets cqueue_test.c simulate interrupts inside queue methods.
-        .macros = &.{"CQUEUE_TEST_HOOKS"},
+        // Let the tests simulate interrupts inside queue and pool methods.
+        .macros = &.{ "CQUEUE_TEST_HOOKS", "CPOOL_TEST_HOOKS" },
         .sources = &.{
             "test/crf/tsrc/main.c",
             "test/crf/tsrc/cpool_test.c",
