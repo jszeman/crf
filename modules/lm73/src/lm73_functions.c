@@ -167,7 +167,7 @@ void lm73_update_temp(chsm_tst *_self, const cevent_tst *e_pst)
     self->temp_C_i16 = temp_c_i16;
     self->valid_b = true;
     
-    self->super.send(_self, (const cevent_tst *)temp_pst);
+    CRF_EMIT(temp_pst);
 
     if (self->error_counter_u32)
     {

@@ -27,6 +27,7 @@ struct crf_tst
 	void*				(*new_event)(crf_tst *self, uint32_t size, signal_t sig);
 	void				(*publish)(crf_tst *self, const cevent_tst* e);
 	void				(*post)(crf_tst *self, cevent_tst* e, cqueue_tst *q);
+	void				(*emit)(crf_tst *self, chsm_tst *hsm, const cevent_tst* e);
 	bool				(*step)(crf_tst *self);
 	void				(*gc)(crf_tst *self, const cevent_tst* e);
 
@@ -45,7 +46,7 @@ bool crf_init(crf_tst *self , chsm_tst **chsm_ap, cpool_tst *pool_ast, uint16_t 
 #define CRF_POST(event_ptr, queue_ptr) 	crf.post(&crf, (cevent_tst *)event_ptr, (cqueue_tst *)(queue_ptr))
 #define CRF_POST_TO_SELF(event_ptr) 	((cqueue_tst *)(self))->put_left((cqueue_tst *)(self), event_ptr)
 #define CRF_STEP()						crf.step(&crf)
-#define CRF_EMIT(event_ptr)				((chsm_tst *)self)->send((chsm_tst *)self, (const cevent_tst *)event_ptr)
+#define CRF_EMIT(event_ptr)				crf.emit(&crf, (chsm_tst *)self, (const cevent_tst *)(event_ptr))
 #define CRF_GC(event_ptr)				crf.gc(&crf, (cevent_tst *)event_ptr)
 #define CRF_SEND_FUNC(hsm_pst)			((chsm_tst *)hsm_pst)->send
 #define CRF_SIG_VAR(SIGNAL, VAR, E_PST)	TYPEOF(SIGNAL)* VAR = (TYPEOF(SIGNAL)*)E_PST

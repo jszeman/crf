@@ -36,11 +36,29 @@ static void* new_event(crf_tst *self, uint32_t size, signal_t sig)
     return NULL;
 }
 
+/* Reference counting
+ *
+ *      ref_cnt counts the holders of an event: every queue it sits in, plus
+ *      step while the event is being dispatched. A new event starts at 0, so
+ *      the code that created it is its only holder, without being counted.
+ *
+ *      gc frees an event only when nothing holds it. post and emit call it
+ *      after sending, so a new event that no queue accepted (all receivers
+ *      full, or no receivers at all) goes back to its pool instead of
+ *      leaking. An event a handler forwards is still held by step, so a
+ *      failed forward does not free it under the dispatcher.
+ *
+ *      This relies on a sender not touching an event after sending it, and
+ *      on step being the only consumer (bare metal: one main loop, with
+ *      interrupts that only post).
+ */
 static void	gc(crf_tst *self, const cevent_tst* e_pst)
 {
     if (NULL == self->pool_ast) return;
 
     if (0 == e_pst->gc_info.pool_id) return; // Constant (not dinamycally allocated) event.
+
+    if (0 != e_pst->gc_info.ref_cnt) return; // Still queued somewhere, or being dispatched.
 
     self->pool_ast[e_pst->gc_info.pool_id - 1].gc(self->pool_ast+(e_pst->gc_info.pool_id - 1), e_pst);
 
@@ -59,8 +77,16 @@ static void	publish(crf_tst *self, const cevent_tst* e)
 
 static void	post(crf_tst *self, cevent_tst* e, cqueue_tst *q)
 {
-    (void)self;
     q->put(q, e);
+
+    gc(self, e); // Frees a new event the queue did not accept.
+}
+
+static void	emit(crf_tst *self, chsm_tst *hsm_pst, const cevent_tst* e)
+{
+    hsm_pst->send(hsm_pst, e);
+
+    gc(self, e); // Frees a new event no receiver accepted.
 }
 
 static bool	step(crf_tst *self)
@@ -79,12 +105,15 @@ static bool	step(crf_tst *self)
             {
                 event_found_b = true;
 
+                // Hold the event while it is dispatched, so a handler that
+                // forwards it and fails cannot free it.
+                cevent_ref_cnt_inc(e_pst);
+
                 hsm_pst->state_handler_pft(hsm_pst, e_pst);
 
-                if (0 == e_pst->gc_info.ref_cnt)
-                {
-                    gc(self, e_pst);
-                }
+                cevent_ref_cnt_dec(e_pst);
+
+                gc(self, e_pst);
             }
         }
     }
@@ -99,6 +128,7 @@ bool crf_init(crf_tst *self , chsm_tst **chsm_ap, cpool_tst *pool_ast, uint16_t 
     self->new_event = new_event;
     self->publish = publish;
     self->post = post;
+    self->emit = emit;
     self->step = step;
     self->gc = gc;
 

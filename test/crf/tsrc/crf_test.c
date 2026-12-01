@@ -63,7 +63,7 @@ void emit_event(bus_driver_tst *self, const cevent_tst *e_pst)
 
 	e = CRF_NEW(TEST_SIG_READ);
 
-	self->sm.send((chsm_tst *)self, (const cevent_tst *)e);
+	CRF_EMIT(e);
 
 	(void)e_pst;
 }
@@ -298,6 +298,140 @@ TEST(crf, emmit)
 	TEST_ASSERT_EQUAL_STRING("send_read_request start_timer ", dev_driver.log_buff);
 }
 
+/* Allocate small events until the pools run dry, and return how many
+ * there were. Fails the test if the same block is handed out twice,
+ * which is what a double free looks like from the outside.
+ */
+static int drain_pools(void)
+{
+	event_small_tst *e[POOL_CNT * 4 + 1];
+	int n = 0;
+
+	while (n < (int)(sizeof(e) / sizeof(e[0])) && (e[n] = CRF_NEW(TEST_SIG_RECEIVE)))
+	{
+		for (int i = 0; i < n; i++)
+		{
+			TEST_ASSERT_NOT_EQUAL_MESSAGE(e[i], e[n], "a pool block was handed out twice");
+		}
+
+		n++;
+	}
+
+	return n;
+}
+
+static void fill_queue(chsm_tst *hsm_pst)
+{
+	static const cevent_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
+	cqueue_tst *q_pst = &hsm_pst->event_q_st;
+
+	while (0 == q_pst->put(q_pst, &filler_st));
+}
+
+/* post_to_full_queue_frees_event:
+ * A new event that no queue accepts must go back to its pool.
+ */
+TEST(crf, post_to_full_queue_frees_event)
+{
+	event_small_tst *e;
+
+	fill_queue((chsm_tst *)&dev_driver);
+
+	e = CRF_NEW(TEST_SIG_RECEIVE);
+	TEST_ASSERT_NOT_NULL(e);
+
+	CRF_POST(e, &dev_driver);
+
+	TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
+}
+
+/* emit_to_nobody_frees_event:
+ * The default send function delivers to nobody. A new event emitted
+ * through it must go back to its pool.
+ */
+TEST(crf, emit_to_nobody_frees_event)
+{
+	chsm_tst *self = (chsm_tst *)&dev_driver;
+	event_small_tst *e;
+
+	e = CRF_NEW(TEST_SIG_RECEIVE);
+	TEST_ASSERT_NOT_NULL(e);
+
+	CRF_EMIT(e);
+
+	TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
+}
+
+/* emit_to_receiver_keeps_event:
+ * An event that was queued must stay allocated until it is dispatched.
+ */
+TEST(crf, emit_to_receiver_keeps_event)
+{
+	chsm_tst *self = (chsm_tst *)&bus_driver;
+	event_small_tst *e;
+
+	e = CRF_NEW(TEST_SIG_RECEIVE);
+	TEST_ASSERT_NOT_NULL(e);
+
+	CRF_EMIT(e);
+
+	TEST_ASSERT_EQUAL(1, e->e.gc_info.ref_cnt);
+	TEST_ASSERT_EQUAL(POOL_CNT * 4 - 1, drain_pools());
+}
+
+static chsm_result_ten forward_to_dev_driver(chsm_tst *self, const cevent_tst *e_pst)
+{
+	(void)self;
+
+	CRF_POST(e_pst, &dev_driver);
+
+	return C_RES_HANDLED;
+}
+
+/* forward_to_full_queue_frees_once:
+ * A handler forwards the event it is handling, and the forward fails.
+ * The event must be freed exactly once, after the handler returns.
+ */
+TEST(crf, forward_to_full_queue_frees_once)
+{
+	event_small_tst *e;
+
+	fill_queue((chsm_tst *)&dev_driver);
+	bus_driver.sm.state_handler_pft = forward_to_dev_driver;
+
+	e = CRF_NEW(TEST_SIG_RECEIVE);
+	TEST_ASSERT_NOT_NULL(e);
+
+	CRF_POST(e, &bus_driver);
+	CRF_STEP();
+
+	TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
+}
+
+/* forward_keeps_event:
+ * A handler forwards the event it is handling, and the forward succeeds.
+ * The event must stay allocated until the receiver handles it.
+ */
+TEST(crf, forward_keeps_event)
+{
+	static const cevent_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
+	event_small_tst *e;
+
+	// The same step dispatches dev_driver too: give it something else to eat.
+	CRF_POST(&filler_st, &dev_driver);
+
+	bus_driver.sm.state_handler_pft = forward_to_dev_driver;
+
+	e = CRF_NEW(TEST_SIG_RECEIVE);
+	TEST_ASSERT_NOT_NULL(e);
+
+	CRF_POST(e, &bus_driver);
+	CRF_STEP();
+
+	TEST_ASSERT_EQUAL(1, e->e.gc_info.ref_cnt);
+	TEST_ASSERT_EQUAL(POOL_CNT * 4 - 1, drain_pools());
+}
+
 /* sratchpad
  */
 /*TEST(crf, sandbox)
@@ -319,7 +453,12 @@ TEST_GROUP_RUNNER(crf)
 	RUN_TEST_CASE(crf, post);
 	RUN_TEST_CASE(crf, gc_after_post);
 	RUN_TEST_CASE(crf, emmit);
-	
+	RUN_TEST_CASE(crf, post_to_full_queue_frees_event);
+	RUN_TEST_CASE(crf, emit_to_nobody_frees_event);
+	RUN_TEST_CASE(crf, emit_to_receiver_keeps_event);
+	RUN_TEST_CASE(crf, forward_to_full_queue_frees_once);
+	RUN_TEST_CASE(crf, forward_keeps_event);
+
 	//RUN_TEST_CASE(crf, test0);
 	//RUN_TEST_CASE(crf, test0);
 	//RUN_TEST_CASE(crf, test0);
