@@ -2,8 +2,7 @@
 #define CHSM_TEST_FUNCTIONS_H
 
 #include "chsm_test_machine.h"
-#include "chsm.h"
-#include "cevent.h"
+#include "crf.h"
 
 void s_entry(test_hsm_tst *self, const cevent_tst *e_pst);
 void s_exit(test_hsm_tst *self, const cevent_tst *e_pst);

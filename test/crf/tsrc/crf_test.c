@@ -5,10 +5,7 @@
  *      Author: jszeman
  */
 
-#include <chsm.h>
-#include "cevent.h"
-#include "cpool.h"
-#include "cqueue.h"
+#include "crf.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -17,7 +14,6 @@
 #include "bus_driver.h"
 #include "dev_driver.h"
 #include "events.h"
-#include "crf.h"
 
 #include <stdio.h>
 

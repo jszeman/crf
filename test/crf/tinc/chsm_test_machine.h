@@ -1,7 +1,7 @@
 #ifndef CHSM_TEST_MACHINE_H
 #define CHSM_TEST_MACHINE_H
 
-#include "chsm.h"
+#include "crf.h"
 #include <stdbool.h>
 
 #define TEST_HSM_LOG_SIZE 1024

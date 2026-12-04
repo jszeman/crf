@@ -2,7 +2,7 @@
 #define UT_SPI_DRIVER_MOCK_H
 
 #include "crf.h"
-#include "spi_driver_if.h"
+#include "mod/crf_spi_driver_if.h"
 
 #define SPI_MOCK_BUFFER_SIZE    256
 

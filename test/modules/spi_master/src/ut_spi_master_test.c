@@ -13,7 +13,7 @@
 #include "unity_fixture.h"
 #include "crf.h"
 #include "ut_spi_driver_mock.h"
-#include "spi_master.h"
+#include "mod/crf_spi_master.h"
 
 TEST_GROUP(spi_master);
 

@@ -10,8 +10,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdbool.h>
-#include "chsm.h"
-#include "cevent.h"
+#include "crf.h"
 #include "chsm_test_machine.h"
 
 static void load(test_hsm_tst *self, const char *str)

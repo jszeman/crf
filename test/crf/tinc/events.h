@@ -9,7 +9,7 @@
 #define EVENTS_H_
 
 #include <stdint.h>
-#include "cevent.h"
+#include "crf.h"
 
 enum test_events_en
 {

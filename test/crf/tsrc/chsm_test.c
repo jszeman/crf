@@ -5,15 +5,13 @@
  *      Author: jszeman
  */
 
-#include <chsm.h>
-#include "cevent.h"
+#include "crf.h"
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
 #include "unity_fixture.h"
 #include "chsm_test.h"
 #include "chsm_test_machine.h"
-#include "cpool.h"
 
 #include <stdio.h>
 

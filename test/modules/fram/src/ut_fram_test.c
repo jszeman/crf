@@ -13,9 +13,8 @@
 #include "unity_fixture.h"
 #include "crf.h"
 #include "ut_i2c_driver_mock.h"
-#include "i2c_master.h"
-#include "fram.h"
-#include "cevent.h"
+#include "mod/crf_i2c_master.h"
+#include "mod/crf_fram.h"
 
 TEST_GROUP(fram);
 

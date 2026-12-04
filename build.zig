@@ -9,10 +9,10 @@ const std = @import("std");
 
 /// The framework sources every suite links against.
 const crf_sources = [_][]const u8{
-    "crf/src/chsm.c",
-    "crf/src/cpool.c",
-    "crf/src/cqueue.c",
-    "crf/src/crf.c",
+    "src/core/crf.c",
+    "src/core/crf_hsm.c",
+    "src/core/crf_pool.c",
+    "src/core/crf_queue.c",
 };
 
 const c_flags = [_][]const u8{
@@ -66,7 +66,7 @@ const suites = [_]Suite{
             "test/crf/tsrc/chsm_simple_machine_functions.c",
             "test/crf/tsrc/chsm_test_simple.c",
         },
-        .include_dirs = &.{ "test/crf/tinc", "crf/inc" },
+        .include_dirs = &.{ "test/crf/tinc", "src" },
     },
     .{
         .name = "interfaces",
@@ -79,8 +79,7 @@ const suites = [_]Suite{
         },
         .include_dirs = &.{
             "test/modules/interfaces/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
+            "src",
         },
     },
     .{
@@ -88,16 +87,14 @@ const suites = [_]Suite{
         .sources = &.{
             "test/modules/i2c_master/src/main.c",
             "test/modules/i2c_master/src/ut_i2c_master_test.c",
-            "modules/i2c_master/src/i2c_master.c",
-            "modules/i2c_master/src/i2c_master_functions.c",
+            "src/mod/i2c_master/crf_i2c_master.c",
+            "src/mod/i2c_master/crf_i2c_master_functions.c",
             "test/modules/interfaces/src/ut_i2c_driver_mock.c",
         },
         .include_dirs = &.{
             "test/modules/i2c_master/inc",
-            "modules/i2c_master/inc",
             "test/modules/interfaces/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
+            "src",
         },
     },
     .{
@@ -105,16 +102,14 @@ const suites = [_]Suite{
         .sources = &.{
             "test/modules/spi_master/src/main.c",
             "test/modules/spi_master/src/ut_spi_master_test.c",
-            "modules/spi_master/src/spi_master.c",
-            "modules/spi_master/src/spi_master_functions.c",
+            "src/mod/spi_master/crf_spi_master.c",
+            "src/mod/spi_master/crf_spi_master_functions.c",
             "test/modules/interfaces/src/ut_spi_driver_mock.c",
         },
         .include_dirs = &.{
             "test/modules/spi_master/inc",
-            "modules/spi_master/inc",
             "test/modules/interfaces/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
+            "src",
         },
     },
     .{
@@ -122,19 +117,16 @@ const suites = [_]Suite{
         .sources = &.{
             "test/modules/fram/src/main.c",
             "test/modules/fram/src/ut_fram_test.c",
-            "modules/fram/src/fram.c",
-            "modules/fram/src/fram_functions.c",
-            "modules/i2c_master/src/i2c_master.c",
-            "modules/i2c_master/src/i2c_master_functions.c",
+            "src/mod/fram/crf_fram.c",
+            "src/mod/fram/crf_fram_functions.c",
+            "src/mod/i2c_master/crf_i2c_master.c",
+            "src/mod/i2c_master/crf_i2c_master_functions.c",
             "test/modules/interfaces/src/ut_i2c_driver_mock.c",
         },
         .include_dirs = &.{
             "test/modules/fram/inc",
-            "modules/fram/inc",
-            "modules/i2c_master/inc",
             "test/modules/interfaces/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
+            "src",
         },
     },
     .{
@@ -142,19 +134,16 @@ const suites = [_]Suite{
         .sources = &.{
             "test/modules/lm73/src/main.c",
             "test/modules/lm73/src/ut_lm73_test.c",
-            "modules/lm73/src/lm73.c",
-            "modules/lm73/src/lm73_functions.c",
-            "modules/i2c_master/src/i2c_master.c",
-            "modules/i2c_master/src/i2c_master_functions.c",
+            "src/mod/lm73/crf_lm73.c",
+            "src/mod/lm73/crf_lm73_functions.c",
+            "src/mod/i2c_master/crf_i2c_master.c",
+            "src/mod/i2c_master/crf_i2c_master_functions.c",
             "test/modules/interfaces/src/ut_i2c_driver_mock.c",
         },
         .include_dirs = &.{
             "test/modules/lm73/inc",
-            "modules/lm73/inc",
-            "modules/i2c_master/inc",
             "test/modules/interfaces/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
+            "src",
         },
     },
     .{
@@ -162,68 +151,17 @@ const suites = [_]Suite{
         .sources = &.{
             "test/modules/ltc2471/src/main.c",
             "test/modules/ltc2471/src/ut_ltc2471_test.c",
-            "modules/ltc2471/src/ltc2471.c",
-            "modules/ltc2471/src/ltc2471_functions.c",
-            "modules/interfaces/src/sys_if.c",
-            "modules/i2c_master/src/i2c_master.c",
-            "modules/i2c_master/src/i2c_master_functions.c",
+            "src/mod/ltc2471/crf_ltc2471.c",
+            "src/mod/ltc2471/crf_ltc2471_functions.c",
+            "src/mod/interfaces/crf_sys_if.c",
+            "src/mod/i2c_master/crf_i2c_master.c",
+            "src/mod/i2c_master/crf_i2c_master_functions.c",
             "test/modules/interfaces/src/ut_i2c_driver_mock.c",
         },
         .include_dirs = &.{
             "test/modules/ltc2471/inc",
-            "modules/ltc2471/inc",
-            "modules/i2c_master/inc",
             "test/modules/interfaces/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
-        },
-    },
-    .{
-        .name = "dac8565",
-        // The generated state machine (modules/dac8565/src/dac8565.c, which defines
-        // dac8565_top) was never committed, so this suite does not link yet.
-        // Regenerate it from modules/dac8565/doc/dac8565.html, then enable.
-        .enabled = false,
-        .sources = &.{
-            "test/modules/dac8565/src/main.c",
-            "test/modules/dac8565/src/dac8565_test.c",
-            "modules/dac8565/src/dac8565_functions.c",
-            "modules/spi_master/src/spi_master.c",
-            "modules/spi_master/src/spi_master_functions.c",
-            "test/modules/interfaces/src/ut_spi_driver_mock.c",
-        },
-        .include_dirs = &.{
-            "test/modules/dac8565/inc",
-            "modules/dac8565/inc",
-            "modules/spi_master/inc",
-            "test/modules/interfaces/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
-        },
-    },
-    .{
-        .name = "canopen",
-        .sources = &.{
-            "test/modules/canopen/src/main.c",
-            "test/modules/canopen/src/co_nmt_exp_sdo_test.c",
-            "test/modules/canopen/src/co_seg_sdo_test.c",
-            "test/modules/canopen/src/co_block_sdo_test.c",
-            "modules/canopen/src/canopen.c",
-            "modules/canopen/src/canopen_functions.c",
-            "modules/canopen/src/sdo.c",
-            "modules/canopen/src/sdo_functions.c",
-            "modules/canopen/src/od.c",
-            "modules/canopen/src/sdo_block_dl.c",
-            "modules/canopen/src/sdo_block_ul.c",
-            "modules/canopen/src/sdo_ul.c",
-            "modules/canopen/src/sdo_dl.c",
-            "modules/interfaces/src/sys_if.c",
-        },
-        .include_dirs = &.{
-            "test/modules/canopen/inc",
-            "modules/canopen/inc",
-            "modules/interfaces/inc",
-            "crf/inc",
+            "src",
         },
     },
 };

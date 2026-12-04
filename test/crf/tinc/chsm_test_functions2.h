@@ -1,8 +1,7 @@
 #ifndef CHSM_TEST_FUNCTIONS2_H
 #define CHSM_TEST_FUNCTIONS2_H
 
-#include "chsm.h"
-#include "cevent.h"
+#include "crf.h"
 #include "chsm_test_machine.h"
 #include "stdbool.h"
 

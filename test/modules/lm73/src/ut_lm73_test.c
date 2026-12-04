@@ -13,10 +13,9 @@
 #include "unity_fixture.h"
 #include "crf.h"
 #include "ut_i2c_driver_mock.h"
-#include "i2c_master.h"
-#include "lm73.h"
-#include "cevent.h"
-#include "sys_if.h"
+#include "mod/crf_i2c_master.h"
+#include "mod/crf_lm73.h"
+#include "mod/crf_sys_if.h"
 
 TEST_GROUP(lm73);
 

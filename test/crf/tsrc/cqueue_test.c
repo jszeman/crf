@@ -5,7 +5,7 @@
  *      Author: jszeman
  */
 
-#include <cqueue.h>
+#include "crf.h"
 #include <stdint.h>
 #include <string.h>
 #include <stdlib.h>

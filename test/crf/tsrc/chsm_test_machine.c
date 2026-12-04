@@ -1,7 +1,6 @@
 
 #include "chsm_test_machine.h"
-#include "chsm.h"
-#include "cevent.h"
+#include "crf.h"
 
 #include "chsm_test_functions.h"
 

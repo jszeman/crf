@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-#include "i2c_driver_if.h"
+#include "mod/crf_i2c_driver_if.h"
 
 #define I2C_START       0x0100
 #define I2C_STOP        0x0200

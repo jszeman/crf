@@ -4,8 +4,7 @@
 /*Generated with CHSM v0.0.0 at 2022.11.08 20.45.19*/
 
 #include "bus_driver.h"
-#include "chsm.h"
-#include "cevent.h"
+#include "crf.h"
 #include <stdbool.h>
 
 

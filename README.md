@@ -16,6 +16,17 @@ CRF (C Reactive Framework) draws significant inspiration from Miro Samek's excel
 - **Interrupt-safe event generation**: Events can be generated and distributed safely from interrupt contexts.  
 - **Unit testing**: Includes tests using the Unity framework.  
 
+## Using CRF in a project
+
+Add `src` to the include path and compile the sources in `src/core`. Include headers relative to `src`:
+
+```c
+#include "crf.h"
+#include "mod/crf_lm73.h"
+```
+
+Modules live in `src/mod/<module>`: compile the sources of the modules you use. Their public headers sit directly in `src/mod` with a `crf_` prefix, so they do not collide with application headers. IDEs that compile every source under a linked folder (Eclipse-based ones like CCS or STM32CubeIDE) need the unused module folders excluded.
+
 ## Running the tests
 
 The unit tests are built with [Zig](https://ziglang.org/) (0.16 or newer); Unity is fetched automatically as a Zig package.
