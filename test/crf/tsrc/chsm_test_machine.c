@@ -10,32 +10,32 @@
  * State machine 1
  */
 
-static chsm_result_ten s(chsm_tst *self, const cevent_tst  *e_pst);
+static crf_hsm_result_ten s(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
-chsm_result_ten __top__1(chsm_tst *self, const cevent_tst  *e_pst)
+crf_hsm_result_ten __top__1(crf_hsm_tst *self, const crf_event_tst  *e_pst)
 {
     switch(e_pst->sig)
     {
         case C_SIG_INIT:
             s_entry((test_hsm_tst *)self, e_pst);
             s_init((test_hsm_tst *)self, e_pst);
-            return chsm_transition(self, s);
+            return crf_hsm_transition(self, s);
     }
 
-    return chsm_ignored(self);
+    return crf_hsm_ignored(self);
 }
 
-static chsm_result_ten s(chsm_tst *self, const cevent_tst  *e_pst)
+static crf_hsm_result_ten s(crf_hsm_tst *self, const crf_event_tst  *e_pst)
 {
     switch(e_pst->sig)
     {
         case TEST_SIG1:
             s_sig1_handler((test_hsm_tst *)self, e_pst);
-            return chsm_handled(self);
+            return crf_hsm_handled(self);
 
         default:
             break;
     }
 
-    return chsm_ignored(self);
+    return crf_hsm_ignored(self);
 }

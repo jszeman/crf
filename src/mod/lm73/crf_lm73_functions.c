@@ -2,7 +2,7 @@
 #include "mod/crf_lm73.h"
 #include <stdio.h>
 
-void lm73_init(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
 
@@ -13,7 +13,7 @@ void lm73_init(chsm_tst *_self, const cevent_tst *e_pst)
 
     self->t_st.super.sig =      SIG_I2C_WR_TRANSACTION;
     self->t_st.slave_addr_u16 = self->config_st.address_u8;
-    self->t_st.target_q_pst =   (cqueue_tst *)self;
+    self->t_st.target_q_pst =   (crf_queue_tst *)self;
     self->t_st.read_data_pu8 =  self->rx_buff_au8;
     self->t_st.write_data_pu8 = self->tx_buff_au8;
 
@@ -21,7 +21,7 @@ void lm73_init(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Increase the timer counter.*/
-void lm73_1ms_callback(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_1ms_callback(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     lm73_tst*   self = (lm73_tst *)_self;
 
@@ -31,7 +31,7 @@ void lm73_1ms_callback(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Increase the error counter.*/
-void lm73_inc_error_counter(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_inc_error_counter(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     lm73_tst*   self = (lm73_tst *)_self;
 
@@ -41,7 +41,7 @@ void lm73_inc_error_counter(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Try to read the ID register from the LM73 by sending a write-read transaction to the I2C master.*/
-void lm73_read_id(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_read_id(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
 
@@ -54,12 +54,12 @@ void lm73_read_id(chsm_tst *_self, const cevent_tst *e_pst)
     self->rx_buff_au8[0] =      0;
     self->rx_buff_au8[1] =      0;
 
-    self->super.send(_self, (const cevent_tst *)(&self->t_st));
+    self->super.send(_self, (const crf_event_tst *)(&self->t_st));
 
     (void)e_pst;
 }
 
-void lm73_reset_pointer(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_reset_pointer(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
 
@@ -70,13 +70,13 @@ void lm73_reset_pointer(chsm_tst *_self, const cevent_tst *e_pst)
     self->t_st.read_cnt_u16 =   0;
     self->tx_buff_au8[0] =      0;
 
-    self->super.send(_self, (const cevent_tst *)(&self->t_st));
+    self->super.send(_self, (const crf_event_tst *)(&self->t_st));
 
     (void)e_pst;
 }
 
 /*Send a SIG_LM73_OFFLINE event. This can be used to detect communication errors between the module and the I2C slave.*/
-void lm73_send_offline_event(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_send_offline_event(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     lm73_tst*   self = (lm73_tst *)_self;
 
@@ -92,7 +92,7 @@ void lm73_send_offline_event(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Send a SIG_LM73_ONLINE event. This can be used to detect successful initialization.*/
-void lm73_send_online_event(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_send_online_event(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     lm73_tst*   self = (lm73_tst *)_self;
 
@@ -106,7 +106,7 @@ void lm73_send_online_event(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Reset the timer counter.*/
-void lm73_reset_timer(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_reset_timer(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
     
@@ -118,7 +118,7 @@ void lm73_reset_timer(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Send a read transaction to the LM73.*/
-void lm73_start_read(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_start_read(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {    
     //printf("\n%s\n", __FUNCTION__);
     
@@ -130,13 +130,13 @@ void lm73_start_read(chsm_tst *_self, const cevent_tst *e_pst)
     self->rx_buff_au8[0] =      0;
     self->rx_buff_au8[1] =      0;
 
-    self->super.send(_self, (const cevent_tst *)(&self->t_st));
+    self->super.send(_self, (const crf_event_tst *)(&self->t_st));
 
     (void)e_pst;
 }
 
 /*Update the temperature display and send an event with the new value.*/
-void lm73_update_temp(chsm_tst *_self, const cevent_tst *e_pst)
+void lm73_update_temp(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -178,7 +178,7 @@ void lm73_update_temp(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*True, if the response data is equal to 0x190. See LM73 datasheet section: 7.5.1.7 Identification Register*/
-bool lm73_id_match(chsm_tst *_self, const cevent_tst *e_pst)
+bool lm73_id_match(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -197,7 +197,7 @@ bool lm73_id_match(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Return true, if the error counter is greater or equal then the parameter.*/
-bool lm73_error_count(chsm_tst *_self, const cevent_tst *e_pst, uint16_t error_cnt_threshold_u16)
+bool lm73_error_count(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t error_cnt_threshold_u16)
 {   
     lm73_tst*   self = (lm73_tst *)_self;
 
@@ -206,7 +206,7 @@ bool lm73_error_count(chsm_tst *_self, const cevent_tst *e_pst, uint16_t error_c
     (void)e_pst;
 }
 
-bool lm73_timeout(chsm_tst *_self, const cevent_tst *e_pst, uint32_t timeout_u32)
+bool lm73_timeout(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint32_t timeout_u32)
 {  
     lm73_tst*   self = (lm73_tst *)_self;
 

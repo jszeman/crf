@@ -10,57 +10,57 @@
 /*
 Increase the timer counter.
 */
-void lm73_1ms_callback (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_1ms_callback (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 Increase the error counter.
 */
-void lm73_inc_error_counter (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_inc_error_counter (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-void lm73_init (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 Try to read the ID register from the LM73 by sending a write-read transaction to the I2C master.
 */
-void lm73_read_id (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_read_id (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 Reset the pointer register in the LM73 to 0, so all subsequent reads will access the temperature register.
 */
-void lm73_reset_pointer (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_reset_pointer (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 Reset the timer counter.
 */
-void lm73_reset_timer (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_reset_timer (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 Send a read transaction to the LM73.
 */
-void lm73_start_read (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_start_read (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 - Update the temperature display
 - Send an event with the new value
 - Decrease the error counter
 */
-void lm73_update_temp (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_update_temp (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 Send a SIG_LM73_OFFLINE event. This can be used to detect communication errors between the module and the I2C slave.
 */
-void lm73_send_offline_event (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_send_offline_event (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 Send a SIG_LM73_ONLINE event. This can be used to detect successful initialization.
 */
-void lm73_send_online_event (chsm_tst *self, const cevent_tst *e_pst);
+void lm73_send_online_event (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 
 /*
 True, if the response data is equal to 0x190. See LM73 datasheet section: 7.5.1.7 Identification Register
 */
-bool lm73_id_match (chsm_tst *self, const cevent_tst *e_pst);
+bool lm73_id_match (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 
 typedef enum lm73_state_id_ten

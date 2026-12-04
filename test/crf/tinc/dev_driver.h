@@ -9,7 +9,7 @@
 
 typedef struct
 {
-    chsm_tst    sm;
+    crf_hsm_tst    sm;
     
     char        log_buff[DEV_DRV_LOG_SIZE];
     char        *log;
@@ -21,6 +21,6 @@ typedef struct
 
 void dev_driver_clear_log(dev_driver_tst  *self);
 
-chsm_result_ten dev_driver_top(chsm_tst *self, const cevent_tst  *e_pst);
+crf_hsm_result_ten dev_driver_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 #endif

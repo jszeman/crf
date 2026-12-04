@@ -10,16 +10,16 @@
 #include <stdlib.h>
 
 
-const cevent_tst chsm_init_event_st = {.sig=C_SIG_INIT, .gc_info={0}};
-const cevent_tst chsm_none_event_st = {.sig=C_SIG_NONE, .gc_info={0}};
+const crf_event_tst crf_hsm_init_event_st = {.sig=C_SIG_INIT, .gc_info={0}};
+const crf_event_tst crf_hsm_none_event_st = {.sig=C_SIG_NONE, .gc_info={0}};
 
-static void send(chsm_tst *self, const cevent_tst *e_pst)
+static void send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
 	(void)self;
 	(void)e_pst;
 }
 
-void chsm_ctor(chsm_tst *self, chsm_state_tpft init_state_pft, const cevent_tst **events, uint16_t event_q_len, uint16_t defer_q_len)
+void crf_hsm_ctor(crf_hsm_tst *self, crf_hsm_state_tpft init_state_pft, const crf_event_tst **events, uint16_t event_q_len, uint16_t defer_q_len)
 {
 	assert(NULL != self);
 	assert(NULL != init_state_pft);
@@ -27,24 +27,24 @@ void chsm_ctor(chsm_tst *self, chsm_state_tpft init_state_pft, const cevent_tst 
 	self->send = send;
 	self->next = NULL;
 	self->state_handler_pft = init_state_pft;
-	cqueue_init(&self->event_q_st, events, event_q_len);
-	cqueue_init(&self->defer_q_st, events+event_q_len, defer_q_len);
+	crf_queue_init(&self->event_q_st, events, event_q_len);
+	crf_queue_init(&self->defer_q_st, events+event_q_len, defer_q_len);
 }
 
-void chsm_init(chsm_tst *self)
+void crf_hsm_init(crf_hsm_tst *self)
 {
 	assert(NULL != self);
 
-	chsm_dispatch(self, &chsm_init_event_st);
+	crf_hsm_dispatch(self, &crf_hsm_init_event_st);
 }
 
 
-void chsm_defer(chsm_tst *self, const cevent_tst *e_pst)
+void crf_hsm_defer(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-	self->defer_q_st.put(&self->defer_q_st, (cevent_tst *)e_pst);
+	self->defer_q_st.put(&self->defer_q_st, (crf_event_tst *)e_pst);
 }
 
-/* chsm_recall
+/* crf_hsm_recall
  *		Move every deferred event to the front of the event queue, keeping
  *		the order they were deferred in.
  *
@@ -59,11 +59,11 @@ void chsm_defer(chsm_tst *self, const cevent_tst *e_pst)
  *		event queue (only this thread uses that end) and returned to the
  *		defer queue in their original order.
  */
-void chsm_recall(chsm_tst *self, const cevent_tst *e_pst)
+void crf_hsm_recall(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-	cqueue_tst			*event_q_pst;
-	cqueue_tst			*defer_q_pst;
-	const cevent_tst	*ev_pst;
+	crf_queue_tst			*event_q_pst;
+	crf_queue_tst			*defer_q_pst;
+	const crf_event_tst	*ev_pst;
 	uint16_t			deferred_u16;
 	uint16_t			free_u16;
 	uint16_t			moved_u16 = 0;
@@ -99,7 +99,7 @@ void chsm_recall(chsm_tst *self, const cevent_tst *e_pst)
 	}
 }
 
-void chsm_dispatch(chsm_tst *self, const cevent_tst  *e_pst)
+void crf_hsm_dispatch(crf_hsm_tst *self, const crf_event_tst  *e_pst)
 {
 	assert(NULL != self);
 	assert(NULL != e_pst);

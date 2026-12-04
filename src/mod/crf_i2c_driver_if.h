@@ -14,10 +14,10 @@ typedef enum i2c_driver_signals_ten
     SIG_I2C_READ_FAIL
 } i2c_driver_signals_ten;
 
-#define SIG_I2C_WRITE_SUCCESS_TYPE  cevent_tst
-#define SIG_I2C_READ_SUCCESS_TYPE   cevent_tst
-#define SIG_I2C_WRITE_FAIL_TYPE     cevent_tst
-#define SIG_I2C_READ_FAIL_TYPE      cevent_tst
+#define SIG_I2C_WRITE_SUCCESS_TYPE  crf_event_tst
+#define SIG_I2C_READ_SUCCESS_TYPE   crf_event_tst
+#define SIG_I2C_WRITE_FAIL_TYPE     crf_event_tst
+#define SIG_I2C_READ_FAIL_TYPE      crf_event_tst
 
 typedef struct i2c_driver_status_bits_tst
 {
@@ -40,7 +40,7 @@ struct i2c_driver_if_tst
     void                    (*start_rx)(i2c_driver_if_tst *self, uint8_t slave_addr_u8, uint8_t *data_pu8, uint16_t len_u16);
     void                    (*stop)(i2c_driver_if_tst* self);
 
-    cqueue_tst*             q_pst;
+    crf_queue_tst*             q_pst;
     
     i2c_driver_status_tun   status_un;
 };

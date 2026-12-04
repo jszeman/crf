@@ -2,8 +2,8 @@
 #include "ut_spi_driver_mock.h"
 #include "crf.h"
 
-static const cevent_tst spi_drv_succes_event_st = {.sig = SIG_SPI_DRIVER_TRANSFER_SUCCESS};
-static const cevent_tst spi_drv_fail_event_st = {.sig = SIG_SPI_DRIVER_TRANSFER_FAIL};
+static const crf_event_tst spi_drv_succes_event_st = {.sig = SIG_SPI_DRIVER_TRANSFER_SUCCESS};
+static const crf_event_tst spi_drv_fail_event_st = {.sig = SIG_SPI_DRIVER_TRANSFER_FAIL};
 
 static void start(spi_driver_if_tst *_self, uint8_t slave_idx_u8,
                   uint8_t *tx_data_pu8, uint8_t *rx_data_pu8, uint16_t len_u16)

@@ -38,7 +38,7 @@ typedef struct fram_cfg_tst
 typedef struct fram_tst
 {
     /* PUBLIC */
-    chsm_tst            super;
+    crf_hsm_tst            super;
     fram_cfg_tst        config_st;
 
     /* PRIVATE */
@@ -52,9 +52,9 @@ typedef struct fram_tst
     uint32_t            bytes_remaining_u32;
 } fram_tst;
 
-chsm_result_ten fram_top(chsm_tst *self, const cevent_tst  *e_pst);
+crf_hsm_result_ten fram_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
-bool fram_timeout(chsm_tst *self, const cevent_tst *e_pst, uint32_t timeout_u32);
-bool fram_error_count(chsm_tst *self, const cevent_tst *e_pst, uint16_t error_cnt_threshold_u16);
+bool fram_timeout(crf_hsm_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
+bool fram_error_count(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t error_cnt_threshold_u16);
 
 #endif

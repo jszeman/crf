@@ -17,7 +17,7 @@ TEST_GROUP(ep);
 
 #define BUFF_SIZE 	32
 
-cpool_tst  				pool;
+crf_pool_tst  				pool;
 uint8_t				buff[BUFF_SIZE];
 
 TEST_SETUP(ep)
@@ -36,9 +36,9 @@ TEST_TEAR_DOWN(ep)
  */
 TEST(ep, new_1)
 {
-	cevent_tst  *e;
+	crf_event_tst  *e;
 
-	cpool_init(&pool, buff, 8, 4);
+	crf_pool_init(&pool, buff, 8, 4);
 	e = pool.new(&pool);
 	TEST_ASSERT(NULL != e);
 	TEST_ASSERT((uint8_t *)e >= (uint8_t *)buff);
@@ -53,9 +53,9 @@ TEST(ep, new_1)
  */
 TEST(ep, new_2)
 {
-	cevent_tst  *e[2];
+	crf_event_tst  *e[2];
 
-	cpool_init(&pool, buff, 8, 4);
+	crf_pool_init(&pool, buff, 8, 4);
 	e[0] = pool.new(&pool);
 	e[1] = pool.new(&pool);
 	TEST_ASSERT(NULL != e[0]);
@@ -73,9 +73,9 @@ TEST(ep, new_2)
  */
 TEST(ep, overallocate)
 {
-	cevent_tst  *e;
+	crf_event_tst  *e;
 
-	cpool_init(&pool, buff, 8, 4);
+	crf_pool_init(&pool, buff, 8, 4);
 
 	for (uint16_t i=0; i<5; i++)
 	{
@@ -87,15 +87,15 @@ TEST(ep, overallocate)
 
 /**
  * Allocate all events from the pool, perform garbage collection
- * on one element and check that now cpool_new will be successful
+ * on one element and check that now crf_pool_new will be successful
  */
 TEST(ep, reuse_event)
 {
-	cevent_tst  *e[6];
-	cevent_tst  *e3;
+	crf_event_tst  *e[6];
+	crf_event_tst  *e3;
 	bool gc_result_b;
 
-	cpool_init(&pool, buff, 8, 4);
+	crf_pool_init(&pool, buff, 8, 4);
 
 	for (uint16_t i=0; i<5; i++)
 	{
@@ -116,15 +116,15 @@ TEST(ep, reuse_event)
 }
 
 /**
- * Call cpool_gc on an event with a different id and check
+ * Call crf_pool_gc on an event with a different id and check
  * that it returns 0;
  */
 TEST(ep, ignore_foreign_event)
 {
-	cevent_tst  e = {.sig = 0xabcd, .gc_info = {.pool_id = 0, .ref_cnt = 10}};
+	crf_event_tst  e = {.sig = 0xabcd, .gc_info = {.pool_id = 0, .ref_cnt = 10}};
 	bool gc_result_b;
 
-	cpool_init(&pool, buff, 8, 4);
+	crf_pool_init(&pool, buff, 8, 4);
 
 	gc_result_b = pool.gc(&pool, &e);
 	TEST_ASSERT_FALSE(gc_result_b);
@@ -136,21 +136,21 @@ TEST(ep, ignore_foreign_event)
 	TEST_ASSERT_FALSE(gc_result_b);
 }
 
-extern void (*cpool_preempt_hook)(cpool_tst *self, int point);
+extern void (*crf_pool_preempt_hook)(crf_pool_tst *self, int point);
 
-static cevent_tst *isr_kept_pst;
+static crf_event_tst *isr_kept_pst;
 
 /* An interrupt that takes two blocks, keeps the second one and frees the
- * first. That puts the block the interrupted cpool_new was about to take
+ * first. That puts the block the interrupted crf_pool_new was about to take
  * back at the head of the free list, but with a different next block.
  */
-static void aba_isr(cpool_tst *self, int point)
+static void aba_isr(crf_pool_tst *self, int point)
 {
-	cevent_tst *first_pst;
+	crf_event_tst *first_pst;
 
 	(void)point;
 
-	cpool_preempt_hook = NULL; // Interrupts do not nest here
+	crf_pool_preempt_hook = NULL; // Interrupts do not nest here
 
 	first_pst = self->new(self);
 	isr_kept_pst = self->new(self);
@@ -162,20 +162,20 @@ static void aba_isr(cpool_tst *self, int point)
 
 /**
  * An interrupt between reading the next free block and the compare and
- * swap in cpool_new frees and reallocates blocks so that the head offset
- * is the same as before (ABA). cpool_new must not install the stale next
+ * swap in crf_pool_new frees and reallocates blocks so that the head offset
+ * is the same as before (ABA). crf_pool_new must not install the stale next
  * block as the head: every block must still be handed out only once.
  */
 TEST(ep, new_vs_isr_aba)
 {
-	cevent_tst *e[4] = {NULL};
+	crf_event_tst *e[4] = {NULL};
 	int n = 0;
 
-	cpool_init(&pool, buff, 8, 4);
+	crf_pool_init(&pool, buff, 8, 4);
 
-	cpool_preempt_hook = aba_isr;
+	crf_pool_preempt_hook = aba_isr;
 	e[n++] = pool.new(&pool);
-	cpool_preempt_hook = NULL;
+	crf_pool_preempt_hook = NULL;
 
 	TEST_ASSERT_NOT_NULL(e[0]);
 	TEST_ASSERT_NOT_EQUAL(isr_kept_pst, e[0]);

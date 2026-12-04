@@ -20,32 +20,32 @@ TEST_GROUP(hsm);
 test_hsm_tst  hsm;
 
 
-static const cevent_tst event_none = {.sig=C_SIG_NONE, .gc_info={0}};
+static const crf_event_tst event_none = {.sig=C_SIG_NONE, .gc_info={0}};
 
-const cevent_tst event1 = {.sig=TEST_SIG1, .gc_info={0}};
-const cevent_tst event2 = {.sig=TEST_SIG2, .gc_info={0}};
-const cevent_tst event3 = {.sig=TEST_SIG3, .gc_info={0}};
+const crf_event_tst event1 = {.sig=TEST_SIG1, .gc_info={0}};
+const crf_event_tst event2 = {.sig=TEST_SIG2, .gc_info={0}};
+const crf_event_tst event3 = {.sig=TEST_SIG3, .gc_info={0}};
 
-const cevent_tst event_a = {.sig=TEST_SIG_A, .gc_info={0}};
-const cevent_tst event_b = {.sig=TEST_SIG_B, .gc_info={0}};
-const cevent_tst event_c = {.sig=TEST_SIG_C, .gc_info={0}};
-const cevent_tst event_d = {.sig=TEST_SIG_D, .gc_info={0}};
-const cevent_tst event_e = {.sig=TEST_SIG_E, .gc_info={0}};
-const cevent_tst event_f = {.sig=TEST_SIG_F, .gc_info={0}};
-const cevent_tst event_g = {.sig=TEST_SIG_G, .gc_info={0}};
-const cevent_tst event_h = {.sig=TEST_SIG_H, .gc_info={0}};
-const cevent_tst event_j = {.sig=TEST_SIG_J, .gc_info={0}};
-const cevent_tst event_k = {.sig=TEST_SIG_K, .gc_info={0}};
-const cevent_tst event_l = {.sig=TEST_SIG_L, .gc_info={0}};
-const cevent_tst event_m = {.sig=TEST_SIG_M, .gc_info={0}};
-const cevent_tst event_n = {.sig=TEST_SIG_N, .gc_info={0}};
-const cevent_tst event_o = {.sig=TEST_SIG_O, .gc_info={0}};
-const cevent_tst event_p = {.sig=TEST_SIG_P, .gc_info={0}};
-const cevent_tst event_id = {.sig=TEST_SIG_ID, .gc_info={0}};
+const crf_event_tst event_a = {.sig=TEST_SIG_A, .gc_info={0}};
+const crf_event_tst event_b = {.sig=TEST_SIG_B, .gc_info={0}};
+const crf_event_tst event_c = {.sig=TEST_SIG_C, .gc_info={0}};
+const crf_event_tst event_d = {.sig=TEST_SIG_D, .gc_info={0}};
+const crf_event_tst event_e = {.sig=TEST_SIG_E, .gc_info={0}};
+const crf_event_tst event_f = {.sig=TEST_SIG_F, .gc_info={0}};
+const crf_event_tst event_g = {.sig=TEST_SIG_G, .gc_info={0}};
+const crf_event_tst event_h = {.sig=TEST_SIG_H, .gc_info={0}};
+const crf_event_tst event_j = {.sig=TEST_SIG_J, .gc_info={0}};
+const crf_event_tst event_k = {.sig=TEST_SIG_K, .gc_info={0}};
+const crf_event_tst event_l = {.sig=TEST_SIG_L, .gc_info={0}};
+const crf_event_tst event_m = {.sig=TEST_SIG_M, .gc_info={0}};
+const crf_event_tst event_n = {.sig=TEST_SIG_N, .gc_info={0}};
+const crf_event_tst event_o = {.sig=TEST_SIG_O, .gc_info={0}};
+const crf_event_tst event_p = {.sig=TEST_SIG_P, .gc_info={0}};
+const crf_event_tst event_id = {.sig=TEST_SIG_ID, .gc_info={0}};
 
 #define EVENT_QUEUE_SIZE 8
 #define DEFER_QUEUE_SIZE 4
-static const cevent_tst* events[EVENT_QUEUE_SIZE + DEFER_QUEUE_SIZE];
+static const crf_event_tst* events[EVENT_QUEUE_SIZE + DEFER_QUEUE_SIZE];
 
 TEST_SETUP(hsm)
 {
@@ -66,13 +66,13 @@ TEST_TEAR_DOWN(hsm)
  */
 TEST(hsm, enter_initial_state)
 {
-	chsm_ctor(&hsm.super, __top__1, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__1, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	TEST_ASSERT_EQUAL_STRING("s_entry s_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event1);
+	crf_hsm_dispatch(&hsm.super, &event1);
 
 	TEST_ASSERT_EQUAL_STRING("s_sig1_handler ", hsm.log_buff);
 }
@@ -89,13 +89,13 @@ TEST(hsm, enter_initial_state)
 
 TEST(hsm, sm4_init)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	TEST_ASSERT_EQUAL_STRING("s_entry s_init s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
@@ -107,16 +107,16 @@ TEST(hsm, sm4_init)
 
 TEST(hsm, sm4_s11_g_guard1)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	TEST_ASSERT_EQUAL_STRING("s11_g_guard1 s11_g_guard2 s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 
 	clear_log(&hsm);
 	hsm.s11_g_guard1 = true;
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	TEST_ASSERT_EQUAL_STRING("s11_g_guard1 s11_g1 s11_g_guard2 s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -127,16 +127,16 @@ TEST(hsm, sm4_s11_g_guard1)
 
 TEST(hsm, sm4_s11_g_guard2)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.s11_g_guard2 = true;
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	TEST_ASSERT_EQUAL_STRING("s11_g_guard1 s11_g_guard2 s11_g2 s11_exit s1_exit s2_entry s21_entry s211_entry s211_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
@@ -147,17 +147,17 @@ TEST(hsm, sm4_s11_g_guard2)
 
 TEST(hsm, sm4_s11_g_guards)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.s11_g_guard1 = true;
 	hsm.s11_g_guard2 = true;
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	TEST_ASSERT_EQUAL_STRING("s11_g_guard1 s11_g1 s11_g_guard2 s11_g2 s11_exit s1_exit s2_entry s21_entry s211_entry s211_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
 
@@ -167,15 +167,15 @@ TEST(hsm, sm4_s11_g_guards)
 
 TEST(hsm, sm4_s11_d_false_guard)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_d);
+	crf_hsm_dispatch(&hsm.super, &event_d);
 	TEST_ASSERT_EQUAL_STRING("cond s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -186,16 +186,16 @@ TEST(hsm, sm4_s11_d_false_guard)
 
 TEST(hsm, sm4_s11_d_false_guard_no_parent)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.s1_guard = true;
-	chsm_dispatch(&hsm.super, &event_d);
+	crf_hsm_dispatch(&hsm.super, &event_d);
 	TEST_ASSERT_EQUAL_STRING("cond s11_guard k_guard s1_guard s1_func j_guard ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard s1_func j_guard ", hsm.log_buff);
 }
 
@@ -205,15 +205,15 @@ TEST(hsm, sm4_s11_d_false_guard_no_parent)
 
 TEST(hsm, sm4_s11_evaluate_guards)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_none);
+	crf_hsm_dispatch(&hsm.super, &event_none);
 	TEST_ASSERT_EQUAL_STRING("s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -225,16 +225,16 @@ TEST(hsm, sm4_s11_evaluate_guards)
 
 TEST(hsm, sm4_s11_execute_sa_guarded_it)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.s11_guard = true;
-	chsm_dispatch(&hsm.super, &event_none);
+	crf_hsm_dispatch(&hsm.super, &event_none);
 	TEST_ASSERT_EQUAL_STRING("s11_guard s11_func k_guard s1_guard j_guard ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard s11_func k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -247,16 +247,16 @@ TEST(hsm, sm4_s11_execute_sa_guarded_it)
 
 TEST(hsm, sm4_s11_execute_sa_guarded_et)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.k_guard = true;
-	chsm_dispatch(&hsm.super, &event_none);
+	crf_hsm_dispatch(&hsm.super, &event_none);
 	TEST_ASSERT_EQUAL_STRING("s11_guard k_guard s11_exit s1_exit s2_entry s2_init s21_entry s21_init s211_entry s211_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
 
@@ -267,16 +267,16 @@ TEST(hsm, sm4_s11_execute_sa_guarded_et)
 
 TEST(hsm, sm4_s11_execute_parent_guarded_it)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.s1_guard = true;
-	chsm_dispatch(&hsm.super, &event_none);
+	crf_hsm_dispatch(&hsm.super, &event_none);
 	TEST_ASSERT_EQUAL_STRING("s11_guard k_guard s1_guard s1_func j_guard ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard s1_func j_guard ", hsm.log_buff);
 }
 
@@ -287,11 +287,11 @@ TEST(hsm, sm4_s11_execute_parent_guarded_it)
 
 TEST(hsm, sm4_s11_a)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_a);
+	crf_hsm_dispatch(&hsm.super, &event_a);
 
 	bool guards_called_b = strcmp("s11_guard k_guard s11_exit s1_exit s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s11_exit s1_exit s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
@@ -299,7 +299,7 @@ TEST(hsm, sm4_s11_a)
 	TEST_ASSERT(guards_called_b || guards_not_called_b);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -310,16 +310,16 @@ TEST(hsm, sm4_s11_a)
 
 TEST(hsm, sm4_s11_parent_sa_guard_et)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.j_guard = true;
-	chsm_dispatch(&hsm.super, &event_none);
+	crf_hsm_dispatch(&hsm.super, &event_none);
 	TEST_ASSERT_EQUAL_STRING("s11_guard k_guard s1_guard j_guard s11_exit s1_exit s2_entry s2_init s21_entry s21_init s211_entry s211_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
 
@@ -330,11 +330,11 @@ TEST(hsm, sm4_s11_parent_sa_guard_et)
 
 TEST(hsm, sm4_s11_h)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_h);
+	crf_hsm_dispatch(&hsm.super, &event_h);
 	
 	bool guards_called_b = strcmp("s11_exit s1_exit s_init s1_entry s1_init s11_entry s11_init s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s11_exit s1_exit s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
@@ -342,7 +342,7 @@ TEST(hsm, sm4_s11_h)
 	TEST_ASSERT(guards_called_b || guards_not_called_b);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -354,11 +354,11 @@ TEST(hsm, sm4_s11_h)
 
 TEST(hsm, sm4_s11_b)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_b);
+	crf_hsm_dispatch(&hsm.super, &event_b);
 
 	bool guards_called_b = strcmp("s11_guard k_guard s11_exit s11_entry s11_init ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s11_exit s11_entry s11_init ", hsm.log_buff);
@@ -366,7 +366,7 @@ TEST(hsm, sm4_s11_b)
 	TEST_ASSERT(guards_called_b || guards_not_called_b);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -378,11 +378,11 @@ TEST(hsm, sm4_s11_b)
 
 TEST(hsm, sm4_s11_e)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_e);
+	crf_hsm_dispatch(&hsm.super, &event_e);
 
 	bool guards_called_b = strcmp("s11_guard k_guard s1_guard j_guard s11_exit s1_exit s1_entry s11_entry s11_init ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s11_exit s1_exit s1_entry s11_entry s11_init ", hsm.log_buff);
@@ -390,7 +390,7 @@ TEST(hsm, sm4_s11_e)
 	TEST_ASSERT(guards_called_b || guards_not_called_b);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -400,12 +400,12 @@ TEST(hsm, sm4_s11_e)
 
 TEST(hsm, sm4_s11_d_guard_true)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
 	hsm.cond = true;
-	chsm_dispatch(&hsm.super, &event_d);
+	crf_hsm_dispatch(&hsm.super, &event_d);
 
 	bool guards_called_b = strcmp("cond d_func s11_exit s1_init s11_entry s11_init s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("cond d_func s11_exit s1_init s11_entry s11_init ", hsm.log_buff);
@@ -413,7 +413,7 @@ TEST(hsm, sm4_s11_d_guard_true)
 	TEST_ASSERT(guards_called_b || guards_not_called_b);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -424,11 +424,11 @@ TEST(hsm, sm4_s11_d_guard_true)
 
 TEST(hsm, sm4_s11_f)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_f);
+	crf_hsm_dispatch(&hsm.super, &event_f);
 
 	bool guards_called_b = strcmp("s11_guard k_guard s11_exit s1_exit s2_entry s21_entry s211_entry s211_init ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s11_exit s1_exit s2_entry s21_entry s211_entry s211_init ", hsm.log_buff);
@@ -436,7 +436,7 @@ TEST(hsm, sm4_s11_f)
 	TEST_ASSERT(guards_called_b || guards_not_called_b);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
 
@@ -447,11 +447,11 @@ TEST(hsm, sm4_s11_f)
 
 TEST(hsm, sm4_s11_c)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_c);
+	crf_hsm_dispatch(&hsm.super, &event_c);
 
 	bool guards_called_b = strcmp("s11_guard k_guard s11_exit s1_exit s2_entry s2_init s21_entry s21_init s211_entry s211_init ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s11_exit s1_exit s2_entry s2_init s21_entry s21_init s211_entry s211_init ", hsm.log_buff);
@@ -459,7 +459,7 @@ TEST(hsm, sm4_s11_c)
 	TEST_ASSERT(guards_called_b || guards_not_called_b);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
 
@@ -470,16 +470,16 @@ TEST(hsm, sm4_s11_c)
 
 TEST(hsm, sm4_s211_a)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_a);
+	crf_hsm_dispatch(&hsm.super, &event_a);
 	TEST_ASSERT_EQUAL_STRING("s211_exit(6) s21_exit s21_entry s21_init s211_entry s211_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
 
@@ -490,16 +490,16 @@ TEST(hsm, sm4_s211_a)
 
 TEST(hsm, sm4_s211_b)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_b);
+	crf_hsm_dispatch(&hsm.super, &event_b);
 	TEST_ASSERT_EQUAL_STRING("s211_exit(6) s211_entry s211_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s211_id ", hsm.log_buff);
 }
 
@@ -510,16 +510,16 @@ TEST(hsm, sm4_s211_b)
 
 TEST(hsm, sm4_s211_c)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_c);
+	crf_hsm_dispatch(&hsm.super, &event_c);
 	TEST_ASSERT_EQUAL_STRING("s211_exit(6) s21_exit s2_exit s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -530,16 +530,16 @@ TEST(hsm, sm4_s211_c)
 
 TEST(hsm, sm4_s211_f)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_f);
+	crf_hsm_dispatch(&hsm.super, &event_f);
 	TEST_ASSERT_EQUAL_STRING("s211_exit(6) s21_exit s2_exit s1_entry s11_entry s11_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -550,16 +550,16 @@ TEST(hsm, sm4_s211_f)
 
 TEST(hsm, sm4_s211_h)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_h);
+	crf_hsm_dispatch(&hsm.super, &event_h);
 	TEST_ASSERT_EQUAL_STRING("s211_exit(6) s21_exit s2_exit s_init s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	TEST_ASSERT_EQUAL_STRING("s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 }
 
@@ -570,11 +570,11 @@ TEST(hsm, sm4_s211_h)
 
 TEST(hsm, sm4_s5_entry)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_m); // Go to s5
+	crf_hsm_dispatch(&hsm.super, &event_m); // Go to s5
 
 	TEST_ASSERT_EQUAL_STRING("s11_exit s1_exit s5_entry1 s5_entry2 ", hsm.log_buff);
 }
@@ -586,13 +586,13 @@ TEST(hsm, sm4_s5_entry)
 
 TEST(hsm, sm4_s5_k)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
-	chsm_dispatch(&hsm.super, &event_m); // Go to s5
+	crf_hsm_dispatch(&hsm.super, &event_m); // Go to s5
 	clear_log(&hsm);
 
-	chsm_dispatch(&hsm.super, &event_k);
+	crf_hsm_dispatch(&hsm.super, &event_k);
 
 	TEST_ASSERT_EQUAL_STRING("s5_k_func1 s5_k_func2 s5_g1 ", hsm.log_buff);
 }
@@ -604,13 +604,13 @@ TEST(hsm, sm4_s5_k)
 
 TEST(hsm, sm4_s5_c)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
-	chsm_dispatch(&hsm.super, &event_m); // Go to s5
+	crf_hsm_dispatch(&hsm.super, &event_m); // Go to s5
 	clear_log(&hsm);
 
-	chsm_dispatch(&hsm.super, &event_c);
+	crf_hsm_dispatch(&hsm.super, &event_c);
 
 	TEST_ASSERT_EQUAL_STRING("s5_c_func1 s5_c_cfunc2 s_init s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
 }
@@ -622,14 +622,14 @@ TEST(hsm, sm4_s5_c)
 
 TEST(hsm, sm4_s5_g1)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	hsm.s5_g1 = true;
-	chsm_dispatch(&hsm.super, &event_m); // Go to s5
+	crf_hsm_dispatch(&hsm.super, &event_m); // Go to s5
 	clear_log(&hsm);
 
-	chsm_dispatch(&hsm.super, &event_a);
+	crf_hsm_dispatch(&hsm.super, &event_a);
 
 	TEST_ASSERT_EQUAL_STRING("s5_g1 s5_g1_f1 s5_g1_f2 ", hsm.log_buff);
 }
@@ -641,9 +641,9 @@ TEST(hsm, sm4_s5_g1)
 
 TEST(hsm, init_event_queue)
 {
-	const cevent_tst *e = NULL;
+	const crf_event_tst *e = NULL;
 
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
 
 	hsm.super.event_q_st.put(&(hsm.super.event_q_st), &event1);
 
@@ -658,10 +658,10 @@ TEST(hsm, init_event_queue)
 
 TEST(hsm, defer_1)
 {
-	const cevent_tst *e = NULL;
+	const crf_event_tst *e = NULL;
 
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+	crf_hsm_init(&hsm.super);
 	TEST_ASSERT_EQUAL_STRING("s_entry s_init s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
 
 	hsm.super.event_q_st.put(&(hsm.super.event_q_st), &event_k); // this will be deferred
@@ -670,13 +670,13 @@ TEST(hsm, defer_1)
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_k, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 	TEST_ASSERT_EQUAL_STRING("s11_guard k_guard s1_guard j_guard ", hsm.log_buff); // No string is expected since this event is deferred.
 
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_j, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 
 	bool guards_called_b = strcmp("s11_guard k_guard s1_guard j_guard s11_exit s1_exit ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s1_guard j_guard s11_exit s1_exit ", hsm.log_buff);
@@ -686,7 +686,7 @@ TEST(hsm, defer_1)
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_k, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 	TEST_ASSERT_EQUAL_STRING("s3_k_func ", hsm.log_buff);
 }
 
@@ -696,10 +696,10 @@ TEST(hsm, defer_1)
 
 TEST(hsm, defer_2)
 {
-	const cevent_tst *e = NULL;
+	const crf_event_tst *e = NULL;
 
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+	crf_hsm_init(&hsm.super);
 	TEST_ASSERT_EQUAL_STRING("s_entry s_init s1_entry s1_init s11_entry s11_init ", hsm.log_buff);
 
 	hsm.super.event_q_st.put(&(hsm.super.event_q_st), &event_k); // this will be deferred
@@ -709,19 +709,19 @@ TEST(hsm, defer_2)
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_k, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 	TEST_ASSERT_EQUAL_STRING("s11_guard k_guard s1_guard j_guard ", hsm.log_buff); // No string is expected since this event is deferred.
 
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_l, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 	TEST_ASSERT_EQUAL_STRING("s11_guard k_guard s1_guard j_guard ", hsm.log_buff); // No string is expected since this event is deferred.
 
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_j, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 
 	bool guards_called_b = strcmp("s11_guard k_guard s1_guard j_guard s11_exit s1_exit ", hsm.log_buff);
 	bool guards_not_called_b = strcmp("s1_guard j_guard s11_exit s1_exit ", hsm.log_buff);
@@ -731,18 +731,18 @@ TEST(hsm, defer_2)
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_k, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 	TEST_ASSERT_EQUAL_STRING("s3_k_func ", hsm.log_buff);
 
 	e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	TEST_ASSERT_EQUAL(&event_l, e);
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, e);
+	crf_hsm_dispatch(&hsm.super, e);
 	TEST_ASSERT_EQUAL_STRING("s3_l_func ", hsm.log_buff);
 }
 
 /* Number of times e is in q, without removing anything. */
-static int count_in_queue(cqueue_tst *q, const cevent_tst *e)
+static int count_in_queue(crf_queue_tst *q, const crf_event_tst *e)
 {
 	int n = 0;
 
@@ -758,14 +758,14 @@ static int count_in_queue(cqueue_tst *q, const cevent_tst *e)
  * front to back, then the defer queue (recalled only after the event queue
  * has been worked through). -1 if e is in neither queue.
  */
-static int dispatch_position(chsm_tst *hsm_pst, const cevent_tst *e)
+static int dispatch_position(crf_hsm_tst *hsm_pst, const crf_event_tst *e)
 {
-	cqueue_tst *q_apst[2] = {&hsm_pst->event_q_st, &hsm_pst->defer_q_st};
+	crf_queue_tst *q_apst[2] = {&hsm_pst->event_q_st, &hsm_pst->defer_q_st};
 	int pos = 0;
 
 	for (int qi=0; qi<2; qi++)
 	{
-		cqueue_tst *q = q_apst[qi];
+		crf_queue_tst *q = q_apst[qi];
 
 		for (uint16_t i = q->tail; i != (uint16_t)q->head; i++, pos++)
 		{
@@ -781,10 +781,10 @@ static int dispatch_position(chsm_tst *hsm_pst, const cevent_tst *e)
  *	- all of them are in the same queue (all or nothing),
  *	- they will still be dispatched in the order they were deferred.
  */
-static void check_recall_kept_events(cevent_tst *deferred_ast, const char **name_apc, int count)
+static void check_recall_kept_events(crf_event_tst *deferred_ast, const char **name_apc, int count)
 {
-	cqueue_tst *event_q_pst = &hsm.super.event_q_st;
-	cqueue_tst *defer_q_pst = &hsm.super.defer_q_st;
+	crf_queue_tst *event_q_pst = &hsm.super.event_q_st;
+	crf_queue_tst *defer_q_pst = &hsm.super.defer_q_st;
 	int in_defer_q_total = 0;
 	char msg_ac[64];
 
@@ -816,7 +816,7 @@ static void check_recall_kept_events(cevent_tst *deferred_ast, const char **name
 
 /* recall_into_full_queue:
  *		Recall when the event queue has room for only some of the deferred
- *		events. chsm_recall must not lose any of them or move only some:
+ *		events. crf_hsm_recall must not lose any of them or move only some:
  *		they all stay deferred, in order, with their reference counts intact
  *		so the framework frees them once they are finally dispatched.
  *
@@ -826,18 +826,18 @@ static void check_recall_kept_events(cevent_tst *deferred_ast, const char **name
 
 TEST(hsm, recall_into_full_queue)
 {
-	cevent_tst deferred_ast[2] = {
+	crf_event_tst deferred_ast[2] = {
 		{.sig = TEST_SIG_K, .gc_info = {.pool_id = 1}},
 		{.sig = TEST_SIG_L, .gc_info = {.pool_id = 1}},
 	};
 	const char *name_apc[2] = {"K", "L"};
-	cevent_tst filler_st = {.sig = TEST_SIG_A, .gc_info = {.pool_id = 1}};
-	cqueue_tst *event_q_pst = &hsm.super.event_q_st;
+	crf_event_tst filler_st = {.sig = TEST_SIG_A, .gc_info = {.pool_id = 1}};
+	crf_queue_tst *event_q_pst = &hsm.super.event_q_st;
 
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
 
-	chsm_defer(&hsm.super, &deferred_ast[0]);
-	chsm_defer(&hsm.super, &deferred_ast[1]);
+	crf_hsm_defer(&hsm.super, &deferred_ast[0]);
+	crf_hsm_defer(&hsm.super, &deferred_ast[1]);
 
 	// Leave room for only one of the two deferred events
 	for (int i=0; i<EVENT_QUEUE_SIZE-1; i++)
@@ -845,7 +845,7 @@ TEST(hsm, recall_into_full_queue)
 		TEST_ASSERT_EQUAL(0, event_q_pst->put(event_q_pst, &filler_st));
 	}
 
-	chsm_recall(&hsm.super, NULL);
+	crf_hsm_recall(&hsm.super, NULL);
 
 	check_recall_kept_events(deferred_ast, name_apc, 2);
 	TEST_ASSERT_EQUAL_INT(2, count_in_queue(&hsm.super.defer_q_st, &deferred_ast[0]) + count_in_queue(&hsm.super.defer_q_st, &deferred_ast[1]));
@@ -858,12 +858,12 @@ TEST(hsm, recall_into_full_queue)
  *		to undo the moves it already made: all deferred events back in the
  *		defer queue, in order, and the interrupt's event kept as well.
  */
-extern void (*cqueue_preempt_hook)(cqueue_tst *self, int point);
+extern void (*crf_queue_preempt_hook)(crf_queue_tst *self, int point);
 
-static const cevent_tst	*recall_isr_event_pst;
+static const crf_event_tst	*recall_isr_event_pst;
 static bool				recall_isr_fired_b;
 
-static void recall_simulated_isr(cqueue_tst *q, int point)
+static void recall_simulated_isr(crf_queue_tst *q, int point)
 {
 	if ((0 != point) || recall_isr_fired_b) return;
 
@@ -873,21 +873,21 @@ static void recall_simulated_isr(cqueue_tst *q, int point)
 
 TEST(hsm, recall_races_isr_put)
 {
-	cevent_tst deferred_ast[3] = {
+	crf_event_tst deferred_ast[3] = {
 		{.sig = TEST_SIG_K, .gc_info = {.pool_id = 1}},
 		{.sig = TEST_SIG_L, .gc_info = {.pool_id = 1}},
 		{.sig = TEST_SIG_M, .gc_info = {.pool_id = 1}},
 	};
 	const char *name_apc[3] = {"K", "L", "M"};
-	cevent_tst filler_st = {.sig = TEST_SIG_A, .gc_info = {.pool_id = 1}};
-	cevent_tst isr_st = {.sig = TEST_SIG_B, .gc_info = {.pool_id = 1}};
-	cqueue_tst *event_q_pst = &hsm.super.event_q_st;
+	crf_event_tst filler_st = {.sig = TEST_SIG_A, .gc_info = {.pool_id = 1}};
+	crf_event_tst isr_st = {.sig = TEST_SIG_B, .gc_info = {.pool_id = 1}};
+	crf_queue_tst *event_q_pst = &hsm.super.event_q_st;
 
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
 
 	for (int i=0; i<3; i++)
 	{
-		chsm_defer(&hsm.super, &deferred_ast[i]);
+		crf_hsm_defer(&hsm.super, &deferred_ast[i]);
 	}
 
 	// Exactly enough room for the three deferred events
@@ -899,9 +899,9 @@ TEST(hsm, recall_races_isr_put)
 	recall_isr_event_pst = &isr_st;
 	recall_isr_fired_b = false;
 
-	cqueue_preempt_hook = recall_simulated_isr;
-	chsm_recall(&hsm.super, NULL);
-	cqueue_preempt_hook = NULL;
+	crf_queue_preempt_hook = recall_simulated_isr;
+	crf_hsm_recall(&hsm.super, NULL);
+	crf_queue_preempt_hook = NULL;
 
 	TEST_ASSERT_TRUE_MESSAGE(recall_isr_fired_b, "preemption point not reached");
 
@@ -919,21 +919,21 @@ TEST(hsm, recall_races_isr_put)
 
 TEST(hsm, history)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_n); // Go to s6
-	chsm_dispatch(&hsm.super, &event_a); // Go back to s
-	chsm_dispatch(&hsm.super, &event_id); // Check that we are back in s11
+	crf_hsm_dispatch(&hsm.super, &event_n); // Go to s6
+	crf_hsm_dispatch(&hsm.super, &event_a); // Go back to s
+	crf_hsm_dispatch(&hsm.super, &event_id); // Check that we are back in s11
 
 	TEST_ASSERT_EQUAL_STRING("s11_exit s1_exit s_exit s6_entry s_entry s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_n); // Go to s6
-	chsm_dispatch(&hsm.super, &event_a); // Go back to s
-	chsm_dispatch(&hsm.super, &event_id); // Check that we are back in s211
+	crf_hsm_dispatch(&hsm.super, &event_n); // Go to s6
+	crf_hsm_dispatch(&hsm.super, &event_a); // Go back to s
+	crf_hsm_dispatch(&hsm.super, &event_id); // Check that we are back in s211
 
 	TEST_ASSERT_EQUAL_STRING("s211_exit(6) s21_exit s2_exit s_exit s6_entry s_entry s211_id ", hsm.log_buff);
 }
@@ -947,22 +947,22 @@ TEST(hsm, history)
 
 TEST(hsm, guard_to_history)
 {
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
-	chsm_init(&hsm.super);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_init(&hsm.super);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_n); // Go to s6
+	crf_hsm_dispatch(&hsm.super, &event_n); // Go to s6
 	hsm.s6_g = true;
-	chsm_dispatch(&hsm.super, &event_p); // Go back to s
-	chsm_dispatch(&hsm.super, &event_id); // Check that we are back in s11
+	crf_hsm_dispatch(&hsm.super, &event_p); // Go back to s
+	crf_hsm_dispatch(&hsm.super, &event_id); // Check that we are back in s11
 
 	TEST_ASSERT_EQUAL_STRING("s11_exit s1_exit s_exit s6_entry s6_guard s_entry s11_id s11_guard k_guard s1_guard j_guard ", hsm.log_buff);
 
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_n); // Go to s6
-	chsm_dispatch(&hsm.super, &event_p); // Go back to s
-	chsm_dispatch(&hsm.super, &event_id); // Check that we are back in s211
+	crf_hsm_dispatch(&hsm.super, &event_n); // Go to s6
+	crf_hsm_dispatch(&hsm.super, &event_p); // Go back to s
+	crf_hsm_dispatch(&hsm.super, &event_id); // Check that we are back in s211
 
 	TEST_ASSERT_EQUAL_STRING("s211_exit(6) s21_exit s2_exit s_exit s6_entry s6_guard s_entry s211_id ", hsm.log_buff);
 }
@@ -986,135 +986,135 @@ TEST(hsm, sm4_doc_file)
 			   "state_name: signal [relevant guards]:\n"
 			   "    List of called functions \n\n");
 
-	chsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
+	crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, DEFER_QUEUE_SIZE);
 	clear_log(&hsm);
 	
-	chsm_init(&hsm.super);
+	crf_hsm_init(&hsm.super);
 	fprintf(f, "__top__: INIT\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_id);
+	crf_hsm_dispatch(&hsm.super, &event_id);
 	fprintf(f, "s11: ID\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_d);
+	crf_hsm_dispatch(&hsm.super, &event_d);
 	fprintf(f, "s11: D [cond() => false]\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
 	hsm.cond = true;
-	chsm_dispatch(&hsm.super, &event_d);
+	crf_hsm_dispatch(&hsm.super, &event_d);
 	hsm.cond = false;
 	fprintf(f, "s11: D [cond() => true]\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_a);
+	crf_hsm_dispatch(&hsm.super, &event_a);
 	fprintf(f, "s11: A\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_b);
+	crf_hsm_dispatch(&hsm.super, &event_b);
 	fprintf(f, "s11: B\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_h);
+	crf_hsm_dispatch(&hsm.super, &event_h);
 	fprintf(f, "s11: H\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_e);
+	crf_hsm_dispatch(&hsm.super, &event_e);
 	fprintf(f, "s11: E\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_f);
+	crf_hsm_dispatch(&hsm.super, &event_f);
 	fprintf(f, "s11: F\n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_f); // Go back to s11
+	crf_hsm_dispatch(&hsm.super, &event_f); // Go back to s11
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_c);
+	crf_hsm_dispatch(&hsm.super, &event_c);
 	fprintf(f, "s11: C\n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_f); // Go back to s11
+	crf_hsm_dispatch(&hsm.super, &event_f); // Go back to s11
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	fprintf(f, "s11: G [s11_g_guard1() => false, s11_g_guard2() => false]\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
 	hsm.s11_g_guard1 = true;
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	fprintf(f, "s11: G [s11_g_guard1() => true, s11_g_guard2() => false]\n    %s\n\n", hsm.log_buff);
 	hsm.s11_g_guard1 = false;
 
 	clear_log(&hsm);
 	hsm.s11_g_guard2 = true;
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	fprintf(f, "s11: G [s11_g_guard1() => false, s11_g_guard2() => true]\n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_f); // Go back to s11
+	crf_hsm_dispatch(&hsm.super, &event_f); // Go back to s11
 
 	clear_log(&hsm);
 	hsm.s11_g_guard1 = true;
 	hsm.s11_g_guard2 = true;
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	fprintf(f, "s11: G [s11_g_guard1() => true, s11_g_guard2() => true]\n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_f); // Go back to s11
+	crf_hsm_dispatch(&hsm.super, &event_f); // Go back to s11
 	hsm.s11_g_guard1 = false;
 	hsm.s11_g_guard2 = false;
 
 	clear_log(&hsm);
 	hsm.k_guard = true;
-	chsm_dispatch(&hsm.super, &event_p);
+	crf_hsm_dispatch(&hsm.super, &event_p);
 	fprintf(f, "s11: P [k_guard() => true]\n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_f); // Go back to s11
+	crf_hsm_dispatch(&hsm.super, &event_f); // Go back to s11
 	hsm.k_guard = false;
 
 	clear_log(&hsm);
 	hsm.s1_guard = true;
-	chsm_dispatch(&hsm.super, &event_p);
+	crf_hsm_dispatch(&hsm.super, &event_p);
 	fprintf(f, "s11: P [s1_guard() => true]\n    %s\n\n", hsm.log_buff);
 	hsm.s1_guard = false;
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_k);
-	chsm_dispatch(&hsm.super, &event_j);
-	const cevent_tst *e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
+	crf_hsm_dispatch(&hsm.super, &event_k);
+	crf_hsm_dispatch(&hsm.super, &event_j);
+	const crf_event_tst *e = hsm.super.event_q_st.get(&(hsm.super.event_q_st));
 	if (e)
 	{
-		chsm_dispatch(&hsm.super, e);
+		crf_hsm_dispatch(&hsm.super, e);
 	}
 	fprintf(f, "s11: K, J\n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_e);
+	crf_hsm_dispatch(&hsm.super, &event_e);
 	fprintf(f, "s3: E \n    %s\n\n", hsm.log_buff);
 
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_c);
+	crf_hsm_dispatch(&hsm.super, &event_c);
 	fprintf(f, "s211: C \n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_g);
+	crf_hsm_dispatch(&hsm.super, &event_g);
 	fprintf(f, "s211: G \n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_f);
+	crf_hsm_dispatch(&hsm.super, &event_f);
 	fprintf(f, "s211: F \n    %s\n\n", hsm.log_buff);
-	chsm_dispatch(&hsm.super, &event_c); // Go to s211
+	crf_hsm_dispatch(&hsm.super, &event_c); // Go to s211
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_d);
+	crf_hsm_dispatch(&hsm.super, &event_d);
 	fprintf(f, "s211: D \n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_b);
+	crf_hsm_dispatch(&hsm.super, &event_b);
 	fprintf(f, "s211: B \n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_a);
+	crf_hsm_dispatch(&hsm.super, &event_a);
 	fprintf(f, "s211: A \n    %s\n\n", hsm.log_buff);
 
 	clear_log(&hsm);
-	chsm_dispatch(&hsm.super, &event_h);
+	crf_hsm_dispatch(&hsm.super, &event_h);
 	fprintf(f, "s211: H \n    %s\n\n", hsm.log_buff);
 
 

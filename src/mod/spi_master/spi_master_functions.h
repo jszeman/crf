@@ -7,13 +7,13 @@
 
 /* The following functions shall be implemented by the user */
 
-void spi_master_init (chsm_tst *self, const cevent_tst *e_pst);
+void spi_master_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-void spi_master_send_fail (chsm_tst *self, const cevent_tst *e_pst);
+void spi_master_send_fail (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-void spi_master_send_success (chsm_tst *self, const cevent_tst *e_pst);
+void spi_master_send_success (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-void spi_master_start (chsm_tst *self, const cevent_tst *e_pst);
+void spi_master_start (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 
 

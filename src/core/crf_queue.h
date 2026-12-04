@@ -22,16 +22,16 @@
  * All the other methods sould only be called from the main thread.
  */
 
-typedef struct cqueue_tst cqueue_tst;
+typedef struct crf_queue_tst crf_queue_tst;
 
-struct cqueue_tst
+struct crf_queue_tst
 {
-	int32_t 			(*put)(cqueue_tst *self, const cevent_tst *e_cpst);
-	int32_t 			(*put_left)(cqueue_tst *self, const cevent_tst *e_cpst);
-	const cevent_tst*	(*get)(cqueue_tst *self);
-	const cevent_tst*	(*get_right)(cqueue_tst *self);
+	int32_t 			(*put)(crf_queue_tst *self, const crf_event_tst *e_cpst);
+	int32_t 			(*put_left)(crf_queue_tst *self, const crf_event_tst *e_cpst);
+	const crf_event_tst*	(*get)(crf_queue_tst *self);
+	const crf_event_tst*	(*get_right)(crf_queue_tst *self);
 
-	const cevent_tst	**events;
+	const crf_event_tst	**events;
 	uint16_t			max;
 	atomic_uint16_t	 	head;
 	atomic_uint16_t		tail;
@@ -39,6 +39,6 @@ struct cqueue_tst
 	uint32_t			fault_cnt;
 };
 
-int32_t 				cqueue_init(cqueue_tst *self, const cevent_tst **events, uint16_t max_event_count);
+int32_t 				crf_queue_init(crf_queue_tst *self, const crf_event_tst **events, uint16_t max_event_count);
 
 #endif /* INC_CQUEUE_H */

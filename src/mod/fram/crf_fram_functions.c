@@ -6,13 +6,13 @@
 static const mem_status_tst read_success_event_st = {.super.sig = SIG_MEM_READ_SUCCESS};
 static const mem_status_tst write_success_event_st = {.super.sig = SIG_MEM_WRITE_SUCCESS};
 
-void fram_init(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     fram_tst*   self = (fram_tst *)_self;
 
     self->t_st.super.sig =      SIG_I2C_WR_TRANSACTION;
     self->t_st.slave_addr_u16 = self->config_st.address_u8;
-    self->t_st.target_q_pst =   (cqueue_tst *)self;
+    self->t_st.target_q_pst =   (crf_queue_tst *)self;
     self->t_st.read_data_pu8 =  self->rx_buff_au8;
     self->t_st.write_data_pu8 = self->tx_buff_au8;
 
@@ -20,7 +20,7 @@ void fram_init(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Prepare and send a transaction to the I2C master to write a chunk of data to the FRAM.*/
-void fram_write_a_chunk(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_write_a_chunk(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
 
@@ -63,7 +63,7 @@ void fram_write_a_chunk(chsm_tst *_self, const cevent_tst *e_pst)
         self->tx_buff_au8[i+2] = *(self->op_st.buff_pu8)++;
     }
 
-    self->super.send(_self, (const cevent_tst *)(&self->t_st));
+    self->super.send(_self, (const crf_event_tst *)(&self->t_st));
 
     /*
      * Prepare for the next chunk.
@@ -76,7 +76,7 @@ void fram_write_a_chunk(chsm_tst *_self, const cevent_tst *e_pst)
 
 
 /*Prepare and send a transaction to the I2C master to read a chunk of data from the FRAM.*/
-void fram_read_a_chunk(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_read_a_chunk(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
 
@@ -107,7 +107,7 @@ void fram_read_a_chunk(chsm_tst *_self, const cevent_tst *e_pst)
     self->tx_buff_au8[0] =      (self->op_st.address_u32 >> 8) & 0xff;
     self->tx_buff_au8[1] =      self->op_st.address_u32 & 0xff;
 
-    self->super.send(_self, (const cevent_tst *)(&self->t_st));
+    self->super.send(_self, (const crf_event_tst *)(&self->t_st));
 
     /*
      * Prepare for the next chunk.
@@ -120,7 +120,7 @@ void fram_read_a_chunk(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Send a read fail event to the queue designated by the read event.*/
-void fram_send_read_fail_response(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_send_read_fail_response(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
 
@@ -147,7 +147,7 @@ void fram_send_read_fail_response(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Send a read success event to the queue designated by the read event.*/
-void fram_send_read_success_response(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_send_read_success_response(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -159,7 +159,7 @@ void fram_send_read_success_response(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Make a local copy of the operation event so fields can be used later. */
-void fram_store_op_info(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_store_op_info(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -176,7 +176,7 @@ void fram_store_op_info(chsm_tst *_self, const cevent_tst *e_pst)
     //printf(" %d ", self->op_st.len_u32);
 }
 
-void fram_clear_op_info(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_clear_op_info(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -189,7 +189,7 @@ void fram_clear_op_info(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Send a write fail event to the queue designated by the read event.*/
-void fram_send_write_fail_response(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_send_write_fail_response(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -216,19 +216,19 @@ void fram_send_write_fail_response(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Send a write success event to the queue designated by the read event.*/
-void fram_send_write_success_response(chsm_tst *_self, const cevent_tst *e_pst)
+void fram_send_write_success_response(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
     fram_tst*   self = (fram_tst *)_self;
 
-    self->op_st.q_pst->put(self->op_st.q_pst, (const cevent_tst *)&write_success_event_st);
+    self->op_st.q_pst->put(self->op_st.q_pst, (const crf_event_tst *)&write_success_event_st);
 
     (void)e_pst;
 }
 
 /*Returns true, if we don't need to read more data from the FRAM.*/
-bool fram_all_data_read(chsm_tst *_self, const cevent_tst *e_pst)
+bool fram_all_data_read(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -240,7 +240,7 @@ bool fram_all_data_read(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 /*Returns true, if we don't need to write more data to the FRAM.*/
-bool fram_all_data_written(chsm_tst *_self, const cevent_tst *e_pst)
+bool fram_all_data_written(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
@@ -252,7 +252,7 @@ bool fram_all_data_written(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 
-bool fram_last_transaction(chsm_tst *_self, const cevent_tst *e_pst)
+bool fram_last_transaction(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     

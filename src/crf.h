@@ -25,32 +25,32 @@ typedef struct crf_tst crf_tst;
 struct crf_tst
 {
 	void*				(*new_event)(crf_tst *self, uint32_t size, signal_t sig);
-	void				(*publish)(crf_tst *self, const cevent_tst* e);
-	void				(*post)(crf_tst *self, cevent_tst* e, cqueue_tst *q);
-	void				(*emit)(crf_tst *self, chsm_tst *hsm, const cevent_tst* e);
+	void				(*publish)(crf_tst *self, const crf_event_tst* e);
+	void				(*post)(crf_tst *self, crf_event_tst* e, crf_queue_tst *q);
+	void				(*emit)(crf_tst *self, crf_hsm_tst *hsm, const crf_event_tst* e);
 	bool				(*step)(crf_tst *self);
-	void				(*gc)(crf_tst *self, const cevent_tst* e);
+	void				(*gc)(crf_tst *self, const crf_event_tst* e);
 
 
-	chsm_tst			**chsm_ap;		//< Pointer to the array of objects in the application
-	cpool_tst			*pool_ast;			//< Pointer to an array of memory pools.
+	crf_hsm_tst			**chsm_ap;		//< Pointer to the array of objects in the application
+	crf_pool_tst			*pool_ast;			//< Pointer to an array of memory pools.
 	uint16_t			pool_cnt_u16;
 };
 
-bool crf_init(crf_tst *self , chsm_tst **chsm_ap, cpool_tst *pool_ast, uint16_t pool_cnt);
+bool crf_init(crf_tst *self , crf_hsm_tst **chsm_ap, crf_pool_tst *pool_ast, uint16_t pool_cnt);
 
 #define TYPEOF(SIGNAL) SIGNAL##_TYPE
 
 #define CRF_NEW_EVENT(event_type, sig)  crf.new_event(&crf, sizeof(event_type), sig)
 #define CRF_NEW(SIGNAL)					CRF_NEW_EVENT(TYPEOF(SIGNAL), SIGNAL)
-#define CRF_POST(event_ptr, queue_ptr) 	crf.post(&crf, (cevent_tst *)event_ptr, (cqueue_tst *)(queue_ptr))
-#define CRF_POST_TO_SELF(event_ptr) 	((cqueue_tst *)(self))->put_left((cqueue_tst *)(self), event_ptr)
+#define CRF_POST(event_ptr, queue_ptr) 	crf.post(&crf, (crf_event_tst *)event_ptr, (crf_queue_tst *)(queue_ptr))
+#define CRF_POST_TO_SELF(event_ptr) 	((crf_queue_tst *)(self))->put_left((crf_queue_tst *)(self), event_ptr)
 #define CRF_STEP()						crf.step(&crf)
-#define CRF_EMIT(event_ptr)				crf.emit(&crf, (chsm_tst *)self, (const cevent_tst *)(event_ptr))
-#define CRF_GC(event_ptr)				crf.gc(&crf, (cevent_tst *)event_ptr)
-#define CRF_SEND_FUNC(hsm_pst)			((chsm_tst *)hsm_pst)->send
+#define CRF_EMIT(event_ptr)				crf.emit(&crf, (crf_hsm_tst *)self, (const crf_event_tst *)(event_ptr))
+#define CRF_GC(event_ptr)				crf.gc(&crf, (crf_event_tst *)event_ptr)
+#define CRF_SEND_FUNC(hsm_pst)			((crf_hsm_tst *)hsm_pst)->send
 #define CRF_SIG_VAR(SIGNAL, VAR, E_PST)	TYPEOF(SIGNAL)* VAR = (TYPEOF(SIGNAL)*)E_PST
-#define CRF_SET_SEND_FUNC(hsm_pst, func) CRF_SEND_FUNC(hsm_pst) = (void (*)(chsm_tst *, const cevent_tst *))func
+#define CRF_SET_SEND_FUNC(hsm_pst, func) CRF_SEND_FUNC(hsm_pst) = (void (*)(crf_hsm_tst *, const crf_event_tst *))func
 
 extern crf_tst crf;
 

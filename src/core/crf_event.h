@@ -18,19 +18,19 @@
 
 typedef SIGNAL_T	signal_t;
 
-typedef struct gc_info_tst
+typedef struct crf_gc_info_tst
 {
 	uint16_t		ref_cnt: 12;
 	uint16_t		pool_id: 4;
-} gc_info_tst;
+} crf_gc_info_tst;
 
-#define CEVENT_INVALID_POOL 0
+#define CRF_EVENT_INVALID_POOL 0
 
-typedef struct cevent_tst
+typedef struct crf_event_tst
 {
 	signal_t		sig;
-	gc_info_tst		gc_info;
-} cevent_tst;
+	crf_gc_info_tst		gc_info;
+} crf_event_tst;
 
 #define CRF_SIGNAL_CLASS_MOD_INTERNAL 1
 #define CRF_SIGNAL_CLASS_START 2
@@ -38,19 +38,19 @@ typedef struct cevent_tst
 
 #define SIGNAL_FROM_CLASS(CLASS) (CLASS * CRF_SIGNAL_CLASS_SIZE)
 
-static inline void cevent_ref_cnt_inc(const cevent_tst *e_pst)
+static inline void crf_event_ref_cnt_inc(const crf_event_tst *e_pst)
 {
-	if (CEVENT_INVALID_POOL != e_pst->gc_info.pool_id)
+	if (CRF_EVENT_INVALID_POOL != e_pst->gc_info.pool_id)
 	{
-		((cevent_tst *)e_pst)->gc_info.ref_cnt++;
+		((crf_event_tst *)e_pst)->gc_info.ref_cnt++;
 	}
 }
 
-static inline void cevent_ref_cnt_dec(const cevent_tst *e_pst)
+static inline void crf_event_ref_cnt_dec(const crf_event_tst *e_pst)
 {
-	if (CEVENT_INVALID_POOL != e_pst->gc_info.pool_id)
+	if (CRF_EVENT_INVALID_POOL != e_pst->gc_info.pool_id)
 	{
-		((cevent_tst *)e_pst)->gc_info.ref_cnt--;
+		((crf_event_tst *)e_pst)->gc_info.ref_cnt--;
 	}
 }
 

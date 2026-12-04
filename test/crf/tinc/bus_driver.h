@@ -7,11 +7,11 @@
 
 typedef struct
 {
-    chsm_tst    sm;
+    crf_hsm_tst    sm;
 
     uint16_t    tmp_u16;
 } bus_driver_tst;
 
-chsm_result_ten bus_driver_top(chsm_tst *self, const cevent_tst  *e_pst);
+crf_hsm_result_ten bus_driver_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 #endif

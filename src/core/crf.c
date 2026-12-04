@@ -17,16 +17,16 @@ static void* new_event(crf_tst *self, uint32_t size, signal_t sig)
 
     for(uint32_t i=0; i<self->pool_cnt_u16; i++)
     {
-        cpool_tst *pool = self->pool_ast+i;
+        crf_pool_tst *pool = self->pool_ast+i;
 
         if (NULL == pool) return NULL;
 
         if (pool->esize >= size)
         {
-            cevent_tst* e = pool->new(pool);
+            crf_event_tst* e = pool->new(pool);
             if (NULL != e)
             {
-                e->gc_info = (gc_info_tst){.pool_id = i+1, .ref_cnt = 0};
+                e->gc_info = (crf_gc_info_tst){.pool_id = i+1, .ref_cnt = 0};
                 e->sig = sig;
                 return e;
             }
@@ -52,7 +52,7 @@ static void* new_event(crf_tst *self, uint32_t size, signal_t sig)
  *      on step being the only consumer (bare metal: one main loop, with
  *      interrupts that only post).
  */
-static void	gc(crf_tst *self, const cevent_tst* e_pst)
+static void	gc(crf_tst *self, const crf_event_tst* e_pst)
 {
     if (NULL == self->pool_ast) return;
 
@@ -69,20 +69,20 @@ static void	gc(crf_tst *self, const cevent_tst* e_pst)
  * TODO: implement publish/subscribe method as a fallback, when the application
  * does'n provide a send function for a state macine
  */
-static void	publish(crf_tst *self, const cevent_tst* e)
+static void	publish(crf_tst *self, const crf_event_tst* e)
 {
     (void)self;
     (void)e;
 }
 
-static void	post(crf_tst *self, cevent_tst* e, cqueue_tst *q)
+static void	post(crf_tst *self, crf_event_tst* e, crf_queue_tst *q)
 {
     q->put(q, e);
 
     gc(self, e); // Frees a new event the queue did not accept.
 }
 
-static void	emit(crf_tst *self, chsm_tst *hsm_pst, const cevent_tst* e)
+static void	emit(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst* e)
 {
     hsm_pst->send(hsm_pst, e);
 
@@ -91,27 +91,27 @@ static void	emit(crf_tst *self, chsm_tst *hsm_pst, const cevent_tst* e)
 
 static bool	step(crf_tst *self)
 {
-    cevent_tst *e_pst = NULL;
-    chsm_tst **hsm_ppst;
-    chsm_tst *hsm_pst;
+    crf_event_tst *e_pst = NULL;
+    crf_hsm_tst **hsm_ppst;
+    crf_hsm_tst *hsm_pst;
     bool event_found_b = false;
 
     for (hsm_ppst = self->chsm_ap; *hsm_ppst; hsm_ppst++)
     {
         for(hsm_pst = *hsm_ppst; hsm_pst; hsm_pst = hsm_pst->next)
         {     
-            e_pst = (cevent_tst *)hsm_pst->event_q_st.get(&hsm_pst->event_q_st);
+            e_pst = (crf_event_tst *)hsm_pst->event_q_st.get(&hsm_pst->event_q_st);
             if (e_pst)
             {
                 event_found_b = true;
 
                 // Hold the event while it is dispatched, so a handler that
                 // forwards it and fails cannot free it.
-                cevent_ref_cnt_inc(e_pst);
+                crf_event_ref_cnt_inc(e_pst);
 
                 hsm_pst->state_handler_pft(hsm_pst, e_pst);
 
-                cevent_ref_cnt_dec(e_pst);
+                crf_event_ref_cnt_dec(e_pst);
 
                 gc(self, e_pst);
             }
@@ -121,7 +121,7 @@ static bool	step(crf_tst *self)
     return event_found_b;
 }
 
-bool crf_init(crf_tst *self , chsm_tst **chsm_ap, cpool_tst *pool_ast, uint16_t pool_cnt)
+bool crf_init(crf_tst *self , crf_hsm_tst **chsm_ap, crf_pool_tst *pool_ast, uint16_t pool_cnt)
 {
     if (NULL == self) return false;
 

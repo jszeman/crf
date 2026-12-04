@@ -60,9 +60,9 @@ typedef enum i2c_master_signals_ten
 #define SIG_I2C_R_TRANSACTION_TYPE     i2c_transaction_tst
 #define SIG_I2C_WR_TRANSACTION_TYPE    i2c_transaction_tst
 
-#define SIG_I2C_RESULT_SUCCESS_TYPE    cevent_tst
-#define SIG_I2C_RESULT_ADDR_NACK_TYPE  cevent_tst
-#define SIG_I2C_RESULT_DATA_NACK_TYPE  cevent_tst
+#define SIG_I2C_RESULT_SUCCESS_TYPE    crf_event_tst
+#define SIG_I2C_RESULT_ADDR_NACK_TYPE  crf_event_tst
+#define SIG_I2C_RESULT_DATA_NACK_TYPE  crf_event_tst
 
 /*
  * EVENT DEFINITIONS
@@ -70,11 +70,11 @@ typedef enum i2c_master_signals_ten
 
 typedef struct i2c_transaction_tst
 {
-    cevent_tst          super;              // Signal and GC stuff
+    crf_event_tst          super;              // Signal and GC stuff
     uint8_t             slave_addr_u16;     // Slave address
     uint16_t            write_cnt_u16;      // Number of bytes to write
     uint16_t            read_cnt_u16;       // Number of bytes to read
-    cqueue_tst*         target_q_pst;       // Target queue. After the master
+    crf_queue_tst*         target_q_pst;       // Target queue. After the master
                                             // has finished the transaction it
                                             // will put the results here
     uint8_t*            write_data_pu8;     // Pointer to the data buffer for the write operation
@@ -94,7 +94,7 @@ typedef struct i2c_master_tst i2c_master_tst;
 
 struct i2c_master_tst
 {
-    chsm_tst            super;
+    crf_hsm_tst            super;
     i2c_master_cfg_tst  config_st;
 
     // This is used to store transaction data
@@ -102,7 +102,7 @@ struct i2c_master_tst
     i2c_transaction_tst cached_tr_st;
 };
 
-chsm_result_ten i2c_master_top(chsm_tst *self, const cevent_tst  *e_pst);
+crf_hsm_result_ten i2c_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 
 #endif

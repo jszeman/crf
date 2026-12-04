@@ -20,18 +20,18 @@ TEST_GROUP(spi_master);
 ut_spi_driver_mock_tst  drv_mock_st;
 spi_driver_if_tst*      drv_pst = (spi_driver_if_tst *)&drv_mock_st;
 
-const cevent_tst*		spi_master_events_apst[8];
+const crf_event_tst*		spi_master_events_apst[8];
 spi_master_tst			spi_master_st;
 
-chsm_tst*				hsm_apst[] = {(chsm_tst*)(&spi_master_st), NULL};
+crf_hsm_tst*				hsm_apst[] = {(crf_hsm_tst*)(&spi_master_st), NULL};
 
 uint8_t 				pool_buff_au8[1024];
-cpool_tst				pool_ast[1];
+crf_pool_tst				pool_ast[1];
 
 crf_tst					crf;
 
-const cevent_tst*       events_apst[4];
-cqueue_tst              q_st;
+const crf_event_tst*       events_apst[4];
+crf_queue_tst              q_st;
 
 static void drv_tick(uint32_t tick_cnt_u32)
 {
@@ -57,16 +57,16 @@ TEST_SETUP(spi_master)
     memset(&pool_buff_au8, 0, sizeof pool_buff_au8);
     memset(&pool_ast, 0, sizeof pool_ast);
 
-	cpool_init(pool_ast+0, pool_buff_au8, 64, 16);
+	crf_pool_init(pool_ast+0, pool_buff_au8, 64, 16);
 
-    cqueue_init(&q_st, events_apst, 4);
+    crf_queue_init(&q_st, events_apst, 4);
 
     ut_spi_driver_mock_init(&drv_mock_st);
 
 	spi_master_st.config_st.driver_pst = drv_pst;
-	chsm_ctor(&spi_master_st.super, spi_master_top, spi_master_events_apst, 4, 4);
+	crf_hsm_ctor(&spi_master_st.super, spi_master_top, spi_master_events_apst, 4, 4);
 
-	chsm_init((chsm_tst *)&spi_master_st);
+	crf_hsm_init((crf_hsm_tst *)&spi_master_st);
 	crf_init(&crf, hsm_apst, pool_ast, 1);
 }
 
@@ -113,7 +113,7 @@ TEST(spi_master, send_1b)
 	uint8_t expected_au8[4] = {0x5a, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 2);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_SPI_MASTER_RESULT_SUCCESS, e_pst->sig);
 }
@@ -150,7 +150,7 @@ TEST(spi_master, send_2b)
 	uint8_t expected_au8[4] = {0x5a, 0x6b, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_SPI_MASTER_RESULT_SUCCESS, e_pst->sig);
 }
@@ -188,7 +188,7 @@ TEST(spi_master, read_1b)
 	uint8_t expected_au8[4] = {0x5a, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, data_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_SPI_MASTER_RESULT_SUCCESS, e_pst->sig);
 }
@@ -226,7 +226,7 @@ TEST(spi_master, read_2b)
 	uint8_t expected_au8[4] = {0x5a, 0x6b, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, data_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_SPI_MASTER_RESULT_SUCCESS, e_pst->sig);
 }
@@ -269,7 +269,7 @@ TEST(spi_master, rw_2b)
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_au8, rx_data_au8, 4);
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_tx_au8, dev_st.rx_data_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_SPI_MASTER_RESULT_SUCCESS, e_pst->sig);
 }
@@ -344,7 +344,7 @@ TEST(spi_master, rw_8b_6b)
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx1_au8, rx_data1_au8, 8);
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_tx1_au8, dev_st.rx_data_au8, 8);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_SPI_MASTER_RESULT_SUCCESS, e_pst->sig);
 

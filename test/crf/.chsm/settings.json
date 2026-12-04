@@ -10,12 +10,12 @@
 					"init_signal":			"C_SIG_INIT",
 					"signal_prefix":		"TEST_SIG_",
 					"switch_variable":  	"e_pst->sig",
-					"func_params":      	"chsm_tst *self, const cevent_tst *e_pst",
+					"func_params":      	"crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"func_args":      		"self, e_pst",
 					"include_list":			["chsm.h", "cevent.h", "chsm_test_functions2.h", "chsm_test_machine.h"],
-					"func_return_type": 	"chsm_result_ten",
-					"transition_func":		"chsm_transition",
-					"ignore_func":			"chsm_ignored",
+					"func_return_type": 	"crf_hsm_result_ten",
+					"transition_func":		"crf_hsm_transition",
+					"ignore_func":			"crf_hsm_ignored",
 					"top_func":     		"__top__4"
 				}
 			},
@@ -25,7 +25,7 @@
 				"output":					"../tinc/chsm_test_functions2.h",
 				"template":					"chsm_h_template.jinja",
 				"template_params": {
-					"func_params":      	"chsm_tst *self, const cevent_tst *e_pst",
+					"func_params":      	"crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"include_list":			["chsm.h", "cevent.h", "chsm_test_machine.h", "stdbool.h"],
 					"guard_return_type": 	"bool",
 					"state_id_type": 		"chsm_test_machine_state_id_ten",

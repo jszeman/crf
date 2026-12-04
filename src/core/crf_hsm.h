@@ -13,13 +13,13 @@
 #include "crf_event.h"
 #include "crf_queue.h"
 
-#define CHSM_MAX_NESTING_LEVEL	8
+#define CRF_HSM_MAX_NESTING_LEVEL	8
 
 typedef enum
 {
 	C_SIG_NONE,
 	C_SIG_INIT,
-} chsm_signals_ten;
+} crf_hsm_signals_ten;
 
 typedef enum
 {
@@ -28,14 +28,14 @@ typedef enum
 	C_RES_PARENT,
 	C_RES_IGNORED,
 	C_RES_GUARDS,
-} chsm_result_ten;
+} crf_hsm_result_ten;
 
-typedef struct chsm_st chsm_tst;
+typedef struct crf_hsm_st crf_hsm_tst;
 
 /*
  * This is the type for functions the generated state machine will call.
  */
-typedef void (*chsm_user_func_tpft)(chsm_tst *self, const cevent_tst *e_pst);
+typedef void (*crf_hsm_user_func_tpft)(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
  * This is the type for functions that implement state behaviour. Used only internally by
@@ -52,7 +52,7 @@ typedef void (*chsm_user_func_tpft)(chsm_tst *self, const cevent_tst *e_pst);
  *		ctx_pst: Pointer to a call context that stores some information about the states involved
  *			in the event processing.
  */
-typedef chsm_result_ten (*chsm_state_tpft)(chsm_tst *self, const cevent_tst *e_pst);
+typedef crf_hsm_result_ten (*crf_hsm_state_tpft)(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
  * Call context structure
@@ -62,22 +62,22 @@ typedef chsm_result_ten (*chsm_state_tpft)(chsm_tst *self, const cevent_tst *e_p
  * If the parent state handler executes a state transition, it should call the functions from
  * the exit_stack_apft array to properly exit the currently active state.
  */
-struct chsm_call_ctx_st
+struct crf_hsm_call_ctx_st
 {
-	chsm_user_func_tpft		exit_stack_apft[CHSM_MAX_NESTING_LEVEL];
-	chsm_user_func_tpft		*exit_ppft;
-	chsm_state_tpft			start_pft;
+	crf_hsm_user_func_tpft		exit_stack_apft[CRF_HSM_MAX_NESTING_LEVEL];
+	crf_hsm_user_func_tpft		*exit_ppft;
+	crf_hsm_state_tpft			start_pft;
 };
 
 /*
  * State machine
  */
-struct chsm_st
+struct crf_hsm_st
 {
-	cqueue_tst			event_q_st;
-	cqueue_tst			defer_q_st;
+	crf_queue_tst			event_q_st;
+	crf_queue_tst			defer_q_st;
 
-	chsm_state_tpft		state_handler_pft;
+	crf_hsm_state_tpft		state_handler_pft;
 
 	/** send
 	 *		This function should be implemented by the application.
@@ -94,46 +94,46 @@ struct chsm_st
 	 *		This function should distribute the event to all queues in the application
 	 *		that may need it by calling their put method.
 	 */
-	void				(*send)(chsm_tst *self, const cevent_tst *e_pst);
+	void				(*send)(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 	/** next
 	 * 		If a state machine has embedded state machine(s), the next pointers
 	 * 		shall be used to link them into list, so the framework can step
 	 * 		throgh them.
 	 */
-	chsm_tst*			next;
+	crf_hsm_tst*			next;
 };
 
-void chsm_ctor(chsm_tst *self, chsm_state_tpft init_state_pft,
-			   const cevent_tst **events, uint16_t event_q_len, uint16_t defer_q_len);
-void chsm_init(chsm_tst *self);
-void chsm_dispatch(chsm_tst *self, const cevent_tst *e_pst);
-void chsm_defer(chsm_tst *self, const cevent_tst *e_pst);
-void chsm_recall(chsm_tst *self, const cevent_tst *e_pst);
+void crf_hsm_ctor(crf_hsm_tst *self, crf_hsm_state_tpft init_state_pft,
+			   const crf_event_tst **events, uint16_t event_q_len, uint16_t defer_q_len);
+void crf_hsm_init(crf_hsm_tst *self);
+void crf_hsm_dispatch(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void crf_hsm_defer(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void crf_hsm_recall(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-extern const cevent_tst chsm_init_event_st;
+extern const crf_event_tst crf_hsm_init_event_st;
 
-static inline chsm_result_ten chsm_transition(chsm_tst *self, chsm_state_tpft target)
+static inline crf_hsm_result_ten crf_hsm_transition(crf_hsm_tst *self, crf_hsm_state_tpft target)
 {
 	self->state_handler_pft = target;
 
     return C_RES_TRANS;
 }
 
-static inline chsm_result_ten chsm_ignored(chsm_tst *self)
+static inline crf_hsm_result_ten crf_hsm_ignored(crf_hsm_tst *self)
 {
     (void)self;
     return C_RES_IGNORED;
 }
 
-static inline chsm_result_ten chsm_handled(chsm_tst *self)
+static inline crf_hsm_result_ten crf_hsm_handled(crf_hsm_tst *self)
 {
     (void)self;
     return C_RES_HANDLED;
 	
 }
 
-static inline chsm_state_tpft chsm_get_state(chsm_tst *self)
+static inline crf_hsm_state_tpft crf_hsm_get_state(crf_hsm_tst *self)
 {
 	return self->state_handler_pft;
 }

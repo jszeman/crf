@@ -19,8 +19,8 @@ TEST_GROUP(i2c_drv_mock);
 static ut_i2c_driver_mock_tst  drv_mock_st;
 static i2c_driver_if_tst*      drv_pst = (i2c_driver_if_tst *)&drv_mock_st;
 
-static const cevent_tst*       events_apst[4];
-static cqueue_tst              q_st;
+static const crf_event_tst*       events_apst[4];
+static crf_queue_tst              q_st;
 
 static void drv_tick(uint32_t tick_cnt_u32)
 {
@@ -36,7 +36,7 @@ TEST_SETUP(i2c_drv_mock)
     memset(&q_st, 0, sizeof q_st);
     memset(&drv_mock_st, 0, sizeof drv_mock_st);
 
-    cqueue_init(&q_st, events_apst, 4);
+    crf_queue_init(&q_st, events_apst, 4);
 
     drv_mock_st.intf_st.q_pst = &q_st;
 
@@ -82,7 +82,7 @@ TEST(i2c_drv_mock, write_one_byte)
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT_NOT_NULL(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_WRITE_SUCCESS, e_pst->sig);
 
@@ -116,7 +116,7 @@ TEST(i2c_drv_mock, write_two_bytes)
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_WRITE_SUCCESS, e_pst->sig);
 
@@ -148,7 +148,7 @@ TEST(i2c_drv_mock, write_two_bytes_addr_nack)
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_WRITE_FAIL, e_pst->sig);
 
@@ -183,7 +183,7 @@ TEST(i2c_drv_mock, write_two_bytes_byte0_nack)
     TEST_ASSERT_EQUAL(1, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_WRITE_FAIL, e_pst->sig);
 
@@ -218,7 +218,7 @@ TEST(i2c_drv_mock, write_two_bytes_byte1_nack)
     TEST_ASSERT_EQUAL(1, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_WRITE_FAIL, e_pst->sig);
 
@@ -251,7 +251,7 @@ TEST(i2c_drv_mock, read_one_byte)
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_READ_SUCCESS, e_pst->sig);
 
@@ -284,7 +284,7 @@ TEST(i2c_drv_mock, read_two_bytes)
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_READ_SUCCESS, e_pst->sig);
 
@@ -317,7 +317,7 @@ TEST(i2c_drv_mock, read_two_bytes_addr_nack)
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_READ_FAIL, e_pst->sig);
 
@@ -352,7 +352,7 @@ TEST(i2c_drv_mock, write_2b_read_2b)
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.data_nack_u16);
     TEST_ASSERT_EQUAL(0, drv_pst->status_un.bit_st.busy_u16);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT(e_pst);
     TEST_ASSERT_EQUAL(SIG_I2C_WRITE_SUCCESS, e_pst->sig);
 

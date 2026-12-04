@@ -3,19 +3,19 @@
 #include <stdio.h>
 
 
-static const cevent_tst success_response_st = {.sig = SIG_SPI_MASTER_RESULT_SUCCESS};
-static const cevent_tst fail_response_st = {.sig = SIG_SPI_MASTER_RESULT_FAIL};
+static const crf_event_tst success_response_st = {.sig = SIG_SPI_MASTER_RESULT_SUCCESS};
+static const crf_event_tst fail_response_st = {.sig = SIG_SPI_MASTER_RESULT_FAIL};
 
-void spi_master_init(chsm_tst *_self, const cevent_tst *e_pst)
+void spi_master_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     spi_master_tst* self = (spi_master_tst*)_self;
 
-    self->config_st.driver_pst->q_pst = (cqueue_tst *)self;
+    self->config_st.driver_pst->q_pst = (crf_queue_tst *)self;
 
     (void)e_pst;
 }
 
-void spi_master_send_fail(chsm_tst* _self, const cevent_tst *e_pst)
+void spi_master_send_fail(crf_hsm_tst* _self, const crf_event_tst *e_pst)
 {
     spi_master_tst* self = (spi_master_tst*)_self;
 
@@ -24,7 +24,7 @@ void spi_master_send_fail(chsm_tst* _self, const cevent_tst *e_pst)
     (void)e_pst;
 }
 
-void spi_master_send_success(chsm_tst* _self, const cevent_tst *e_pst)
+void spi_master_send_success(crf_hsm_tst* _self, const crf_event_tst *e_pst)
 {
     spi_master_tst* self = (spi_master_tst*)_self;
 
@@ -33,7 +33,7 @@ void spi_master_send_success(chsm_tst* _self, const cevent_tst *e_pst)
     (void)e_pst;
 }
 
-void spi_master_start(chsm_tst* _self, const cevent_tst *e_pst)
+void spi_master_start(crf_hsm_tst* _self, const crf_event_tst *e_pst)
 {
     spi_master_tst* self = (spi_master_tst*)_self;
     CRF_SIG_VAR(SIG_SPI_MASTER_TRANSACTION, t_pst, e_pst);

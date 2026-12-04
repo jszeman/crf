@@ -19,8 +19,8 @@ TEST_GROUP(spi_drv_mock);
 static ut_spi_driver_mock_tst  drv_mock_st;
 static spi_driver_if_tst*      drv_pst = (spi_driver_if_tst *)&drv_mock_st;
 
-static const cevent_tst*       events_apst[4];
-static cqueue_tst              q_st;
+static const crf_event_tst*       events_apst[4];
+static crf_queue_tst              q_st;
 
 static void drv_tick(uint32_t tick_cnt_u32)
 {
@@ -36,7 +36,7 @@ TEST_SETUP(spi_drv_mock)
     memset(&q_st, 0, sizeof q_st);
     memset(&drv_mock_st, 0, sizeof drv_mock_st);
 
-    cqueue_init(&q_st, events_apst, 4);
+    crf_queue_init(&q_st, events_apst, 4);
 
     drv_mock_st.intf_st.q_pst = &q_st;
 
@@ -72,7 +72,7 @@ TEST(spi_drv_mock, write_one_byte)
 
     drv_tick(5);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT_NOT_NULL(e_pst);
     TEST_ASSERT_EQUAL(SIG_SPI_DRIVER_TRANSFER_SUCCESS, e_pst->sig);
 
@@ -95,7 +95,7 @@ TEST(spi_drv_mock, write_two_bytes)
 
     drv_tick(5);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT_NOT_NULL(e_pst);
     TEST_ASSERT_EQUAL(SIG_SPI_DRIVER_TRANSFER_SUCCESS, e_pst->sig);
 
@@ -119,7 +119,7 @@ TEST(spi_drv_mock, read_one_byte)
 
     drv_tick(5);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT_NOT_NULL(e_pst);
     TEST_ASSERT_EQUAL(SIG_SPI_DRIVER_TRANSFER_SUCCESS, e_pst->sig);
 
@@ -143,7 +143,7 @@ TEST(spi_drv_mock, read_two_bytes)
 
     drv_tick(5);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT_NOT_NULL(e_pst);
     TEST_ASSERT_EQUAL(SIG_SPI_DRIVER_TRANSFER_SUCCESS, e_pst->sig);
 
@@ -168,7 +168,7 @@ TEST(spi_drv_mock, read_write_two_bytes)
 
     drv_tick(5);
 
-    const cevent_tst* e_pst = q_st.get(&q_st);
+    const crf_event_tst* e_pst = q_st.get(&q_st);
     TEST_ASSERT_NOT_NULL(e_pst);
     TEST_ASSERT_EQUAL(SIG_SPI_DRIVER_TRANSFER_SUCCESS, e_pst->sig);
 

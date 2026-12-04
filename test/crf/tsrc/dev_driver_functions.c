@@ -23,14 +23,14 @@ void dev_driver_clear_log(dev_driver_tst  *self)
     self->log = self->log_buff;
 }
 
-void dev_drv_init(chsm_tst *_self, const cevent_tst *e_pst)
+void dev_drv_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
     dev_driver_clear_log(self);
 }
 
-void cancel_request(chsm_tst *_self, const cevent_tst *e_pst)
+void cancel_request(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
@@ -38,7 +38,7 @@ void cancel_request(chsm_tst *_self, const cevent_tst *e_pst)
     load(self, " ");
 }
 
-void inc_timer(chsm_tst *_self, const cevent_tst *e_pst)
+void inc_timer(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
@@ -46,7 +46,7 @@ void inc_timer(chsm_tst *_self, const cevent_tst *e_pst)
     load(self, " ");
 }
 
-void insert_data(chsm_tst *_self, const cevent_tst *e_pst)
+void insert_data(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
@@ -54,7 +54,7 @@ void insert_data(chsm_tst *_self, const cevent_tst *e_pst)
     load(self, " ");
 }
 
-void send_read_request(chsm_tst *_self, const cevent_tst *e_pst)
+void send_read_request(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
@@ -62,7 +62,7 @@ void send_read_request(chsm_tst *_self, const cevent_tst *e_pst)
     load(self, " ");
 }
 
-void send_write_request(chsm_tst *_self, const cevent_tst *e_pst)
+void send_write_request(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
@@ -70,7 +70,7 @@ void send_write_request(chsm_tst *_self, const cevent_tst *e_pst)
     load(self, " ");
 }
 
-void start_timer(chsm_tst *_self, const cevent_tst *e_pst)
+void start_timer(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
@@ -79,7 +79,7 @@ void start_timer(chsm_tst *_self, const cevent_tst *e_pst)
 }
 
 
-bool response_complete(chsm_tst *_self, const cevent_tst *e_pst)
+bool response_complete(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;
@@ -88,7 +88,7 @@ bool response_complete(chsm_tst *_self, const cevent_tst *e_pst)
     return self->response_complete;
 }
 
-bool timeout(chsm_tst *_self, const cevent_tst *e_pst)
+bool timeout(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     (void)e_pst;
     dev_driver_tst *self = (dev_driver_tst *)_self;

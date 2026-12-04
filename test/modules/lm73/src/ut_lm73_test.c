@@ -22,29 +22,29 @@ TEST_GROUP(lm73);
 ut_i2c_driver_mock_tst  drv_mock_st;
 i2c_driver_if_tst*      drv_pst = (i2c_driver_if_tst *)&drv_mock_st;
 
-const cevent_tst*		i2c_master_events_apst[8];
+const crf_event_tst*		i2c_master_events_apst[8];
 i2c_master_tst			i2c_master_st;
 
-const cevent_tst*		lm73_events_apst[8];
+const crf_event_tst*		lm73_events_apst[8];
 lm73_tst				lm73_st;
 
 
 lm73_tst *self = 		&lm73_st; // This is necessary for macros like LM73_READ_PERIOD to work here
 
-chsm_tst*				hsm_apst[] = {
-	(chsm_tst*)(&i2c_master_st),
-	(chsm_tst*)(&lm73_st),
+crf_hsm_tst*				hsm_apst[] = {
+	(crf_hsm_tst*)(&i2c_master_st),
+	(crf_hsm_tst*)(&lm73_st),
 	NULL};
 
 uint8_t 				pool_buff_au8[1024];
-cpool_tst				pool_ast[1];
+crf_pool_tst				pool_ast[1];
 
 crf_tst					crf;
 
-const cevent_tst*       events_apst[4];
-cqueue_tst              q_st;
+const crf_event_tst*       events_apst[4];
+crf_queue_tst              q_st;
 
-const cevent_tst		tick_1ms_st = {.sig = SIG_SYS_TICK_1ms};
+const crf_event_tst		tick_1ms_st = {.sig = SIG_SYS_TICK_1ms};
 
 static void tick_ms(uint32_t tick_cnt_u32)
 {
@@ -61,7 +61,7 @@ static void tick_ms(uint32_t tick_cnt_u32)
 	}
 }
 
-void lm73_send(chsm_tst *self, const cevent_tst *e_pst)
+void lm73_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
 	switch(e_pst->sig)
@@ -92,15 +92,15 @@ TEST_SETUP(lm73)
     memset(&pool_ast, 0, sizeof pool_ast);
     memset(&lm73_st, 0, sizeof lm73_st);
 
-	cpool_init(pool_ast+0, pool_buff_au8, 24, 16);
+	crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
 
-    cqueue_init(&q_st, events_apst, 4);
+    crf_queue_init(&q_st, events_apst, 4);
 
     ut_i2c_driver_mock_init(&drv_mock_st);
 
 	i2c_master_st.config_st.driver_pst = drv_pst;
-	chsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
-	chsm_ctor(&lm73_st.super, lm73_top, lm73_events_apst, 8, 0);
+	crf_hsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
+	crf_hsm_ctor(&lm73_st.super, lm73_top, lm73_events_apst, 8, 0);
 	
 	lm73_st.config_st = (lm73_cfg_tst){
 		.address_u8 = 			0x12,
@@ -112,8 +112,8 @@ TEST_SETUP(lm73)
 	CRF_SEND_FUNC(&lm73_st) = lm73_send;
 
 	crf_init(&crf, hsm_apst, pool_ast, 1);
-	chsm_init((chsm_tst *)&i2c_master_st);
-	chsm_init((chsm_tst *)&lm73_st);
+	crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
+	crf_hsm_init((crf_hsm_tst *)&lm73_st);
 }
 
 TEST_TEAR_DOWN(lm73)
@@ -295,7 +295,7 @@ TEST(lm73, triggered_read)
 		.tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
     };
 
-	const cevent_tst read_event = {.sig = SIG_LM73_READ};
+	const crf_event_tst read_event = {.sig = SIG_LM73_READ};
 
 	
 	const lm73_temp_tst* e_pst;

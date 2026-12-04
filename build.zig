@@ -47,7 +47,7 @@ const suites = [_]Suite{
         // Keep it a warning until the code generator template is fixed.
         .extra_flags = &.{"-Wno-error=return-mismatch"},
         // Let the tests simulate interrupts inside queue and pool methods.
-        .macros = &.{ "CQUEUE_TEST_HOOKS", "CPOOL_TEST_HOOKS" },
+        .macros = &.{ "CRF_QUEUE_TEST_HOOKS", "CRF_POOL_TEST_HOOKS" },
         .sources = &.{
             "test/crf/tsrc/main.c",
             "test/crf/tsrc/cpool_test.c",

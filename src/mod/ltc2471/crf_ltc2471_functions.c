@@ -4,9 +4,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-static const cevent_tst ltc2471_error_event_st = {.sig = SIG_LTC2471_ERROR};
+static const crf_event_tst ltc2471_error_event_st = {.sig = SIG_LTC2471_ERROR};
 
-void ltc2471_1ms_callback(chsm_tst *_self, const cevent_tst *e_pst)
+void ltc2471_1ms_callback(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     ltc2471_tst* self = (ltc2471_tst *)_self;
 
@@ -15,7 +15,7 @@ void ltc2471_1ms_callback(chsm_tst *_self, const cevent_tst *e_pst)
     (void)e_pst;
 }
 
-void ltc2471_invalidate_sample(chsm_tst *_self, const cevent_tst *e_pst)
+void ltc2471_invalidate_sample(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     ltc2471_tst* self = (ltc2471_tst *)_self;
 
@@ -26,7 +26,7 @@ void ltc2471_invalidate_sample(chsm_tst *_self, const cevent_tst *e_pst)
     (void)e_pst;
 }
 
-void ltc2471_restart_timer(chsm_tst *_self, const cevent_tst *e_pst)
+void ltc2471_restart_timer(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     ltc2471_tst* self = (ltc2471_tst *)_self;
 
@@ -35,7 +35,7 @@ void ltc2471_restart_timer(chsm_tst *_self, const cevent_tst *e_pst)
     (void)e_pst;
 }
 
-void ltc2471_start_read(chsm_tst *_self, const cevent_tst *e_pst)
+void ltc2471_start_read(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     ltc2471_tst* self = (ltc2471_tst *)_self;
 
@@ -45,7 +45,7 @@ void ltc2471_start_read(chsm_tst *_self, const cevent_tst *e_pst)
     self->rx_buff_au8[0] =      0;
     self->rx_buff_au8[1] =      0;
     self->t_st.slave_addr_u16 = self->config_st.address_u8;
-    self->t_st.target_q_pst =   (cqueue_tst *)self;
+    self->t_st.target_q_pst =   (crf_queue_tst *)self;
     self->t_st.read_data_pu8 =  self->rx_buff_au8;
 
     CRF_EMIT(&self->t_st);
@@ -53,7 +53,7 @@ void ltc2471_start_read(chsm_tst *_self, const cevent_tst *e_pst)
     (void)e_pst;
 }
 
-void ltc2471_update_sample(chsm_tst *_self, const cevent_tst *e_pst)
+void ltc2471_update_sample(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     ltc2471_tst* self = (ltc2471_tst *)_self;
     
@@ -77,7 +77,7 @@ void ltc2471_update_sample(chsm_tst *_self, const cevent_tst *e_pst)
     (void)e_pst;
 }
 
-bool ltc2471_timeout(chsm_tst *_self, const cevent_tst *e_pst, uint32_t timeout_u32)
+bool ltc2471_timeout(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint32_t timeout_u32)
 {
     ltc2471_tst* self = (ltc2471_tst *)_self;
 

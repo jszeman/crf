@@ -66,7 +66,7 @@ uint16_t atomic_fetch_add_u16(atomic_uint16_t *obj, uint16_t value)
 
     /* The read must be inside the critical section too: an interrupt
      * between reading and disabling could do its own fetch_add, and both
-     * callers would get the same old value (two cqueue_put calls writing
+     * callers would get the same old value (two crf_queue_put calls writing
      * the same slot).
      */
     cpu_c28x_disable_interrupts();

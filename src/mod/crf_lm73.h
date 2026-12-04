@@ -39,7 +39,7 @@ typedef enum lm73_signals_ten
 #define SIG_LM73_TEMP_TYPE      lm73_temp_tst
 #define SIG_LM73_ONLINE_TYPE    lm73_status_tst
 #define SIG_LM73_OFFLINE_TYPE   lm73_status_tst
-#define SIG_LM73_READ_TYPE      cevent_tst
+#define SIG_LM73_READ_TYPE      crf_event_tst
 
 
 /*
@@ -48,14 +48,14 @@ typedef enum lm73_signals_ten
 
 typedef struct lm73_temp_tst
 {
-    cevent_tst          super;              // Signal and GC stuff
+    crf_event_tst          super;              // Signal and GC stuff
     int16_t             temp_C_i16;         // Temperature
     uint16_t            id_u16;             // Sensor ID
 } lm73_temp_tst;
 
 typedef struct lm73_status_tst
 {
-    cevent_tst          super;              // Signal and GC stuff
+    crf_event_tst          super;              // Signal and GC stuff
     uint16_t            id_u16;             // Sensor ID
 } lm73_status_tst;
 
@@ -76,7 +76,7 @@ typedef struct lm73_tst lm73_tst;
 struct lm73_tst
 {
     /* PUBLIC */
-    chsm_tst            super;
+    crf_hsm_tst            super;
     lm73_cfg_tst        config_st;
     int16_t             temp_C_i16;
     bool                valid_b;
@@ -90,10 +90,10 @@ struct lm73_tst
     uint8_t             rx_buff_au8[4];
 };
 
-chsm_result_ten lm73_top(chsm_tst *self, const cevent_tst  *e_pst);
+crf_hsm_result_ten lm73_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
-bool lm73_timeout(chsm_tst *self, const cevent_tst *e_pst, uint32_t timeout_u32);
-bool lm73_error_count(chsm_tst *self, const cevent_tst *e_pst, uint16_t error_cnt_threshold_u16);
+bool lm73_timeout(crf_hsm_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
+bool lm73_error_count(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t error_cnt_threshold_u16);
 
 
 #define LM73_READ_PERIOD_VALUE      100

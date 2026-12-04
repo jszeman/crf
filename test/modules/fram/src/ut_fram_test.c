@@ -21,30 +21,30 @@ TEST_GROUP(fram);
 ut_i2c_driver_mock_tst  drv_mock_st;
 i2c_driver_if_tst*      drv_pst = (i2c_driver_if_tst *)&drv_mock_st;
 
-const cevent_tst*		i2c_master_events_apst[8];
+const crf_event_tst*		i2c_master_events_apst[8];
 i2c_master_tst			i2c_master_st;
 
-const cevent_tst*		fram_events_apst[12];
+const crf_event_tst*		fram_events_apst[12];
 fram_tst				fram_st;
 
 
 fram_tst *self = 		&fram_st; // This is necessary for macros like fram_READ_PERIOD to work here
 
-chsm_tst*				hsm_apst[] = {
-	(chsm_tst*)(&i2c_master_st),
-	(chsm_tst*)(&fram_st),
+crf_hsm_tst*				hsm_apst[] = {
+	(crf_hsm_tst*)(&i2c_master_st),
+	(crf_hsm_tst*)(&fram_st),
 	NULL};
 
 uint8_t 				pool_buff_au8[1024];
-cpool_tst				pool_ast[1];
+crf_pool_tst				pool_ast[1];
 
 crf_tst					crf;
 
-const cevent_tst*       events_apst[4];
-cqueue_tst              q_st;
+const crf_event_tst*       events_apst[4];
+crf_queue_tst              q_st;
 
 
-void fram_send(chsm_tst *self, const cevent_tst *e_pst)
+void fram_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
 	switch(e_pst->sig)
@@ -86,15 +86,15 @@ TEST_SETUP(fram)
     memset(&pool_ast, 0, sizeof pool_ast);
     memset(&fram_st, 0, sizeof fram_st);
 
-	cpool_init(pool_ast+0, pool_buff_au8, 24, 16);
+	crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
 
-    cqueue_init(&q_st, events_apst, 4);
+    crf_queue_init(&q_st, events_apst, 4);
 
     ut_i2c_driver_mock_init(&drv_mock_st);
 
 	i2c_master_st.config_st.driver_pst = drv_pst;
-	chsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
-	chsm_ctor(&fram_st.super, fram_top, fram_events_apst, 8, 4);
+	crf_hsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
+	crf_hsm_ctor(&fram_st.super, fram_top, fram_events_apst, 8, 4);
 	
 	fram_st.config_st = (fram_cfg_tst){
 		.address_u8 = 			0x12,
@@ -104,8 +104,8 @@ TEST_SETUP(fram)
 	fram_st.super.send = fram_send;
 
 	crf_init(&crf, hsm_apst, pool_ast, 1);
-	chsm_init((chsm_tst *)&i2c_master_st);
-	chsm_init((chsm_tst *)&fram_st);
+	crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
+	crf_hsm_init((crf_hsm_tst *)&fram_st);
 }
 
 TEST_TEAR_DOWN(fram)

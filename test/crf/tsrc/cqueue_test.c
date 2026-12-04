@@ -13,14 +13,14 @@
 
 TEST_GROUP(cq);
 
-cqueue_tst 	eq;
-cevent_tst  *events[8];
+crf_queue_tst 	eq;
+crf_event_tst  *events[8];
 
 TEST_SETUP(cq)
 {
 	for (int i=0; i<8; i++)
 	{
-		events[i] = (cevent_tst *)0xcafebabe;
+		events[i] = (crf_event_tst *)0xcafebabe;
 	}
 }
 
@@ -29,7 +29,7 @@ TEST_TEAR_DOWN(cq)
 	// Make sure the no out-of-bounds access happens
 	for (int i=4; i<8; i++)
 	{
-		TEST_ASSERT(events[i] == (cevent_tst *)0xcafebabe);
+		TEST_ASSERT(events[i] == (crf_event_tst *)0xcafebabe);
 	}
 }
 
@@ -38,11 +38,11 @@ TEST_TEAR_DOWN(cq)
  */
 TEST(cq, put_1_get_1)
 {
-	cevent_tst  e;
-	const cevent_tst  *ep;
+	crf_event_tst  e;
+	const crf_event_tst  *ep;
 	int32_t r;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	r = eq.put(&eq, &e);
 	ep = eq.get(&eq);
 
@@ -56,11 +56,11 @@ TEST(cq, put_1_get_1)
  */
 TEST(cq, put_2_get_1)
 {
-	cevent_tst  e1, e2;
-	const cevent_tst  *ep;
+	crf_event_tst  e1, e2;
+	const crf_event_tst  *ep;
 	int32_t r1, r2;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	r1 = eq.put(&eq, &e1);
 	r2 = eq.put(&eq, &e2);
 	ep = eq.get(&eq);
@@ -76,10 +76,10 @@ TEST(cq, put_2_get_1)
  */
 TEST(cq, put_2_get_2)
 {
-	cevent_tst  e1, e2;
-	const cevent_tst  *ep1, *ep2;
+	crf_event_tst  e1, e2;
+	const crf_event_tst  *ep1, *ep2;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	eq.put(&eq, &e1);
 	eq.put(&eq, &e2);
 	ep1 = eq.get(&eq);
@@ -95,23 +95,23 @@ TEST(cq, put_2_get_2)
  */
 TEST(cq, get_from_empty)
 {
-	const cevent_tst  *ep1;
+	const crf_event_tst  *ep1;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	ep1 = eq.get(&eq);
 
 	TEST_ASSERT(NULL == ep1);
 }
 
 /**
- * Check that cqueue_put returns -1 when there are no more slots.
+ * Check that crf_queue_put returns -1 when there are no more slots.
  */
 TEST(cq, put_more_than_capacity)
 {
-	cevent_tst  e1;
+	crf_event_tst  e1;
 	int32_t r;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	for (uint16_t i=0; i<5; i++)
 	{
 		r = eq.put(&eq, &e1);
@@ -126,10 +126,10 @@ TEST(cq, put_more_than_capacity)
  */
 TEST(cq, get_all)
 {
-	cevent_tst  e[4];
-	const cevent_tst  *ep[4];
+	crf_event_tst  e[4];
+	const crf_event_tst  *ep[4];
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	for (uint16_t i=0; i<4; i++)
 	{
 		eq.put(&eq, &e[i]);
@@ -151,9 +151,9 @@ TEST(cq, get_all)
  */
 TEST(cq, test_put_roll)
 {
-	cevent_tst  e1;
+	crf_event_tst  e1;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 
 	for (uint16_t i=0; i<5; i++)
 	{
@@ -161,7 +161,7 @@ TEST(cq, test_put_roll)
 		eq.get(&eq);
 	}
 
-	TEST_ASSERT((cevent_tst *)0xcafebabe == events[4]);
+	TEST_ASSERT((crf_event_tst *)0xcafebabe == events[4]);
 }
 
 /**
@@ -170,11 +170,11 @@ TEST(cq, test_put_roll)
  */
 TEST(cq, test_put_a_lot)
 {
-	cevent_tst  e1;
-	cevent_tst  e2;
-	cevent_tst  e3;
+	crf_event_tst  e1;
+	crf_event_tst  e2;
+	crf_event_tst  e3;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 
 	for (uint32_t i=0; i<500000; i++)
 	{
@@ -193,10 +193,10 @@ TEST(cq, test_put_a_lot)
  */
 TEST(cq, test_get_roll)
 {
-	cevent_tst  e1;
-	const cevent_tst  *ep1;
+	crf_event_tst  e1;
+	const crf_event_tst  *ep1;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 
 	for (uint16_t i=0; i<5; i++)
 	{
@@ -212,11 +212,11 @@ TEST(cq, test_get_roll)
  */
 TEST(cq, put_left_1_get_1)
 {
-	cevent_tst  e;
-	const cevent_tst  *ep;
+	crf_event_tst  e;
+	const crf_event_tst  *ep;
 	int32_t r;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	r = eq.put_left(&eq, &e);
 	ep = eq.get(&eq);
 
@@ -230,11 +230,11 @@ TEST(cq, put_left_1_get_1)
  */
 TEST(cq, put_left_2_get_2)
 {
-	cevent_tst  e1, e2;
-	const cevent_tst  *ep1, *ep2;
+	crf_event_tst  e1, e2;
+	const crf_event_tst  *ep1, *ep2;
 	int32_t r1, r2;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	r1 = eq.put_left(&eq, &e1);
 	r2 = eq.put_left(&eq, &e2);
 	ep1 = eq.get(&eq);
@@ -252,11 +252,11 @@ TEST(cq, put_left_2_get_2)
  */
 TEST(cq, put_left_after_put)
 {
-	cevent_tst  e1, e2, e3;
-	const cevent_tst  *ep1;
+	crf_event_tst  e1, e2, e3;
+	const crf_event_tst  *ep1;
 	int32_t r1, r2, r3;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	r1 = eq.put(&eq, &e1);
 	r2 = eq.put(&eq, &e2);
 	r3 = eq.put_left(&eq, &e3);
@@ -273,10 +273,10 @@ TEST(cq, put_left_after_put)
  */
 TEST(cq, put_left_more_than_capacity)
 {
-	cevent_tst  e1;
+	crf_event_tst  e1;
 	int32_t r;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	for (uint16_t i=0; i<5; i++)
 	{
 		r = eq.put_left(&eq, &e1);
@@ -292,11 +292,11 @@ TEST(cq, put_left_more_than_capacity)
  */
 TEST(cq, put_2_get_right_1)
 {
-	cevent_tst  e1, e2;
-	const cevent_tst  *ep;
+	crf_event_tst  e1, e2;
+	const crf_event_tst  *ep;
 	int32_t r1, r2;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	r1 = eq.put(&eq, &e1);
 	r2 = eq.put(&eq, &e2);
 	ep = eq.get_right(&eq);
@@ -319,14 +319,14 @@ TEST(cq, put_2_get_right_1)
  * put_left wraps tail below zero (0 -> 0xffff), which also exercises the
  * full check in put across the 16-bit wrap.
  */
-extern void (*cqueue_preempt_hook)(cqueue_tst *self, int point);
+extern void (*crf_queue_preempt_hook)(crf_queue_tst *self, int point);
 
 static int					isr_point;
 static bool					isr_fired;
 static int32_t				isr_result;
-static const cevent_tst		*isr_event;
+static const crf_event_tst		*isr_event;
 
-static void simulated_isr(cqueue_tst *q, int point)
+static void simulated_isr(crf_queue_tst *q, int point)
 {
 	if ((point != isr_point) || isr_fired) return;
 
@@ -336,12 +336,12 @@ static void simulated_isr(cqueue_tst *q, int point)
 
 static void check_put_left_vs_isr_put(int point, int start)
 {
-	cevent_tst			old_ast[3], e_self, e_isr;
-	const cevent_tst	*out_apst[6];
+	crf_event_tst			old_ast[3], e_self, e_isr;
+	const crf_event_tst	*out_apst[6];
 	int32_t				self_result;
 	int					n = 0;
 
-	cqueue_init(&eq, (const cevent_tst  **)events, 4);
+	crf_queue_init(&eq, (const crf_event_tst  **)events, 4);
 	for (int i=0; i<start; i++)
 	{
 		eq.put(&eq, &e_self);
@@ -357,9 +357,9 @@ static void check_put_left_vs_isr_put(int point, int start)
 	isr_result = 1;
 	isr_event = &e_isr;
 
-	cqueue_preempt_hook = simulated_isr;
+	crf_queue_preempt_hook = simulated_isr;
 	self_result = eq.put_left(&eq, &e_self);
-	cqueue_preempt_hook = NULL;
+	crf_queue_preempt_hook = NULL;
 
 	TEST_ASSERT_TRUE_MESSAGE(isr_fired, "preemption point not reached");
 

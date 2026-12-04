@@ -25,17 +25,17 @@ TEST_GROUP(crf);
 #define POOL_CNT	2
 
 #define EVENT_QUEUE_SIZE	8
-const cevent_tst*	bus_events[EVENT_QUEUE_SIZE];
-const cevent_tst*	dev_events[EVENT_QUEUE_SIZE];
+const crf_event_tst*	bus_events[EVENT_QUEUE_SIZE];
+const crf_event_tst*	dev_events[EVENT_QUEUE_SIZE];
 bus_driver_tst  	bus_driver;
 dev_driver_tst		dev_driver;
 
-chsm_tst 			*hsm_ap[] = {(chsm_tst *)&bus_driver, (chsm_tst *)&dev_driver, NULL};
+crf_hsm_tst 			*hsm_ap[] = {(crf_hsm_tst *)&bus_driver, (crf_hsm_tst *)&dev_driver, NULL};
 
 uint8_t 			buff1[BUFF1_SIZE];
 uint8_t				buff2[BUFF2_SIZE];
 
-cpool_tst			pool_ast[POOL_CNT];
+crf_pool_tst			pool_ast[POOL_CNT];
 
 crf_tst				crf;
 
@@ -43,7 +43,7 @@ crf_tst				crf;
 /* bus_driver::send_data
  * 		Just set a field to as a proof thatthis function was called.
  */
-void send_data(bus_driver_tst *self, const cevent_tst *e_pst)
+void send_data(bus_driver_tst *self, const crf_event_tst *e_pst)
 {
 	self->tmp_u16 = 0xcafe;
 	
@@ -53,7 +53,7 @@ void send_data(bus_driver_tst *self, const cevent_tst *e_pst)
 /* bus_driver::emit_event
  * 		Emit an event with some arbitrary data 
  */
-void emit_event(bus_driver_tst *self, const cevent_tst *e_pst)
+void emit_event(bus_driver_tst *self, const crf_event_tst *e_pst)
 {
 	event_bus_data_tst *e;
 
@@ -64,10 +64,10 @@ void emit_event(bus_driver_tst *self, const cevent_tst *e_pst)
 	(void)e_pst;
 }
 
-void bus_send(chsm_tst *self, const cevent_tst *e_pst)
+void bus_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
 	(void)self;
-	crf.post(&crf, (cevent_tst *)e_pst, (cqueue_tst *)(&dev_driver));
+	crf.post(&crf, (crf_event_tst *)e_pst, (crf_queue_tst *)(&dev_driver));
 }
 
 
@@ -81,16 +81,16 @@ TEST_SETUP(crf)
 	memset(&buff1, 0, sizeof(buff1));
 	memset(&buff2, 0, sizeof(buff2));
 
-	cpool_init(pool_ast+0, buff1, 16, 4);
-	cpool_init(pool_ast+1, buff2, 64, 4);
+	crf_pool_init(pool_ast+0, buff1, 16, 4);
+	crf_pool_init(pool_ast+1, buff2, 64, 4);
 
-	chsm_ctor((chsm_tst *)&bus_driver, bus_driver_top, bus_events, EVENT_QUEUE_SIZE, 0);
-	chsm_ctor((chsm_tst *)&dev_driver, dev_driver_top, dev_events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_ctor((crf_hsm_tst *)&bus_driver, bus_driver_top, bus_events, EVENT_QUEUE_SIZE, 0);
+	crf_hsm_ctor((crf_hsm_tst *)&dev_driver, dev_driver_top, dev_events, EVENT_QUEUE_SIZE, 0);
 
 	bus_driver.sm.send = bus_send;
 
-	chsm_init((chsm_tst *)&bus_driver);
-	chsm_init((chsm_tst *)&dev_driver);
+	crf_hsm_init((crf_hsm_tst *)&bus_driver);
+	crf_hsm_init((crf_hsm_tst *)&dev_driver);
 
 	res = crf_init(&crf, hsm_ap, pool_ast, 2);
 	TEST_ASSERT_TRUE(res);
@@ -316,10 +316,10 @@ static int drain_pools(void)
 	return n;
 }
 
-static void fill_queue(chsm_tst *hsm_pst)
+static void fill_queue(crf_hsm_tst *hsm_pst)
 {
-	static const cevent_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
-	cqueue_tst *q_pst = &hsm_pst->event_q_st;
+	static const crf_event_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
+	crf_queue_tst *q_pst = &hsm_pst->event_q_st;
 
 	while (0 == q_pst->put(q_pst, &filler_st));
 }
@@ -331,7 +331,7 @@ TEST(crf, post_to_full_queue_frees_event)
 {
 	event_small_tst *e;
 
-	fill_queue((chsm_tst *)&dev_driver);
+	fill_queue((crf_hsm_tst *)&dev_driver);
 
 	e = CRF_NEW(TEST_SIG_RECEIVE);
 	TEST_ASSERT_NOT_NULL(e);
@@ -347,7 +347,7 @@ TEST(crf, post_to_full_queue_frees_event)
  */
 TEST(crf, emit_to_nobody_frees_event)
 {
-	chsm_tst *self = (chsm_tst *)&dev_driver;
+	crf_hsm_tst *self = (crf_hsm_tst *)&dev_driver;
 	event_small_tst *e;
 
 	e = CRF_NEW(TEST_SIG_RECEIVE);
@@ -363,7 +363,7 @@ TEST(crf, emit_to_nobody_frees_event)
  */
 TEST(crf, emit_to_receiver_keeps_event)
 {
-	chsm_tst *self = (chsm_tst *)&bus_driver;
+	crf_hsm_tst *self = (crf_hsm_tst *)&bus_driver;
 	event_small_tst *e;
 
 	e = CRF_NEW(TEST_SIG_RECEIVE);
@@ -375,7 +375,7 @@ TEST(crf, emit_to_receiver_keeps_event)
 	TEST_ASSERT_EQUAL(POOL_CNT * 4 - 1, drain_pools());
 }
 
-static chsm_result_ten forward_to_dev_driver(chsm_tst *self, const cevent_tst *e_pst)
+static crf_hsm_result_ten forward_to_dev_driver(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
 	(void)self;
 
@@ -392,7 +392,7 @@ TEST(crf, forward_to_full_queue_frees_once)
 {
 	event_small_tst *e;
 
-	fill_queue((chsm_tst *)&dev_driver);
+	fill_queue((crf_hsm_tst *)&dev_driver);
 	bus_driver.sm.state_handler_pft = forward_to_dev_driver;
 
 	e = CRF_NEW(TEST_SIG_RECEIVE);
@@ -410,7 +410,7 @@ TEST(crf, forward_to_full_queue_frees_once)
  */
 TEST(crf, forward_keeps_event)
 {
-	static const cevent_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
+	static const crf_event_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
 	event_small_tst *e;
 
 	// The same step dispatches dev_driver too: give it something else to eat.
@@ -432,10 +432,10 @@ TEST(crf, forward_keeps_event)
  */
 /*TEST(crf, sandbox)
 {
-	chsm_ctor((chsm_tst *)&bus_driver, bus_driver_top);
-	chsm_init((chsm_tst *)&bus_driver);
+	crf_hsm_ctor((crf_hsm_tst *)&bus_driver, bus_driver_top);
+	crf_hsm_init((crf_hsm_tst *)&bus_driver);
 
-	chsm_dispatch((chsm_tst *)&bus_driver, &event_send_data);
+	crf_hsm_dispatch((crf_hsm_tst *)&bus_driver, &event_send_data);
 }*/
 
 TEST_GROUP_RUNNER(crf)

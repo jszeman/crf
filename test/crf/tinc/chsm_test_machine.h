@@ -34,7 +34,7 @@ typedef struct test_hsm_tst test_hsm_tst;
 
 struct test_hsm_tst
 {
-    chsm_tst    super;
+    crf_hsm_tst    super;
 
     char        log_buff[TEST_HSM_LOG_SIZE];
     char        *log;
@@ -51,26 +51,26 @@ struct test_hsm_tst
     bool        s5_g1;
     bool        s6_g;
 
-    chsm_state_tpft history_pft;
+    crf_hsm_state_tpft history_pft;
 };
 
-chsm_result_ten __top__1(chsm_tst *self, const cevent_tst  *e_pst);
-chsm_result_ten __top__4(chsm_tst *self, const cevent_tst  *e_pst);
+crf_hsm_result_ten __top__1(crf_hsm_tst *self, const crf_event_tst  *e_pst);
+crf_hsm_result_ten __top__4(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 void clear_log(test_hsm_tst  *self);
 
 
-void s11_func(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-void s11_g1(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-void s11_g2(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-bool k_guard(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-bool s11_guard(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-bool s11_g_guard1(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-bool s11_g_guard2(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-void s11_id(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-void s211_exit(chsm_tst *self, const cevent_tst *e_pst, uint16_t param);
-bool s5_g1(chsm_tst *self, const cevent_tst *e_pst);
-void s5_k_func1(chsm_tst *_self, const cevent_tst *e_pst, uint16_t param1, uint16_t param2);
-chsm_state_tpft s_history(chsm_tst *_self, const cevent_tst *e_pst);
+void s11_func(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s11_g1(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s11_g2(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool k_guard(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s11_guard(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s11_g_guard1(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s11_g_guard2(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s11_id(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s211_exit(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s5_g1(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_k_func1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param1, uint16_t param2);
+crf_hsm_state_tpft s_history(crf_hsm_tst *_self, const crf_event_tst *e_pst);
 
 #endif

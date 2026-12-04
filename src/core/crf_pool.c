@@ -14,19 +14,19 @@
 #include <stdio.h>
 #include "crf_atomic_ops.h"
 
-#define CPOOL_TERMINATOR 0xffff
+#define CRF_POOL_TERMINATOR 0xffff
 
 /* Preemption points for unit tests.
  *
- * A test build defines CPOOL_TEST_HOOKS and sets cpool_preempt_hook to
+ * A test build defines CRF_POOL_TEST_HOOKS and sets crf_pool_preempt_hook to
  * simulate an interrupt arriving at a numbered point inside a pool method.
  * In normal builds the points compile to nothing.
  */
-#ifdef CPOOL_TEST_HOOKS
-void (*cpool_preempt_hook)(cpool_tst *self, int point) = NULL;
-#define CPOOL_PREEMPT(self, point) do { if (cpool_preempt_hook) cpool_preempt_hook((self), (point)); } while (0)
+#ifdef CRF_POOL_TEST_HOOKS
+void (*crf_pool_preempt_hook)(crf_pool_tst *self, int point) = NULL;
+#define CRF_POOL_PREEMPT(self, point) do { if (crf_pool_preempt_hook) crf_pool_preempt_hook((self), (point)); } while (0)
 #else
-#define CPOOL_PREEMPT(self, point) ((void)0)
+#define CRF_POOL_PREEMPT(self, point) ((void)0)
 #endif
 
 /* The free list head
@@ -35,7 +35,7 @@ void (*cpool_preempt_hook)(cpool_tst *self, int point) = NULL;
  *      the offset of the first free block (low half) and a tag (high half)
  *      that changes on every successful new and gc.
  *
- *      The tag is what makes the compare and swap in cpool_new safe. Between
+ *      The tag is what makes the compare and swap in crf_pool_new safe. Between
  *      reading the first free block's next offset and the swap, an interrupt
  *      may take that block, take its successor, and free the first one again.
  *      The offset is then the same as before, but its next block is now in
@@ -50,11 +50,11 @@ void (*cpool_preempt_hook)(cpool_tst *self, int point) = NULL;
  *      Both loops retry until they succeed: a failed swap means another
  *      context changed head, which is progress, so they cannot spin forever.
  */
-#define CPOOL_HEAD(offset_u16, tag_u16) (((uint32_t)(tag_u16) << 16) | (uint16_t)(offset_u16))
-#define CPOOL_HEAD_OFFSET(head_u32)     ((uint16_t)((head_u32) & 0xffffu))
-#define CPOOL_HEAD_TAG(head_u32)        ((uint16_t)((head_u32) >> 16))
+#define CRF_POOL_HEAD(offset_u16, tag_u16) (((uint32_t)(tag_u16) << 16) | (uint16_t)(offset_u16))
+#define CRF_POOL_HEAD_OFFSET(head_u32)     ((uint16_t)((head_u32) & 0xffffu))
+#define CRF_POOL_HEAD_TAG(head_u32)        ((uint16_t)((head_u32) >> 16))
 
-static void *cpool_new(cpool_tst *self)
+static void *crf_pool_new(crf_pool_tst *self)
 {
     uint32_t head_u32;
     uint16_t offset_u16;
@@ -66,9 +66,9 @@ static void *cpool_new(cpool_tst *self)
 
     for (;;)
     {
-        offset_u16 = CPOOL_HEAD_OFFSET(head_u32);
+        offset_u16 = CRF_POOL_HEAD_OFFSET(head_u32);
 
-        if (CPOOL_TERMINATOR == offset_u16) return NULL;
+        if (CRF_POOL_TERMINATOR == offset_u16) return NULL;
 
         /* If an interrupt has already taken this block, this reads part of
          * its event instead of a free list link. That is harmless: head has
@@ -76,19 +76,19 @@ static void *cpool_new(cpool_tst *self)
          */
         next_u16 = *((uint16_t *)(self->pool + offset_u16));
 
-        CPOOL_PREEMPT(self, 0);
+        CRF_POOL_PREEMPT(self, 0);
 
         // On failure the swap loads the current head into head_u32.
         if (atomic_compare_exchange_u32(&self->head, &head_u32,
-                CPOOL_HEAD(next_u16, CPOOL_HEAD_TAG(head_u32) + 1)))
+                CRF_POOL_HEAD(next_u16, CRF_POOL_HEAD_TAG(head_u32) + 1)))
         {
             // The swap succeeded, so we own the block at offset_u16.
-            return (cevent_tst *)(self->pool + offset_u16);
+            return (crf_event_tst *)(self->pool + offset_u16);
         }
     }
 }
 
-static bool cpool_gc(cpool_tst *self, const cevent_tst *e_pst)
+static bool crf_pool_gc(crf_pool_tst *self, const crf_event_tst *e_pst)
 {
     uint32_t head_u32;
     uint16_t offset_u16;
@@ -108,17 +108,17 @@ static bool cpool_gc(cpool_tst *self, const cevent_tst *e_pst)
     for (;;)
     {
         // The block is not on the list yet, so nothing else reads this link.
-        *link_pu16 = CPOOL_HEAD_OFFSET(head_u32);
+        *link_pu16 = CRF_POOL_HEAD_OFFSET(head_u32);
 
         if (atomic_compare_exchange_u32(&self->head, &head_u32,
-                CPOOL_HEAD(offset_u16, CPOOL_HEAD_TAG(head_u32) + 1)))
+                CRF_POOL_HEAD(offset_u16, CRF_POOL_HEAD_TAG(head_u32) + 1)))
         {
             return true;
         }
     }
 }
 
-void cpool_init(cpool_tst *self, uint8_t *buff, uint16_t event_size, uint16_t event_count)
+void crf_pool_init(crf_pool_tst *self, uint8_t *buff, uint16_t event_size, uint16_t event_count)
 {
     assert(NULL != buff);
     assert(NULL != self);
@@ -127,12 +127,12 @@ void cpool_init(cpool_tst *self, uint8_t *buff, uint16_t event_size, uint16_t ev
     self->esize = event_size;
     self->ecnt = event_count;
 
-    self->new = cpool_new;
-    self->gc = cpool_gc;
+    self->new = crf_pool_new;
+    self->gc = crf_pool_gc;
 
     memset(self->pool, 0, (size_t)(self->esize * self->ecnt));
 
-    self->head = CPOOL_HEAD(0, 0);
+    self->head = CRF_POOL_HEAD(0, 0);
 
     /* Every block starts with the offset of the next free block, like
      * a linked list with indices. Pointers are not used here because
@@ -147,5 +147,5 @@ void cpool_init(cpool_tst *self, uint8_t *buff, uint16_t event_size, uint16_t ev
     }
 
     uint16_t *p = (uint16_t *)(buff + event_size * (event_count - 1));
-    *p = CPOOL_TERMINATOR;
+    *p = CRF_POOL_TERMINATOR;
 }

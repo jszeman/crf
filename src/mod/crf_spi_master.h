@@ -47,8 +47,8 @@ typedef enum spi_master_signals_ten
 
 #define SIG_SPI_MASTER_TRANSACTION_TYPE     spi_transaction_tst
 
-#define SIG_SPI_MASTER_RESULT_SUCCESS_TYPE    cevent_tst
-#define SIG_SPI_MASTER_RESULT_FAIL_TYPE    cevent_tst
+#define SIG_SPI_MASTER_RESULT_SUCCESS_TYPE    crf_event_tst
+#define SIG_SPI_MASTER_RESULT_FAIL_TYPE    crf_event_tst
 
 /*
  * EVENT DEFINITIONS
@@ -56,10 +56,10 @@ typedef enum spi_master_signals_ten
 
 typedef struct spi_transaction_tst
 {
-    cevent_tst          super;          // Signal and GC stuff
+    crf_event_tst          super;          // Signal and GC stuff
     uint8_t             slave_idx_u8;   // Slave index
     uint16_t            len_u16;        // Number of bytes transfer
-    cqueue_tst*         target_q_pst;   // Target queue. After the master
+    crf_queue_tst*         target_q_pst;   // Target queue. After the master
                                         //   has finished the transaction it
                                         //   will put the results here
     uint8_t*            tx_data_pu8;    // Pointer to the transmit data buffer
@@ -79,7 +79,7 @@ typedef struct spi_master_tst spi_master_tst;
 
 struct spi_master_tst
 {
-    chsm_tst            super;
+    crf_hsm_tst            super;
     spi_master_cfg_tst  config_st;
 
     // This is used to store transaction data
@@ -87,7 +87,7 @@ struct spi_master_tst
     spi_transaction_tst cached_tr_st;
 };
 
-chsm_result_ten spi_master_top(chsm_tst *self, const cevent_tst  *e_pst);
+crf_hsm_result_ten spi_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 
 #endif

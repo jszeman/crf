@@ -12,8 +12,8 @@ typedef enum spi_driver_signals_ten
     SIG_SPI_DRIVER_TRANSFER_FAIL,
 } spi_driver_signals_ten;
 
-#define SIG_SPI_DRIVER_TRANSFER_SUCCESS_TYPE  cevent_tst
-#define SIG_SPI_DRIVER_TRANSFER_FAIL_TYPE     cevent_tst
+#define SIG_SPI_DRIVER_TRANSFER_SUCCESS_TYPE  crf_event_tst
+#define SIG_SPI_DRIVER_TRANSFER_FAIL_TYPE     crf_event_tst
 
 typedef struct spi_driver_if_tst spi_driver_if_tst;
 
@@ -21,7 +21,7 @@ struct spi_driver_if_tst
 {
     void                    (*start)(spi_driver_if_tst *self, uint8_t slave_idx_u8, uint8_t *tx_data_pu8, uint8_t *rx_data_pu8, uint16_t len_u16);
 
-    cqueue_tst*             q_pst;
+    crf_queue_tst*             q_pst;
 };
 
 /*

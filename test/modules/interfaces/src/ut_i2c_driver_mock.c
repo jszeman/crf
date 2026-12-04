@@ -2,10 +2,10 @@
 #include "mod/crf_signals.h"
 #include <stdio.h>
 
-static const cevent_tst i2c_tx_success_st = {.sig = SIG_I2C_WRITE_SUCCESS};
-static const cevent_tst i2c_tx_fail_st = {.sig = SIG_I2C_WRITE_FAIL};
-static const cevent_tst i2c_rx_success_st = {.sig = SIG_I2C_READ_SUCCESS};
-static const cevent_tst i2c_rx_fail_st = {.sig = SIG_I2C_READ_FAIL};
+static const crf_event_tst i2c_tx_success_st = {.sig = SIG_I2C_WRITE_SUCCESS};
+static const crf_event_tst i2c_tx_fail_st = {.sig = SIG_I2C_WRITE_FAIL};
+static const crf_event_tst i2c_rx_success_st = {.sig = SIG_I2C_READ_SUCCESS};
+static const crf_event_tst i2c_rx_fail_st = {.sig = SIG_I2C_READ_FAIL};
 
 static i2c_mock_slave_device_tst* find_slave(ut_i2c_driver_mock_tst *self, uint8_t slave_addr_u8)
 {

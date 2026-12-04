@@ -33,8 +33,8 @@ typedef struct mem_driver_if_tst mem_driver_if_tst;
 
 struct mem_driver_if_tst 
 {
-    uint32_t    (*read)(mem_driver_if_tst* self, uint8_t* buff_pu8, uint32_t address_u32, uint32_t len_u32, cqueue_tst* q_pst);
-    uint32_t    (*write)(mem_driver_if_tst* self, uint8_t* buff_pu8, uint32_t address_u32, uint32_t len_u32, cqueue_tst* q_pst);
+    uint32_t    (*read)(mem_driver_if_tst* self, uint8_t* buff_pu8, uint32_t address_u32, uint32_t len_u32, crf_queue_tst* q_pst);
+    uint32_t    (*write)(mem_driver_if_tst* self, uint8_t* buff_pu8, uint32_t address_u32, uint32_t len_u32, crf_queue_tst* q_pst);
 };
 
 typedef enum mem_error_ten
@@ -47,16 +47,16 @@ typedef enum mem_error_ten
 
 typedef struct mem_op_tst
 {
-    cevent_tst      super;
+    crf_event_tst      super;
     uint32_t        address_u32;
     uint8_t*        buff_pu8;
     uint32_t        len_u32;
-    cqueue_tst*     q_pst;
+    crf_queue_tst*     q_pst;
 } mem_op_tst;
 
 typedef struct mem_status_tst
 {
-    cevent_tst      super;
+    crf_event_tst      super;
     mem_error_ten   error_en;
     uint32_t        address_u32;
 } mem_status_tst;

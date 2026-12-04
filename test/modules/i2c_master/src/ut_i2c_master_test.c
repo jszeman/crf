@@ -20,18 +20,18 @@ TEST_GROUP(i2c_master);
 ut_i2c_driver_mock_tst  drv_mock_st;
 i2c_driver_if_tst*      drv_pst = (i2c_driver_if_tst *)&drv_mock_st;
 
-const cevent_tst*		i2c_master_events_apst[8];
+const crf_event_tst*		i2c_master_events_apst[8];
 i2c_master_tst			i2c_master_st;
 
-chsm_tst*				hsm_apst[] = {(chsm_tst*)(&i2c_master_st), NULL};
+crf_hsm_tst*				hsm_apst[] = {(crf_hsm_tst*)(&i2c_master_st), NULL};
 
 uint8_t 				pool_buff_au8[64*16];
-cpool_tst				pool_ast[1];
+crf_pool_tst				pool_ast[1];
 
 crf_tst					crf;
 
-const cevent_tst*       events_apst[4];
-cqueue_tst              q_st;
+const crf_event_tst*       events_apst[4];
+crf_queue_tst              q_st;
 
 static void drv_tick(uint32_t tick_cnt_u32)
 {
@@ -57,16 +57,16 @@ TEST_SETUP(i2c_master)
     memset(&pool_buff_au8, 0, sizeof pool_buff_au8);
     memset(&pool_ast, 0, sizeof pool_ast);
 
-	cpool_init(pool_ast+0, pool_buff_au8, 64, 16);
+	crf_pool_init(pool_ast+0, pool_buff_au8, 64, 16);
 
-    cqueue_init(&q_st, events_apst, 4);
+    crf_queue_init(&q_st, events_apst, 4);
 
     ut_i2c_driver_mock_init(&drv_mock_st);
 
 	i2c_master_st.config_st.driver_pst = drv_pst;
-	chsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
+	crf_hsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
 
-	chsm_init((chsm_tst *)&i2c_master_st);
+	crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
 	crf_init(&crf, hsm_apst, pool_ast, 1);
 }
 
@@ -122,7 +122,7 @@ TEST(i2c_master, send_1b)
 	uint8_t expected_au8[4] = {0x5a, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 2);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_SUCCESS, e_pst->sig);
 }
@@ -166,7 +166,7 @@ TEST(i2c_master, send_2b)
 	uint8_t expected_au8[4] = {0x5a, 0x6b, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_SUCCESS, e_pst->sig);
 }
@@ -214,7 +214,7 @@ TEST(i2c_master, send_1b_addr_nack)
 	uint8_t expected_au8[4] = {0, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 2);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_ADDR_NACK, e_pst->sig);
 }
@@ -259,7 +259,7 @@ TEST(i2c_master, send_1b_data_nack)
 	uint8_t expected_au8[4] = {0x5a, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 2);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_DATA_NACK, e_pst->sig);
 }
@@ -319,7 +319,7 @@ TEST(i2c_master, send_2x_1b)
 	uint8_t expected_au8[4] = {0x5a, 0x7c, 0x8d, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_SUCCESS, e_pst->sig);
 
@@ -369,7 +369,7 @@ TEST(i2c_master, read_1b)
 	uint8_t expected_au8[4] = {0x5a, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, data1_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_SUCCESS, e_pst->sig);
 }
@@ -415,7 +415,7 @@ TEST(i2c_master, read_2b)
 	uint8_t expected_au8[4] = {0x5a, 0x6b, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, data1_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_SUCCESS, e_pst->sig);
 }
@@ -461,7 +461,7 @@ TEST(i2c_master, read_1b_addr_nack)
 	uint8_t expected_au8[4] = {0, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, data1_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_ADDR_NACK, e_pst->sig);
 }
@@ -513,7 +513,7 @@ TEST(i2c_master, write_2b_read_2b)
 	uint8_t expected_write_au8[4] = {0x8d, 0x9e, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_write_au8, dev_st.rx_data_au8, 4);
 
-	const cevent_tst* e_pst = q_st.get(&q_st);
+	const crf_event_tst* e_pst = q_st.get(&q_st);
 	TEST_ASSERT(e_pst);
 	TEST_ASSERT_EQUAL(SIG_I2C_RESULT_SUCCESS, e_pst->sig);
 }

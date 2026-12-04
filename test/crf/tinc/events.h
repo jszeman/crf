@@ -31,7 +31,7 @@ enum test_events_en
 
 typedef struct event_bus_data_st
 {
-    cevent_tst      e;
+    crf_event_tst      e;
     uint16_t        id;
     uint8_t         dlc;
     uint8_t         rtr;
@@ -40,13 +40,13 @@ typedef struct event_bus_data_st
 
 typedef struct event_small_st
 {
-    cevent_tst      e;
+    crf_event_tst      e;
     uint16_t        value;
 } event_small_tst;
 
 typedef struct event_large_st
 {
-    cevent_tst      e;
+    crf_event_tst      e;
     uint32_t        value[10];
 } event_large_tst;
 

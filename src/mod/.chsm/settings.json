@@ -10,16 +10,16 @@
 					"init_signal": "C_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"func_args": "self, e_pst",
 					"include_list": [
 						"crf.h",
 						"fram_functions.h",
 						"mod/crf_fram.h"
 					],
-					"func_return_type": "chsm_result_ten",
-					"transition_func": "chsm_transition",
-					"ignore_func": "chsm_ignored",
+					"func_return_type": "crf_hsm_result_ten",
+					"transition_func": "crf_hsm_transition",
+					"ignore_func": "crf_hsm_ignored",
 					"top_func": "fram_top"
 				}
 			},
@@ -28,7 +28,7 @@
 				"output": "fram/fram_functions.h",
 				"template": "chsm_h_template.jinja",
 				"template_params": {
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"include_list": [
 						"crf.h",
 						"mod/crf_fram.h",
@@ -52,16 +52,16 @@
 					"init_signal": "C_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"func_args": "self, e_pst",
 					"include_list": [
 						"crf.h",
 						"i2c_master_functions.h",
 						"mod/crf_i2c_master.h"
 					],
-					"func_return_type": "chsm_result_ten",
-					"transition_func": "chsm_transition",
-					"ignore_func": "chsm_ignored",
+					"func_return_type": "crf_hsm_result_ten",
+					"transition_func": "crf_hsm_transition",
+					"ignore_func": "crf_hsm_ignored",
 					"top_func": "i2c_master_top"
 				}
 			},
@@ -70,7 +70,7 @@
 				"output": "i2c_master/i2c_master_functions.h",
 				"template": "chsm_h_template.jinja",
 				"template_params": {
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"include_list": [
 						"crf.h",
 						"mod/crf_i2c_master.h",
@@ -94,16 +94,16 @@
 					"init_signal": "C_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"func_args": "self, e_pst",
 					"include_list": [
 						"crf.h",
 						"lm73_functions.h",
 						"mod/crf_lm73.h"
 					],
-					"func_return_type": "chsm_result_ten",
-					"transition_func": "chsm_transition",
-					"ignore_func": "chsm_ignored",
+					"func_return_type": "crf_hsm_result_ten",
+					"transition_func": "crf_hsm_transition",
+					"ignore_func": "crf_hsm_ignored",
 					"top_func": "lm73_top"
 				}
 			},
@@ -112,7 +112,7 @@
 				"output": "lm73/lm73_functions.h",
 				"template": "chsm_h_template.jinja",
 				"template_params": {
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"include_list": [
 						"crf.h",
 						"mod/crf_lm73.h",
@@ -136,16 +136,16 @@
 					"init_signal": "C_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"func_args": "self, e_pst",
 					"include_list": [
 						"crf.h",
 						"ltc2471_functions.h",
 						"mod/crf_ltc2471.h"
 					],
-					"func_return_type": "chsm_result_ten",
-					"transition_func": "chsm_transition",
-					"ignore_func": "chsm_ignored",
+					"func_return_type": "crf_hsm_result_ten",
+					"transition_func": "crf_hsm_transition",
+					"ignore_func": "crf_hsm_ignored",
 					"top_func": "ltc2471_top"
 				}
 			},
@@ -154,7 +154,7 @@
 				"output": "ltc2471/ltc2471_functions.h",
 				"template": "chsm_h_template.jinja",
 				"template_params": {
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"include_list": [
 						"crf.h",
 						"mod/crf_ltc2471.h",
@@ -178,16 +178,16 @@
 					"init_signal": "C_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"func_args": "self, e_pst",
 					"include_list": [
 						"crf.h",
 						"spi_master_functions.h",
 						"mod/crf_spi_master.h"
 					],
-					"func_return_type": "chsm_result_ten",
-					"transition_func": "chsm_transition",
-					"ignore_func": "chsm_ignored",
+					"func_return_type": "crf_hsm_result_ten",
+					"transition_func": "crf_hsm_transition",
+					"ignore_func": "crf_hsm_ignored",
 					"top_func": "spi_master_top"
 				}
 			},
@@ -196,7 +196,7 @@
 				"output": "spi_master/spi_master_functions.h",
 				"template": "chsm_h_template.jinja",
 				"template_params": {
-					"func_params": "chsm_tst *self, const cevent_tst *e_pst",
+					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"include_list": [
 						"crf.h",
 						"mod/crf_spi_master.h",
