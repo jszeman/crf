@@ -4,7 +4,6 @@
 #include "mod/crf_i2c_master.h"
 #include "mod/crf_i2c_driver_if.h"
 #include "crf.h"
-#include SIGNAL_CLASSES_H
 #include "mod/crf_mem_driver_if.h"
 
 /*

@@ -4,20 +4,13 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "crf.h"
-#include SIGNAL_CLASSES_H
 
-typedef enum i2c_driver_signals_ten
-{
-    SIG_I2C_WRITE_SUCCESS  = SIGNAL_FROM_CLASS(SIG_CLASS_I2C_DRIVER),
-    SIG_I2C_WRITE_FAIL,
-    SIG_I2C_READ_SUCCESS,
-    SIG_I2C_READ_FAIL
-} i2c_driver_signals_ten;
+#define CRF_I2C_DRIVER_SIGNALS(X) \
+    X(SIG_I2C_WRITE_SUCCESS, crf_event_tst) \
+    X(SIG_I2C_WRITE_FAIL, crf_event_tst)    \
+    X(SIG_I2C_READ_SUCCESS, crf_event_tst)  \
+    X(SIG_I2C_READ_FAIL, crf_event_tst)
 
-#define SIG_I2C_WRITE_SUCCESS_TYPE  crf_event_tst
-#define SIG_I2C_READ_SUCCESS_TYPE   crf_event_tst
-#define SIG_I2C_WRITE_FAIL_TYPE     crf_event_tst
-#define SIG_I2C_READ_FAIL_TYPE      crf_event_tst
 
 typedef struct i2c_driver_status_bits_tst
 {
@@ -127,5 +120,7 @@ status_un
 Current driver status.
 */
 
+
+CRF_I2C_DRIVER_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

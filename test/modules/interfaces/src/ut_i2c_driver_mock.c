@@ -1,5 +1,4 @@
 #include "ut_i2c_driver_mock.h"
-#include "mod/crf_signals.h"
 #include <stdio.h>
 
 static const crf_event_tst i2c_tx_success_st = {.sig = SIG_I2C_WRITE_SUCCESS};

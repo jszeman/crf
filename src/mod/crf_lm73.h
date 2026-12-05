@@ -4,7 +4,6 @@
 #include "mod/crf_i2c_master.h"
 #include "mod/crf_i2c_driver_if.h"
 #include "crf.h"
-#include "mod/crf_signals.h"
 #include "mod/crf_sys_if.h"
 
 /*
@@ -28,18 +27,12 @@ Requirements for the LM73 module:
  * LM73 SIGNALS
  */
 
-typedef enum lm73_signals_ten
-{
-    SIG_LM73_TEMP = SIGNAL_FROM_CLASS(SIG_CLASS_LM73),
-    SIG_LM73_ONLINE,
-    SIG_LM73_OFFLINE,
-    SIG_LM73_READ
-} lm73_signals_ten;
+#define CRF_LM73_SIGNALS(X) \
+    X(SIG_LM73_TEMP, lm73_temp_tst)      \
+    X(SIG_LM73_ONLINE, lm73_status_tst)  \
+    X(SIG_LM73_OFFLINE, lm73_status_tst) \
+    X(SIG_LM73_READ, crf_event_tst)
 
-#define SIG_LM73_TEMP_TYPE      lm73_temp_tst
-#define SIG_LM73_ONLINE_TYPE    lm73_status_tst
-#define SIG_LM73_OFFLINE_TYPE   lm73_status_tst
-#define SIG_LM73_READ_TYPE      crf_event_tst
 
 
 /*
@@ -103,5 +96,7 @@ bool lm73_error_count(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t er
 #define LM73_READ_PERIOD        (((lm73_tst *)self)->config_st.period_ms_u16)
 #define LM73_MAX_ERROR_COUNT    (((lm73_tst *)self)->config_st.max_error_cnt_u16)
 #define LM73_ID_REG_VALUE       0x190
+
+CRF_LM73_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

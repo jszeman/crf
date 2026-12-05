@@ -14,12 +14,11 @@ static crf_hsm_result_ten s(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 crf_hsm_result_ten __top__1(crf_hsm_tst *self, const crf_event_tst  *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == CRF_SIG_INIT)
     {
-        case C_SIG_INIT:
-            s_entry((test_hsm_tst *)self, e_pst);
-            s_init((test_hsm_tst *)self, e_pst);
-            return crf_hsm_transition(self, s);
+        s_entry((test_hsm_tst *)self, e_pst);
+        s_init((test_hsm_tst *)self, e_pst);
+        return crf_hsm_transition(self, s);
     }
 
     return crf_hsm_ignored(self);
@@ -27,14 +26,13 @@ crf_hsm_result_ten __top__1(crf_hsm_tst *self, const crf_event_tst  *e_pst)
 
 static crf_hsm_result_ten s(crf_hsm_tst *self, const crf_event_tst  *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG1)
     {
-        case TEST_SIG1:
-            s_sig1_handler((test_hsm_tst *)self, e_pst);
-            return crf_hsm_handled(self);
-
-        default:
-            break;
+        s_sig1_handler((test_hsm_tst *)self, e_pst);
+        return crf_hsm_handled(self);
+    }
+    else
+    {
     }
 
     return crf_hsm_ignored(self);

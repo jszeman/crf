@@ -47,11 +47,7 @@ crf_queue_tst              q_st;
 void fram_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
-	switch(e_pst->sig)
-	{
-		default:
-			CRF_POST(e_pst, &i2c_master_st);
-	}
+		CRF_POST(e_pst, &i2c_master_st);
 
     (void)self;
 }

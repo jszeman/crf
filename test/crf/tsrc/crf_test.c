@@ -17,9 +17,15 @@
 
 #include <stdio.h>
 
+TEST_EVENTS_SIGNALS(CRF_SIGNAL_DEFINE)
+
+
 TEST_GROUP(crf);
 
-#define BUFF1_SIZE 	64
+/* Pool 0 fits exactly the small test events, pool 1 the bus data events.
+ * Sized with sizeof: the signal pointer makes events bigger on 64-bit hosts. */
+#define SMALL_SIZE	sizeof(event_small_tst)
+#define BUFF1_SIZE 	(4 * SMALL_SIZE)
 #define BUFF2_SIZE 	512
 
 #define POOL_CNT	2
@@ -81,7 +87,7 @@ TEST_SETUP(crf)
 	memset(&buff1, 0, sizeof(buff1));
 	memset(&buff2, 0, sizeof(buff2));
 
-	crf_pool_init(pool_ast+0, buff1, 16, 4);
+	crf_pool_init(pool_ast+0, buff1, SMALL_SIZE, 4);
 	crf_pool_init(pool_ast+1, buff2, 64, 4);
 
 	crf_hsm_ctor((crf_hsm_tst *)&bus_driver, bus_driver_top, bus_events, EVENT_QUEUE_SIZE, 0);
@@ -318,7 +324,7 @@ static int drain_pools(void)
 
 static void fill_queue(crf_hsm_tst *hsm_pst)
 {
-	static const crf_event_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
+	static const crf_event_tst filler_st = {.sig = CRF_SIG_NONE, .gc_info = {0}};
 	crf_queue_tst *q_pst = &hsm_pst->event_q_st;
 
 	while (0 == q_pst->put(q_pst, &filler_st));
@@ -410,7 +416,7 @@ TEST(crf, forward_to_full_queue_frees_once)
  */
 TEST(crf, forward_keeps_event)
 {
-	static const crf_event_tst filler_st = {.sig = C_SIG_NONE, .gc_info = {0}};
+	static const crf_event_tst filler_st = {.sig = CRF_SIG_NONE, .gc_info = {0}};
 	event_small_tst *e;
 
 	// The same step dispatches dev_driver too: give it something else to eat.

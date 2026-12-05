@@ -3,7 +3,6 @@
 
 #include "mod/crf_i2c_driver_if.h"
 #include "crf.h"
-#include SIGNAL_CLASSES_H
 
 /*
 I2C master
@@ -38,31 +37,23 @@ Requirements for the I2C master module:
  * I2C_SIGNALS
  */
 
-typedef enum i2c_master_signals_ten
-{
-    /* Caller buffered transactions */
-    SIG_I2C_W_TRANSACTION = SIGNAL_FROM_CLASS(SIG_CLASS_I2C_MASTER),
-    SIG_I2C_R_TRANSACTION,
-    SIG_I2C_WR_TRANSACTION,
+#define CRF_I2C_MASTER_SIGNALS(X) \
+    /* Caller buffered transactions */                           \
+    X(SIG_I2C_W_TRANSACTION, i2c_transaction_tst)                \
+    X(SIG_I2C_R_TRANSACTION, i2c_transaction_tst)                \
+    X(SIG_I2C_WR_TRANSACTION, i2c_transaction_tst)               \
+                                                                 \
+    /* !!!NOT IMPLEMENTED!!! Internally buffered transactions */ \
+    X(SIG_I2C_BUFFERED_W_TRANSACTION, crf_event_tst)             \
+    X(SIG_I2C_BUFFERED_R_TRANSACTION, crf_event_tst)             \
+    X(SIG_I2C_BUFFERED_WR_TRANSACTION, crf_event_tst)            \
+                                                                 \
+    /* Transaction result signals */                             \
+    X(SIG_I2C_RESULT_SUCCESS, crf_event_tst)                     \
+    X(SIG_I2C_RESULT_ADDR_NACK, crf_event_tst)                   \
+    X(SIG_I2C_RESULT_DATA_NACK, crf_event_tst)
 
-    /* !!!NOT IMPLEMENTED!!! Internally buffered transactions */
-    SIG_I2C_BUFFERED_W_TRANSACTION,
-    SIG_I2C_BUFFERED_R_TRANSACTION,
-    SIG_I2C_BUFFERED_WR_TRANSACTION,
 
-    /* Transaction result signals */
-    SIG_I2C_RESULT_SUCCESS,
-    SIG_I2C_RESULT_ADDR_NACK,
-    SIG_I2C_RESULT_DATA_NACK,
-} i2c_master_signals_ten;
-
-#define SIG_I2C_W_TRANSACTION_TYPE     i2c_transaction_tst
-#define SIG_I2C_R_TRANSACTION_TYPE     i2c_transaction_tst
-#define SIG_I2C_WR_TRANSACTION_TYPE    i2c_transaction_tst
-
-#define SIG_I2C_RESULT_SUCCESS_TYPE    crf_event_tst
-#define SIG_I2C_RESULT_ADDR_NACK_TYPE  crf_event_tst
-#define SIG_I2C_RESULT_DATA_NACK_TYPE  crf_event_tst
 
 /*
  * EVENT DEFINITIONS
@@ -104,5 +95,7 @@ struct i2c_master_tst
 
 crf_hsm_result_ten i2c_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
+
+CRF_I2C_MASTER_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

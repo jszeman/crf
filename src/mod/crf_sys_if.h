@@ -2,20 +2,17 @@
 #define SYS_IF_H
 
 #include "crf.h"
-#include SIGNAL_CLASSES_H
 
 /*
  * SYSTEM SIGNALS
  */
 
-typedef enum sys_signals_ten
-{
-    SIG_SYS_TICK_1ms = SIGNAL_FROM_CLASS(SIG_CLASS_SYS),
-    SIG_SYS_TICK_10ms,
-    SIG_SYS_TICK_100ms,
-    SIG_SYS_TICK_1s,
-    SIG_SYS_RESET
-} sys_signals_ten;
+#define CRF_SYS_SIGNALS(X) \
+    X(SIG_SYS_TICK_1ms, crf_event_tst)   \
+    X(SIG_SYS_TICK_10ms, crf_event_tst)  \
+    X(SIG_SYS_TICK_100ms, crf_event_tst) \
+    X(SIG_SYS_TICK_1s, crf_event_tst)    \
+    X(SIG_SYS_RESET, crf_event_tst)
 
 /*
  * Constant event definitions.
@@ -25,5 +22,7 @@ extern const crf_event_tst sys_event_tick_1ms_st;
 extern const crf_event_tst sys_event_tick_10ms_st;
 extern const crf_event_tst sys_event_tick_100ms_st;
 extern const crf_event_tst sys_event_tick_1s_st;
+
+CRF_SYS_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

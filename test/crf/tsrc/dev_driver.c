@@ -9,17 +9,17 @@ static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_READ)
     {
-        case TEST_SIG_READ:
-            send_read_request(self, e_pst);
-            start_timer(self, e_pst);
-            return crf_hsm_transition(self, wait_response);
-
-        case TEST_SIG_WRITE:
-            send_write_request(self, e_pst);
-            start_timer(self, e_pst);
-            return crf_hsm_transition(self, wait_response);
+        send_read_request(self, e_pst);
+        start_timer(self, e_pst);
+        return crf_hsm_transition(self, wait_response);
+    }
+    else if (e_pst->sig == TEST_SIG_WRITE)
+    {
+        send_write_request(self, e_pst);
+        start_timer(self, e_pst);
+        return crf_hsm_transition(self, wait_response);
     }
 
     return crf_hsm_ignored(self);
@@ -27,20 +27,19 @@ static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 static crf_hsm_result_ten wait_response(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_RECEIVE)
     {
-        case TEST_SIG_RECEIVE:
-            insert_data(self, e_pst);
-            break;
-
-        case TEST_SIG_TICK_1MS:
-            inc_timer(self, e_pst);
-            break;
-
-        case TEST_SIG_CANCEL:
-            cancel_request(self, e_pst);
-            dev_drv_init(self, e_pst);
-            return crf_hsm_transition(self, idle);
+        insert_data(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_TICK_1MS)
+    {
+        inc_timer(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_CANCEL)
+    {
+        cancel_request(self, e_pst);
+        dev_drv_init(self, e_pst);
+        return crf_hsm_transition(self, idle);
     }
 
     if(timeout(self, e_pst))
@@ -60,11 +59,10 @@ static crf_hsm_result_ten wait_response(crf_hsm_tst *self, const crf_event_tst *
 
 crf_hsm_result_ten dev_driver_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == CRF_SIG_INIT)
     {
-        case C_SIG_INIT:
-            dev_drv_init(self, e_pst);
-            return crf_hsm_transition(self, idle);
+        dev_drv_init(self, e_pst);
+        return crf_hsm_transition(self, idle);
     }
 
     return crf_hsm_ignored(self);

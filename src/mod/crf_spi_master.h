@@ -3,7 +3,6 @@
 
 #include "mod/crf_spi_driver_if.h"
 #include "crf.h"
-#include SIGNAL_CLASSES_H
 
 /*
 SPI master
@@ -35,20 +34,15 @@ Requirements for the SPI master module:
  * SPI_SIGNALS
  */
 
-typedef enum spi_master_signals_ten
-{
-    /* Caller buffered transactions */
-    SIG_SPI_MASTER_TRANSACTION = SIGNAL_FROM_CLASS(SIG_CLASS_SPI_MASTER),
+#define CRF_SPI_MASTER_SIGNALS(X) \
+    /* Caller buffered transactions */                 \
+    X(SIG_SPI_MASTER_TRANSACTION, spi_transaction_tst) \
+                                                       \
+    /* Transaction result signals */                   \
+    X(SIG_SPI_MASTER_RESULT_SUCCESS, crf_event_tst)    \
+    X(SIG_SPI_MASTER_RESULT_FAIL, crf_event_tst)
 
-    /* Transaction result signals */
-    SIG_SPI_MASTER_RESULT_SUCCESS,
-    SIG_SPI_MASTER_RESULT_FAIL,
-} spi_master_signals_ten;
 
-#define SIG_SPI_MASTER_TRANSACTION_TYPE     spi_transaction_tst
-
-#define SIG_SPI_MASTER_RESULT_SUCCESS_TYPE    crf_event_tst
-#define SIG_SPI_MASTER_RESULT_FAIL_TYPE    crf_event_tst
 
 /*
  * EVENT DEFINITIONS
@@ -89,5 +83,7 @@ struct spi_master_tst
 
 crf_hsm_result_ten spi_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
+
+CRF_SPI_MASTER_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

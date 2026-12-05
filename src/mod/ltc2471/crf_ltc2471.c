@@ -7,11 +7,9 @@ static crf_hsm_result_ten s_reading(crf_hsm_tst *self, const crf_event_tst *e_ps
 
 static crf_hsm_result_ten s_idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == SIG_SYS_TICK_1ms)
     {
-        case SIG_SYS_TICK_1ms:
-            ltc2471_1ms_callback(self, e_pst);
-            break;
+        ltc2471_1ms_callback(self, e_pst);
     }
 
     if (ltc2471_timeout(self, e_pst, LTC2471_READ_TIMEOUT))
@@ -26,21 +24,21 @@ static crf_hsm_result_ten s_idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 static crf_hsm_result_ten s_reading(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == SIG_I2C_RESULT_ADDR_NACK)
     {
-        case SIG_I2C_RESULT_ADDR_NACK:
-            ltc2471_invalidate_sample(self, e_pst);
-            ltc2471_restart_timer(self, e_pst);
-            return crf_hsm_transition(self, s_idle);
-
-        case SIG_I2C_RESULT_SUCCESS:
-            ltc2471_update_sample(self, e_pst);
-            ltc2471_restart_timer(self, e_pst);
-            return crf_hsm_transition(self, s_idle);
-
-        case SIG_SYS_TICK_1ms:
-            ltc2471_1ms_callback(self, e_pst);
-            break;
+        ltc2471_invalidate_sample(self, e_pst);
+        ltc2471_restart_timer(self, e_pst);
+        return crf_hsm_transition(self, s_idle);
+    }
+    else if (e_pst->sig == SIG_I2C_RESULT_SUCCESS)
+    {
+        ltc2471_update_sample(self, e_pst);
+        ltc2471_restart_timer(self, e_pst);
+        return crf_hsm_transition(self, s_idle);
+    }
+    else if (e_pst->sig == SIG_SYS_TICK_1ms)
+    {
+        ltc2471_1ms_callback(self, e_pst);
     }
 
     if (ltc2471_timeout(self, e_pst, LTC2471_READ_TIMEOUT))
@@ -56,11 +54,10 @@ static crf_hsm_result_ten s_reading(crf_hsm_tst *self, const crf_event_tst *e_ps
 
 crf_hsm_result_ten ltc2471_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == CRF_SIG_INIT)
     {
-        case C_SIG_INIT:
-            ltc2471_restart_timer(self, e_pst);
-            return crf_hsm_transition(self, s_idle);
+        ltc2471_restart_timer(self, e_pst);
+        return crf_hsm_transition(self, s_idle);
     }
 
     return crf_hsm_ignored(self);

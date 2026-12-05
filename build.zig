@@ -28,8 +28,6 @@ const Suite = struct {
     sources: []const []const u8,
     /// Include directories, relative to the repository root, in search order.
     include_dirs: []const []const u8,
-    /// Module tests select their signal class enum via `#include SIGNAL_CLASSES_H`.
-    signal_classes: bool = true,
     /// Extra compiler flags for this suite's own sources (not the framework).
     extra_flags: []const []const u8 = &.{},
     /// Macros defined for every source in the suite, framework included.
@@ -41,7 +39,6 @@ const Suite = struct {
 const suites = [_]Suite{
     .{
         .name = "crf",
-        .signal_classes = false,
         // chsm_simple_machine.c is generated with `return SIMPLE_SM_SET_STATE(...)`
         // in void functions. GCC only warned about it, clang rejects it by default.
         // Keep it a warning until the code generator template is fixed.
@@ -71,6 +68,7 @@ const suites = [_]Suite{
     .{
         .name = "interfaces",
         .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
             "test/modules/interfaces/src/main.c",
             "test/modules/interfaces/src/ut_i2c_driver_mock.c",
             "test/modules/interfaces/src/ut_i2c_driver_mock_test.c",
@@ -85,6 +83,7 @@ const suites = [_]Suite{
     .{
         .name = "i2c_master",
         .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
             "test/modules/i2c_master/src/main.c",
             "test/modules/i2c_master/src/ut_i2c_master_test.c",
             "src/mod/i2c_master/crf_i2c_master.c",
@@ -100,6 +99,7 @@ const suites = [_]Suite{
     .{
         .name = "spi_master",
         .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
             "test/modules/spi_master/src/main.c",
             "test/modules/spi_master/src/ut_spi_master_test.c",
             "src/mod/spi_master/crf_spi_master.c",
@@ -115,6 +115,7 @@ const suites = [_]Suite{
     .{
         .name = "fram",
         .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
             "test/modules/fram/src/main.c",
             "test/modules/fram/src/ut_fram_test.c",
             "src/mod/fram/crf_fram.c",
@@ -132,6 +133,7 @@ const suites = [_]Suite{
     .{
         .name = "lm73",
         .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
             "test/modules/lm73/src/main.c",
             "test/modules/lm73/src/ut_lm73_test.c",
             "src/mod/lm73/crf_lm73.c",
@@ -149,6 +151,7 @@ const suites = [_]Suite{
     .{
         .name = "ltc2471",
         .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
             "test/modules/ltc2471/src/main.c",
             "test/modules/ltc2471/src/ut_ltc2471_test.c",
             "src/mod/ltc2471/crf_ltc2471.c",
@@ -212,7 +215,6 @@ pub fn build(b: *std.Build) void {
         for (unity_include_dirs) |dir| mod.addIncludePath(dir);
         mod.addCMacro("NDEBUG", "1");
         for (suite.macros) |name| mod.addCMacro(name, "1");
-        if (suite.signal_classes) mod.addCMacro("SIGNAL_CLASSES_H", "\"signal_classes.h\"");
         mod.linkLibrary(unity);
 
         const exe = b.addExecutable(.{

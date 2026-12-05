@@ -15,11 +15,12 @@
 
 #define CRF_HSM_MAX_NESTING_LEVEL	8
 
-typedef enum
-{
-	C_SIG_NONE,
-	C_SIG_INIT,
-} crf_hsm_signals_ten;
+/* Framework signals */
+#define CRF_HSM_SIGNALS(X) \
+	X(CRF_SIG_NONE, crf_event_tst) \
+	X(CRF_SIG_INIT, crf_event_tst)
+
+CRF_HSM_SIGNALS(CRF_SIGNAL_DECLARE)
 
 typedef enum
 {
@@ -30,7 +31,7 @@ typedef enum
 	C_RES_GUARDS,
 } crf_hsm_result_ten;
 
-typedef struct crf_hsm_st crf_hsm_tst;
+typedef struct crf_hsm_tst crf_hsm_tst;
 
 /*
  * This is the type for functions the generated state machine will call.
@@ -62,7 +63,7 @@ typedef crf_hsm_result_ten (*crf_hsm_state_tpft)(crf_hsm_tst *self, const crf_ev
  * If the parent state handler executes a state transition, it should call the functions from
  * the exit_stack_apft array to properly exit the currently active state.
  */
-struct crf_hsm_call_ctx_st
+struct crf_hsm_call_ctx_tst
 {
 	crf_hsm_user_func_tpft		exit_stack_apft[CRF_HSM_MAX_NESTING_LEVEL];
 	crf_hsm_user_func_tpft		*exit_ppft;
@@ -72,7 +73,7 @@ struct crf_hsm_call_ctx_st
 /*
  * State machine
  */
-struct crf_hsm_st
+struct crf_hsm_tst
 {
 	crf_queue_tst			event_q_st;
 	crf_queue_tst			defer_q_st;

@@ -9,7 +9,7 @@ CRF (C Reactive Framework) draws significant inspiration from Miro Samek's excel
 **CRF Features:**  
 - **Run-to-completion (RTC) execution model**  
 - **C99 implementation**: Uses C11 atomics when available; otherwise, the application must define two simple atomic functions.  
-- **Function-based states**: Each state is implemented as a function that processes events using a `switch` statement.  
+- **Function-based states**: Each state is implemented as a function that processes events with an `if` / `else if` chain on the signal.  
 - **Optional event pools**: Provide O(1) dynamic memory management to simplify buffering for modules.  
 - **Wait-free event queues**: Multi-producer, single-consumer event queues for each state machine.  
 - **Deferred and recalled events**: Support for deferring events and recalling them when needed.  
@@ -26,6 +26,24 @@ Add `src` to the include path and compile the sources in `src/core`. Include hea
 ```
 
 Modules live in `src/mod/<module>`: compile the sources of the modules you use. Their public headers sit directly in `src/mod` with a `crf_` prefix, so they do not collide with application headers. IDEs that compile every source under a linked folder (Eclipse-based ones like CCS or STM32CubeIDE) need the unused module folders excluded.
+
+### Signals
+
+A signal is the address of a small const object, so modules define their signals without a central list of numbers. Declare a module's signals in its header, after the event types they use, and define them in one of its source files:
+
+```c
+// header
+#define LM73_SIGNALS(X) \
+    X(SIG_LM73_TEMP, lm73_temp_tst) \
+    X(SIG_LM73_READ, crf_event_tst)
+
+LM73_SIGNALS(CRF_SIGNAL_DECLARE)
+
+// one source file
+LM73_SIGNALS(CRF_SIGNAL_DEFINE)
+```
+
+`CRF_NEW(SIG_LM73_TEMP)` then returns a `lm73_temp_tst *` of the right size. Compare signals with `==`: they are not integer constants, so they cannot be `switch` cases, and their values change between builds. Define `CRF_SIGNAL_NAMES` to store each signal's name for logging.
 
 ## Running the tests
 

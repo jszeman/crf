@@ -6,29 +6,29 @@
 
 #define TEST_HSM_LOG_SIZE 1024
 
-enum test_events_en
-{
-    TEST_SIG1 = 256,
-    TEST_SIG2,
-    TEST_SIG3,
+#define TEST_MACHINE_SIGNALS(X) \
+    X(TEST_SIG1, crf_event_tst)   \
+    X(TEST_SIG2, crf_event_tst)   \
+    X(TEST_SIG3, crf_event_tst)   \
+                                  \
+    X(TEST_SIG_A, crf_event_tst)  \
+    X(TEST_SIG_B, crf_event_tst)  \
+    X(TEST_SIG_C, crf_event_tst)  \
+    X(TEST_SIG_D, crf_event_tst)  \
+    X(TEST_SIG_E, crf_event_tst)  \
+    X(TEST_SIG_F, crf_event_tst)  \
+    X(TEST_SIG_G, crf_event_tst)  \
+    X(TEST_SIG_H, crf_event_tst)  \
+    X(TEST_SIG_ID, crf_event_tst) \
+    X(TEST_SIG_J, crf_event_tst)  \
+    X(TEST_SIG_K, crf_event_tst)  \
+    X(TEST_SIG_L, crf_event_tst)  \
+    X(TEST_SIG_M, crf_event_tst)  \
+    X(TEST_SIG_N, crf_event_tst)  \
+    X(TEST_SIG_O, crf_event_tst)  \
+    X(TEST_SIG_P, crf_event_tst)
 
-    TEST_SIG_A,
-    TEST_SIG_B,
-    TEST_SIG_C,
-    TEST_SIG_D,
-    TEST_SIG_E,
-    TEST_SIG_F,
-    TEST_SIG_G,
-    TEST_SIG_H,
-    TEST_SIG_ID,
-    TEST_SIG_J,
-    TEST_SIG_K,
-    TEST_SIG_L,
-    TEST_SIG_M,
-    TEST_SIG_N,
-    TEST_SIG_O,
-    TEST_SIG_P,
-};
+TEST_MACHINE_SIGNALS(CRF_SIGNAL_DECLARE)
 
 typedef struct test_hsm_tst test_hsm_tst;
 

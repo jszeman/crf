@@ -11,54 +11,71 @@ static crf_hsm_result_ten s6(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 static crf_hsm_result_ten s11(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_A)
     {
-        case TEST_SIG_A:
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_B)
+    {
+        s11_exit(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_C)
+    {
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        s2_entry(self, e_pst);
+        s2_init(self, e_pst);
+        s21_entry(self, e_pst);
+        s21_init(self, e_pst);
+        s211_entry(self, e_pst);
+        s211_init(self, e_pst);
+        return crf_hsm_transition(self, s211);
+    }
+    else if (e_pst->sig == TEST_SIG_D)
+    {
+        if (cond(self, e_pst))
+        {
+            d_func(self, e_pst);
             s11_exit(self, e_pst);
-            s1_exit(self, e_pst);
-            s1_entry(self, e_pst);
             s1_init(self, e_pst);
             s11_entry(self, e_pst);
             s11_init(self, e_pst);
-            break;
-
-        case TEST_SIG_B:
-            s11_exit(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            break;
-
-        case TEST_SIG_C:
-            s11_exit(self, e_pst);
-            s1_exit(self, e_pst);
-            s2_entry(self, e_pst);
-            s2_init(self, e_pst);
-            s21_entry(self, e_pst);
-            s21_init(self, e_pst);
-            s211_entry(self, e_pst);
-            s211_init(self, e_pst);
-            return crf_hsm_transition(self, s211);
-
-        case TEST_SIG_D:
-            if (cond(self, e_pst))
-            {
-                d_func(self, e_pst);
-                s11_exit(self, e_pst);
-                s1_init(self, e_pst);
-                s11_entry(self, e_pst);
-                s11_init(self, e_pst);
-            }
-            break;
-
-        case TEST_SIG_E:
-            s11_exit(self, e_pst);
-            s1_exit(self, e_pst);
-            s1_entry(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            break;
-
-        case TEST_SIG_F:
+        }
+    }
+    else if (e_pst->sig == TEST_SIG_E)
+    {
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        s1_entry(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_F)
+    {
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        s2_entry(self, e_pst);
+        s21_entry(self, e_pst);
+        s211_entry(self, e_pst);
+        s211_init(self, e_pst);
+        return crf_hsm_transition(self, s211);
+    }
+    else if (e_pst->sig == TEST_SIG_G)
+    {
+        if (s11_g_guard1(self, e_pst, 1))
+        {
+            s11_g1(self, e_pst, 2);
+        }
+        if (s11_g_guard2(self, e_pst, 4))
+        {
+            s11_g2(self, e_pst, 3);
             s11_exit(self, e_pst);
             s1_exit(self, e_pst);
             s2_entry(self, e_pst);
@@ -66,67 +83,53 @@ static crf_hsm_result_ten s11(crf_hsm_tst *self, const crf_event_tst *e_pst)
             s211_entry(self, e_pst);
             s211_init(self, e_pst);
             return crf_hsm_transition(self, s211);
-
-        case TEST_SIG_G:
-            if (s11_g_guard1(self, e_pst, 1))
-            {
-                s11_g1(self, e_pst, 2);
-            }
-            if (s11_g_guard2(self, e_pst, 4))
-            {
-                s11_g2(self, e_pst, 3);
-                s11_exit(self, e_pst);
-                s1_exit(self, e_pst);
-                s2_entry(self, e_pst);
-                s21_entry(self, e_pst);
-                s211_entry(self, e_pst);
-                s211_init(self, e_pst);
-                return crf_hsm_transition(self, s211);
-            }
-            break;
-
-        case TEST_SIG_H:
-            s11_exit(self, e_pst);
-            s1_exit(self, e_pst);
-            s_init(self, e_pst);
-            s1_entry(self, e_pst);
-            s1_init(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            break;
-
-        case TEST_SIG_ID:
-            s11_id(self, e_pst, 8);
-            break;
-
-        case TEST_SIG_J:
-            s11_exit(self, e_pst);
-            s1_exit(self, e_pst);
-            crf_hsm_recall(self, e_pst);
-            return crf_hsm_transition(self, s3);
-
-        case TEST_SIG_K:
-            crf_hsm_defer(self, e_pst);
-            break;
-
-        case TEST_SIG_L:
-            crf_hsm_defer(self, e_pst);
-            break;
-
-        case TEST_SIG_M:
-            s11_exit(self, e_pst);
-            s1_exit(self, e_pst);
-            s5_entry1(self, e_pst);
-            s5_entry2(self, e_pst);
-            return crf_hsm_transition(self, s5);
-
-        case TEST_SIG_N:
-            s11_exit(self, e_pst);
-            s1_exit(self, e_pst);
-            s_exit(self, e_pst);
-            s_save_history(self, e_pst);
-            s6_entry(self, e_pst);
-            return crf_hsm_transition(self, s6);
+        }
+    }
+    else if (e_pst->sig == TEST_SIG_H)
+    {
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        s_init(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_ID)
+    {
+        s11_id(self, e_pst, 8);
+    }
+    else if (e_pst->sig == TEST_SIG_J)
+    {
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        crf_hsm_recall(self, e_pst);
+        return crf_hsm_transition(self, s3);
+    }
+    else if (e_pst->sig == TEST_SIG_K)
+    {
+        crf_hsm_defer(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_L)
+    {
+        crf_hsm_defer(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_M)
+    {
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        s5_entry1(self, e_pst);
+        s5_entry2(self, e_pst);
+        return crf_hsm_transition(self, s5);
+    }
+    else if (e_pst->sig == TEST_SIG_N)
+    {
+        s11_exit(self, e_pst);
+        s1_exit(self, e_pst);
+        s_exit(self, e_pst);
+        s_save_history(self, e_pst);
+        s6_entry(self, e_pst);
+        return crf_hsm_transition(self, s6);
     }
 
     if (s11_guard(self, e_pst, 6))
@@ -170,106 +173,112 @@ static crf_hsm_result_ten s11(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 static crf_hsm_result_ten s211(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_A)
     {
-        case TEST_SIG_A:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s21_entry(self, e_pst);
-            s21_init(self, e_pst);
-            s211_entry(self, e_pst);
-            s211_init(self, e_pst);
-            break;
-
-        case TEST_SIG_B:
-            s211_exit(self, e_pst, 6);
-            s211_entry(self, e_pst);
-            s211_init(self, e_pst);
-            break;
-
-        case TEST_SIG_C:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            s1_entry(self, e_pst);
-            s1_init(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_D:
-            s211_exit(self, e_pst, 6);
-            s21_init(self, e_pst);
-            s211_entry(self, e_pst);
-            s211_init(self, e_pst);
-            break;
-
-        case TEST_SIG_E:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            s1_entry(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_F:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            s1_entry(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_G:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            s1_entry(self, e_pst);
-            s1_init(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_H:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            s_init(self, e_pst);
-            s1_entry(self, e_pst);
-            s1_init(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_ID:
-            s211_id(self, e_pst);
-            break;
-
-        case TEST_SIG_J:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            crf_hsm_recall(self, e_pst);
-            return crf_hsm_transition(self, s3);
-
-        case TEST_SIG_M:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            s5_entry1(self, e_pst);
-            s5_entry2(self, e_pst);
-            return crf_hsm_transition(self, s5);
-
-        case TEST_SIG_N:
-            s211_exit(self, e_pst, 6);
-            s21_exit(self, e_pst);
-            s2_exit(self, e_pst);
-            s_exit(self, e_pst);
-            s_save_history(self, e_pst);
-            s6_entry(self, e_pst);
-            return crf_hsm_transition(self, s6);
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s21_entry(self, e_pst);
+        s21_init(self, e_pst);
+        s211_entry(self, e_pst);
+        s211_init(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_B)
+    {
+        s211_exit(self, e_pst, 6);
+        s211_entry(self, e_pst);
+        s211_init(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_C)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_D)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_init(self, e_pst);
+        s211_entry(self, e_pst);
+        s211_init(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_E)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        s1_entry(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_F)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        s1_entry(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_G)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_H)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        s_init(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_ID)
+    {
+        s211_id(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_J)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        crf_hsm_recall(self, e_pst);
+        return crf_hsm_transition(self, s3);
+    }
+    else if (e_pst->sig == TEST_SIG_M)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        s5_entry1(self, e_pst);
+        s5_entry2(self, e_pst);
+        return crf_hsm_transition(self, s5);
+    }
+    else if (e_pst->sig == TEST_SIG_N)
+    {
+        s211_exit(self, e_pst, 6);
+        s21_exit(self, e_pst);
+        s2_exit(self, e_pst);
+        s_exit(self, e_pst);
+        s_save_history(self, e_pst);
+        s6_entry(self, e_pst);
+        return crf_hsm_transition(self, s6);
     }
 
     return crf_hsm_ignored(self);
@@ -277,47 +286,48 @@ static crf_hsm_result_ten s211(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 static crf_hsm_result_ten s3(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_E)
     {
-        case TEST_SIG_E:
-            s1_entry(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_G:
-            if (s11_g_guard2(self, e_pst, 4))
-            {
-                s11_g2(self, e_pst, 3);
-                return crf_hsm_transition(self, s4);
-            }
-            if (s11_g_guard1(self, e_pst, 1))
-            {
-                s11_g1(self, e_pst, 2);
-                return crf_hsm_transition(self, s4);
-            }
-            break;
-
-        case TEST_SIG_J:
-            s_init(self, e_pst);
-            s1_entry(self, e_pst);
-            s1_init(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_K:
-            s3_k_func(self, e_pst);
-            break;
-
-        case TEST_SIG_L:
-            s3_l_func(self, e_pst);
-            break;
-
-        case TEST_SIG_M:
-            s5_entry1(self, e_pst);
-            s5_entry2(self, e_pst);
-            return crf_hsm_transition(self, s5);
+        s1_entry(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_G)
+    {
+        if (s11_g_guard2(self, e_pst, 4))
+        {
+            s11_g2(self, e_pst, 3);
+            return crf_hsm_transition(self, s4);
+        }
+        if (s11_g_guard1(self, e_pst, 1))
+        {
+            s11_g1(self, e_pst, 2);
+            return crf_hsm_transition(self, s4);
+        }
+    }
+    else if (e_pst->sig == TEST_SIG_J)
+    {
+        s_init(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_K)
+    {
+        s3_k_func(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_L)
+    {
+        s3_l_func(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_M)
+    {
+        s5_entry1(self, e_pst);
+        s5_entry2(self, e_pst);
+        return crf_hsm_transition(self, s5);
     }
 
     return crf_hsm_ignored(self);
@@ -325,26 +335,27 @@ static crf_hsm_result_ten s3(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 static crf_hsm_result_ten s4(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_E)
     {
-        case TEST_SIG_E:
-            s1_entry(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_ID:
-            s4_id(self, e_pst);
-            break;
-
-        case TEST_SIG_J:
-            crf_hsm_recall(self, e_pst);
-            return crf_hsm_transition(self, s3);
-
-        case TEST_SIG_M:
-            s5_entry1(self, e_pst);
-            s5_entry2(self, e_pst);
-            return crf_hsm_transition(self, s5);
+        s1_entry(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_ID)
+    {
+        s4_id(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_J)
+    {
+        crf_hsm_recall(self, e_pst);
+        return crf_hsm_transition(self, s3);
+    }
+    else if (e_pst->sig == TEST_SIG_M)
+    {
+        s5_entry1(self, e_pst);
+        s5_entry2(self, e_pst);
+        return crf_hsm_transition(self, s5);
     }
 
     return crf_hsm_ignored(self);
@@ -352,41 +363,42 @@ static crf_hsm_result_ten s4(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 static crf_hsm_result_ten s5(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_C)
     {
-        case TEST_SIG_C:
-            s5_c_func1(self, e_pst);
-            s5_c_cfunc2(self, e_pst);
-            s_init(self, e_pst);
-            s1_entry(self, e_pst);
-            s1_init(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_E:
-            s1_entry(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
-
-        case TEST_SIG_J:
-            crf_hsm_recall(self, e_pst);
-            return crf_hsm_transition(self, s3);
-
-        case TEST_SIG_K:
-            s5_k_func1(self, e_pst, 1, 2);
-            s5_k_func2(self, e_pst);
-            break;
-
-        case TEST_SIG_L:
-            s5_l_func(self, e_pst);
-            break;
-
-        case TEST_SIG_M:
-            s5_entry1(self, e_pst);
-            s5_entry2(self, e_pst);
-            break;
+        s5_c_func1(self, e_pst);
+        s5_c_cfunc2(self, e_pst);
+        s_init(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_E)
+    {
+        s1_entry(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
+    }
+    else if (e_pst->sig == TEST_SIG_J)
+    {
+        crf_hsm_recall(self, e_pst);
+        return crf_hsm_transition(self, s3);
+    }
+    else if (e_pst->sig == TEST_SIG_K)
+    {
+        s5_k_func1(self, e_pst, 1, 2);
+        s5_k_func2(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_L)
+    {
+        s5_l_func(self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_M)
+    {
+        s5_entry1(self, e_pst);
+        s5_entry2(self, e_pst);
     }
 
     if (s5_g1(self, e_pst))
@@ -400,11 +412,10 @@ static crf_hsm_result_ten s5(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 static crf_hsm_result_ten s6(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == TEST_SIG_A)
     {
-        case TEST_SIG_A:
-            s_entry(self, e_pst);
-            return crf_hsm_transition(self, s_history(self, e_pst));
+        s_entry(self, e_pst);
+        return crf_hsm_transition(self, s_history(self, e_pst));
     }
 
     if (s6_guard(self, e_pst))
@@ -419,16 +430,15 @@ static crf_hsm_result_ten s6(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
 crf_hsm_result_ten __top__4(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    switch(e_pst->sig)
+    if (e_pst->sig == CRF_SIG_INIT)
     {
-        case C_SIG_INIT:
-            s_entry(self, e_pst);
-            s_init(self, e_pst);
-            s1_entry(self, e_pst);
-            s1_init(self, e_pst);
-            s11_entry(self, e_pst);
-            s11_init(self, e_pst);
-            return crf_hsm_transition(self, s11);
+        s_entry(self, e_pst);
+        s_init(self, e_pst);
+        s1_entry(self, e_pst);
+        s1_init(self, e_pst);
+        s11_entry(self, e_pst);
+        s11_init(self, e_pst);
+        return crf_hsm_transition(self, s11);
     }
 
     return crf_hsm_ignored(self);

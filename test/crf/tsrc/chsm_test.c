@@ -15,12 +15,15 @@
 
 #include <stdio.h>
 
+TEST_MACHINE_SIGNALS(CRF_SIGNAL_DEFINE)
+
+
 TEST_GROUP(hsm);
 
 test_hsm_tst  hsm;
 
 
-static const crf_event_tst event_none = {.sig=C_SIG_NONE, .gc_info={0}};
+static const crf_event_tst event_none = {.sig=CRF_SIG_NONE, .gc_info={0}};
 
 const crf_event_tst event1 = {.sig=TEST_SIG1, .gc_info={0}};
 const crf_event_tst event2 = {.sig=TEST_SIG2, .gc_info={0}};

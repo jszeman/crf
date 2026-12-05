@@ -2,6 +2,9 @@
 #include "mod/crf_lm73.h"
 #include <stdio.h>
 
+CRF_LM73_SIGNALS(CRF_SIGNAL_DEFINE)
+
+
 void lm73_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
@@ -82,7 +85,7 @@ void lm73_send_offline_event(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 
     self->valid_b = false;
 
-    TYPEOF(SIG_LM73_OFFLINE)* offline_pst = CRF_NEW(SIG_LM73_OFFLINE);
+    CRF_TYPEOF(SIG_LM73_OFFLINE)* offline_pst = CRF_NEW(SIG_LM73_OFFLINE);
 
     offline_pst->id_u16 = self->config_st.id_u16;
 
@@ -96,7 +99,7 @@ void lm73_send_online_event(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 {
     lm73_tst*   self = (lm73_tst *)_self;
 
-    TYPEOF(SIG_LM73_ONLINE)* online_pst = CRF_NEW(SIG_LM73_ONLINE);
+    CRF_TYPEOF(SIG_LM73_ONLINE)* online_pst = CRF_NEW(SIG_LM73_ONLINE);
 
     online_pst->id_u16 = self->config_st.id_u16;
 

@@ -7,7 +7,7 @@
 				"output": "fram/crf_fram.c",
 				"template": "chsm_c_template.jinja",
 				"template_params": {
-					"init_signal": "C_SIG_INIT",
+					"init_signal": "CRF_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
 					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
@@ -49,7 +49,7 @@
 				"output": "i2c_master/crf_i2c_master.c",
 				"template": "chsm_c_template.jinja",
 				"template_params": {
-					"init_signal": "C_SIG_INIT",
+					"init_signal": "CRF_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
 					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
@@ -91,7 +91,7 @@
 				"output": "lm73/crf_lm73.c",
 				"template": "chsm_c_template.jinja",
 				"template_params": {
-					"init_signal": "C_SIG_INIT",
+					"init_signal": "CRF_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
 					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
@@ -133,7 +133,7 @@
 				"output": "ltc2471/crf_ltc2471.c",
 				"template": "chsm_c_template.jinja",
 				"template_params": {
-					"init_signal": "C_SIG_INIT",
+					"init_signal": "CRF_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
 					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
@@ -175,7 +175,7 @@
 				"output": "spi_master/crf_spi_master.c",
 				"template": "chsm_c_template.jinja",
 				"template_params": {
-					"init_signal": "C_SIG_INIT",
+					"init_signal": "CRF_SIG_INIT",
 					"signal_prefix": "",
 					"switch_variable": "e_pst->sig",
 					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",

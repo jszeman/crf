@@ -11,8 +11,10 @@
 
 #define CRF_POOL_CNT_MAX 4
 
-static void* new_event(crf_tst *self, uint32_t size, signal_t sig)
+static void* new_event(crf_tst *self, const crf_signal_tst *sig)
 {
+    uint32_t size = sig->size;
+
     if (NULL == self->pool_ast) return NULL;
 
     for(uint32_t i=0; i<self->pool_cnt_u16; i++)

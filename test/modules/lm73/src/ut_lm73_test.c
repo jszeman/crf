@@ -64,16 +64,13 @@ static void tick_ms(uint32_t tick_cnt_u32)
 void lm73_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
-	switch(e_pst->sig)
+	if (e_pst->sig == SIG_LM73_TEMP || e_pst->sig == SIG_LM73_ONLINE || e_pst->sig == SIG_LM73_OFFLINE)
 	{
-		case SIG_LM73_TEMP:
-		case SIG_LM73_ONLINE:
-		case SIG_LM73_OFFLINE:
-			CRF_POST(e_pst, &q_st);
-			break;
-
-		default:
-			CRF_POST(e_pst, &i2c_master_st);
+		CRF_POST(e_pst, &q_st);
+	}
+	else
+	{
+		CRF_POST(e_pst, &i2c_master_st);
 	}
 
     (void)self;

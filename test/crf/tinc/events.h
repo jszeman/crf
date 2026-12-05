@@ -11,25 +11,8 @@
 #include <stdint.h>
 #include "crf.h"
 
-enum test_events_en
-{
-    TEST_SIG_SEND_DATA = 512,
-    TEST_SIG_START_WAIT,
-    TEST_SIG_STOP_WAIT,
-    TEST_SIG_DATA_RECEIVED,
-    TEST_SIG_TICK_1MS,
 
-    TEST_SIG_READ = 512,
-    TEST_SIG_WRITE,
-    TEST_SIG_RECEIVE,
-    TEST_SIG_CANCEL,
-};
-
-#define TEST_SIG_READ_TYPE event_bus_data_tst
-#define TEST_SIG_WRITE_TYPE event_bus_data_tst
-#define TEST_SIG_RECEIVE_TYPE event_small_tst
-
-typedef struct event_bus_data_st
+typedef struct event_bus_data_tst
 {
     crf_event_tst      e;
     uint16_t        id;
@@ -38,19 +21,33 @@ typedef struct event_bus_data_st
     uint8_t         data[8];
 } event_bus_data_tst;
 
-typedef struct event_small_st
+typedef struct event_small_tst
 {
     crf_event_tst      e;
     uint16_t        value;
 } event_small_tst;
 
-typedef struct event_large_st
+typedef struct event_large_tst
 {
     crf_event_tst      e;
     uint32_t        value[10];
 } event_large_tst;
 
 
+
+#define TEST_EVENTS_SIGNALS(X) \
+    X(TEST_SIG_SEND_DATA, crf_event_tst)     \
+    X(TEST_SIG_START_WAIT, crf_event_tst)    \
+    X(TEST_SIG_STOP_WAIT, crf_event_tst)     \
+    X(TEST_SIG_DATA_RECEIVED, crf_event_tst) \
+    X(TEST_SIG_TICK_1MS, crf_event_tst)      \
+                                             \
+    X(TEST_SIG_READ, event_bus_data_tst)     \
+    X(TEST_SIG_WRITE, event_bus_data_tst)    \
+    X(TEST_SIG_RECEIVE, event_small_tst)     \
+    X(TEST_SIG_CANCEL, crf_event_tst)
+
+TEST_EVENTS_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif /* #ifndef EVENTS_H_
  */

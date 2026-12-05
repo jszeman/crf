@@ -5,16 +5,11 @@
 #include "mod/crf_i2c_driver_if.h"
 #include "crf.h"
 #include "mod/crf_sys_if.h"
-#include SIGNAL_CLASSES_H
 
-typedef enum ltc2471_signals_ten
-{
-    SIG_LTC2471_SAMPLE = SIGNAL_FROM_CLASS(SIG_CLASS_LTC2471),
-    SIG_LTC2471_ERROR
-} ltc2471_signals_ten;
+#define CRF_LTC2471_SIGNALS(X) \
+    X(SIG_LTC2471_SAMPLE, ltc2471_sample_tst) \
+    X(SIG_LTC2471_ERROR, crf_event_tst)
 
-#define SIG_LTC2471_SAMPLE_TYPE   ltc2471_sample_tst
-#define SIG_LTC2471_ERROR_TYPE    crf_event_tst
 
 /*
  * EVENT DEFINITIONS
@@ -60,5 +55,7 @@ typedef struct ltc2471_tst
 crf_hsm_result_ten ltc2471_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 bool ltc2471_timeout(crf_hsm_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
+
+CRF_LTC2471_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

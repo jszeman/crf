@@ -47,14 +47,13 @@ crf_queue_tst              q_st;
 void ltc2471_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
-	switch(e_pst->sig)
+	if (e_pst->sig == SIG_LTC2471_SAMPLE)
 	{
-		case SIG_LTC2471_SAMPLE:
-			CRF_POST(e_pst, &q_st);
-			break;
-
-		default:
-			CRF_POST(e_pst, &i2c_master_st);
+		CRF_POST(e_pst, &q_st);
+	}
+	else
+	{
+		CRF_POST(e_pst, &i2c_master_st);
 	}
 
     (void)self;

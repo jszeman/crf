@@ -4,29 +4,20 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "crf.h"
-#include SIGNAL_CLASSES_H
 
 /*
  * MEMORY INTERFACE SIGNALS
  */
 
-typedef enum data_signals_ten
-{
-    /* External signals */
-    SIG_MEM_READ = SIGNAL_FROM_CLASS(SIG_CLASS_MEM),
-    SIG_MEM_WRITE,
-    SIG_MEM_WRITE_SUCCESS,
-    SIG_MEM_WRITE_FAIL,
-    SIG_MEM_READ_SUCCESS,
-    SIG_MEM_READ_FAIL
-} data_signals_ten;
+#define CRF_MEM_DRIVER_SIGNALS(X) \
+    /* External signals */                   \
+    X(SIG_MEM_READ, mem_op_tst)              \
+    X(SIG_MEM_WRITE, mem_op_tst)             \
+    X(SIG_MEM_WRITE_SUCCESS, mem_status_tst) \
+    X(SIG_MEM_WRITE_FAIL, mem_status_tst)    \
+    X(SIG_MEM_READ_SUCCESS, mem_status_tst)  \
+    X(SIG_MEM_READ_FAIL, mem_status_tst)
 
-#define SIG_MEM_READ_TYPE           mem_op_tst
-#define SIG_MEM_WRITE_TYPE          mem_op_tst
-#define SIG_MEM_WRITE_SUCCESS_TYPE  mem_status_tst
-#define SIG_MEM_WRITE_FAIL_TYPE     mem_status_tst
-#define SIG_MEM_READ_SUCCESS_TYPE   mem_status_tst
-#define SIG_MEM_READ_FAIL_TYPE      mem_status_tst
 
 
 typedef struct mem_driver_if_tst mem_driver_if_tst;
@@ -104,5 +95,7 @@ return:
     len_u32:    The write was finished, the data was copied into the memory. The module will not send events to
                 the target queue.
 */
+
+CRF_MEM_DRIVER_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

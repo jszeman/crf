@@ -4,6 +4,9 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+CRF_LTC2471_SIGNALS(CRF_SIGNAL_DEFINE)
+
+
 static const crf_event_tst ltc2471_error_event_st = {.sig = SIG_LTC2471_ERROR};
 
 void ltc2471_1ms_callback(crf_hsm_tst *_self, const crf_event_tst *e_pst)

@@ -4,16 +4,11 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "crf.h"
-#include SIGNAL_CLASSES_H
 
-typedef enum spi_driver_signals_ten
-{
-    SIG_SPI_DRIVER_TRANSFER_SUCCESS  = SIGNAL_FROM_CLASS(SIG_CLASS_SPI_DRIVER),
-    SIG_SPI_DRIVER_TRANSFER_FAIL,
-} spi_driver_signals_ten;
+#define CRF_SPI_DRIVER_SIGNALS(X) \
+    X(SIG_SPI_DRIVER_TRANSFER_SUCCESS, crf_event_tst) \
+    X(SIG_SPI_DRIVER_TRANSFER_FAIL, crf_event_tst)
 
-#define SIG_SPI_DRIVER_TRANSFER_SUCCESS_TYPE  crf_event_tst
-#define SIG_SPI_DRIVER_TRANSFER_FAIL_TYPE     crf_event_tst
 
 typedef struct spi_driver_if_tst spi_driver_if_tst;
 
@@ -79,5 +74,7 @@ q_pst
 The upper layer shall set this pointer to a cqueue. The driver will send the messages here.
 */
 
+
+CRF_SPI_DRIVER_SIGNALS(CRF_SIGNAL_DECLARE)
 
 #endif

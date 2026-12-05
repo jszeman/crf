@@ -2,6 +2,9 @@
 #include "mod/crf_i2c_master.h"
 #include <stdio.h>
 
+CRF_I2C_MASTER_SIGNALS(CRF_SIGNAL_DEFINE)
+
+
 
 static const crf_event_tst success_response_st = {.sig = SIG_I2C_RESULT_SUCCESS};
 static const crf_event_tst addr_nack_response_st = {.sig = SIG_I2C_RESULT_ADDR_NACK};

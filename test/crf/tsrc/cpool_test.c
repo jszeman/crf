@@ -121,7 +121,7 @@ TEST(ep, reuse_event)
  */
 TEST(ep, ignore_foreign_event)
 {
-	crf_event_tst  e = {.sig = 0xabcd, .gc_info = {.pool_id = 0, .ref_cnt = 10}};
+	crf_event_tst  e = {.sig = CRF_SIG_NONE, .gc_info = {.pool_id = 0, .ref_cnt = 10}};
 	bool gc_result_b;
 
 	crf_pool_init(&pool, buff, 8, 4);

@@ -12,11 +12,65 @@
  * 					handles the physical memory used by the event.
  */
 
-#ifndef SIGNAL_T
-#define SIGNAL_T uint16_t
+/** Signals
+ *
+ *		A signal is the address of a small const object, so the linker makes
+ *		every signal unique: modules can define their signals independently,
+ *		without a central list of signal numbers.
+ *
+ *		Declare a module's signals in its header with one list, after the
+ *		event types they use:
+ *
+ *			#define LM73_SIGNALS(X) \
+ *				X(SIG_LM73_TEMP,    lm73_temp_tst) \
+ *				X(SIG_LM73_READ,    crf_event_tst)
+ *
+ *			LM73_SIGNALS(CRF_SIGNAL_DECLARE)
+ *
+ *		and define them in exactly one of its source files:
+ *
+ *			LM73_SIGNALS(CRF_SIGNAL_DEFINE)
+ *
+ *		Compare signals with == (e_pst->sig == SIG_LM73_TEMP). They are not
+ *		integer constants, so they cannot be switch cases, and their values
+ *		change from build to build: log them by name (CRF_SIGNAL_NAMES), never
+ *		by value.
+ *
+ * Fields:
+ *		self:	Points to the signal itself. This makes the contents of every
+ *				signal object unique, so a toolchain that merges identical
+ *				read-only data (-fmerge-all-constants, identical data folding)
+ *				cannot give two signals the same address.
+ *		size:	Size of the event type, used to allocate events (CRF_NEW).
+ *		name:	The signal's name, when CRF_SIGNAL_NAMES is defined.
+ */
+typedef struct crf_signal_tst crf_signal_tst;
+
+struct crf_signal_tst
+{
+	const crf_signal_tst	*self;
+	uint16_t				size;
+#ifdef CRF_SIGNAL_NAMES
+	const char				*name;
+#endif
+};
+
+#ifdef CRF_SIGNAL_NAMES
+#define CRF_SIGNAL_NAME_INIT(sig) , .name = #sig
+#else
+#define CRF_SIGNAL_NAME_INIT(sig)
 #endif
 
-typedef SIGNAL_T	signal_t;
+/* The signal is an array of one, so its name decays to a const crf_signal_tst *. */
+#define CRF_SIGNAL_DECLARE(sig, type) \
+	extern const crf_signal_tst sig[1]; \
+	typedef type sig##_type;
+
+#define CRF_SIGNAL_DEFINE(sig, type) \
+	const crf_signal_tst sig[1] = {{ .self = sig, .size = sizeof(type) CRF_SIGNAL_NAME_INIT(sig) }};
+
+/* Event type of a signal */
+#define CRF_TYPEOF(sig) sig##_type
 
 typedef struct crf_gc_info_tst
 {
@@ -28,15 +82,9 @@ typedef struct crf_gc_info_tst
 
 typedef struct crf_event_tst
 {
-	signal_t		sig;
-	crf_gc_info_tst		gc_info;
+	const crf_signal_tst 	*sig;
+	crf_gc_info_tst			gc_info;
 } crf_event_tst;
-
-#define CRF_SIGNAL_CLASS_MOD_INTERNAL 1
-#define CRF_SIGNAL_CLASS_START 2
-#define CRF_SIGNAL_CLASS_SIZE 256
-
-#define SIGNAL_FROM_CLASS(CLASS) (CLASS * CRF_SIGNAL_CLASS_SIZE)
 
 static inline void crf_event_ref_cnt_inc(const crf_event_tst *e_pst)
 {

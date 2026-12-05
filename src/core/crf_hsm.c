@@ -10,8 +10,10 @@
 #include <stdlib.h>
 
 
-const crf_event_tst crf_hsm_init_event_st = {.sig=C_SIG_INIT, .gc_info={0}};
-const crf_event_tst crf_hsm_none_event_st = {.sig=C_SIG_NONE, .gc_info={0}};
+CRF_HSM_SIGNALS(CRF_SIGNAL_DEFINE)
+
+const crf_event_tst crf_hsm_init_event_st = {.sig=CRF_SIG_INIT, .gc_info={0}};
+const crf_event_tst crf_hsm_none_event_st = {.sig=CRF_SIG_NONE, .gc_info={0}};
 
 static void send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {

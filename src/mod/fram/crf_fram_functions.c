@@ -126,19 +126,17 @@ void fram_send_read_fail_response(crf_hsm_tst *_self, const crf_event_tst *e_pst
 
     fram_tst*   self = (fram_tst *)_self;
 
-    TYPEOF(SIG_MEM_READ_FAIL)* status_pst = CRF_NEW(SIG_MEM_READ_FAIL);
+    CRF_TYPEOF(SIG_MEM_READ_FAIL)* status_pst = CRF_NEW(SIG_MEM_READ_FAIL);
 
     if (NULL == status_pst) return;
 
-    switch(e_pst->sig)
+    if (e_pst->sig == SIG_I2C_RESULT_ADDR_NACK)
     {
-        case SIG_I2C_RESULT_ADDR_NACK:
-            status_pst->error_en = MEM_EC_HW_ACCESS_ERROR;
-            break;
-
-        case  SIG_I2C_RESULT_DATA_NACK:
-            status_pst->error_en = MEM_EC_INVALID_ADDRESS;
-            break;
+        status_pst->error_en = MEM_EC_HW_ACCESS_ERROR;
+    }
+    else if (e_pst->sig == SIG_I2C_RESULT_DATA_NACK)
+    {
+        status_pst->error_en = MEM_EC_INVALID_ADDRESS;
     }
 
     status_pst->address_u32 = self->op_st.address_u32 - self->t_st.read_cnt_u16;
@@ -195,19 +193,17 @@ void fram_send_write_fail_response(crf_hsm_tst *_self, const crf_event_tst *e_ps
     
     fram_tst*   self = (fram_tst *)_self;
 
-    TYPEOF(SIG_MEM_WRITE_FAIL)* status_pst = CRF_NEW(SIG_MEM_WRITE_FAIL);
+    CRF_TYPEOF(SIG_MEM_WRITE_FAIL)* status_pst = CRF_NEW(SIG_MEM_WRITE_FAIL);
 
     if (NULL == status_pst) return;
 
-    switch(e_pst->sig)
+    if (e_pst->sig == SIG_I2C_RESULT_ADDR_NACK)
     {
-        case SIG_I2C_RESULT_ADDR_NACK:
-            status_pst->error_en = MEM_EC_HW_ACCESS_ERROR;
-            break;
-
-        case  SIG_I2C_RESULT_DATA_NACK:
-            status_pst->error_en = MEM_EC_INVALID_ADDRESS;
-            break;
+        status_pst->error_en = MEM_EC_HW_ACCESS_ERROR;
+    }
+    else if (e_pst->sig == SIG_I2C_RESULT_DATA_NACK)
+    {
+        status_pst->error_en = MEM_EC_INVALID_ADDRESS;
     }
 
     status_pst->address_u32 = self->op_st.address_u32 - (self->t_st.write_cnt_u16 - 2);

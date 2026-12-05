@@ -2,6 +2,9 @@
 #include "mod/crf_spi_master.h"
 #include <stdio.h>
 
+CRF_SPI_MASTER_SIGNALS(CRF_SIGNAL_DEFINE)
+
+
 
 static const crf_event_tst success_response_st = {.sig = SIG_SPI_MASTER_RESULT_SUCCESS};
 static const crf_event_tst fail_response_st = {.sig = SIG_SPI_MASTER_RESULT_FAIL};
