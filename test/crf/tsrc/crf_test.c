@@ -31,10 +31,8 @@ TEST_GROUP(crf);
 #define POOL_CNT	2
 
 #define EVENT_QUEUE_SIZE	8
-const crf_event_tst*	bus_events[EVENT_QUEUE_SIZE];
-const crf_event_tst*	dev_events[EVENT_QUEUE_SIZE];
-bus_driver_tst  	bus_driver;
-dev_driver_tst		dev_driver;
+CRF_HSM_DEFINE(bus_driver_tst, bus_driver, EVENT_QUEUE_SIZE, 0);
+CRF_HSM_DEFINE(dev_driver_tst, dev_driver, EVENT_QUEUE_SIZE, 0);
 
 crf_hsm_tst 			*hsm_ap[] = {(crf_hsm_tst *)&bus_driver, (crf_hsm_tst *)&dev_driver, NULL};
 
@@ -90,8 +88,8 @@ TEST_SETUP(crf)
 	crf_pool_init(pool_ast+0, buff1, SMALL_SIZE, 4);
 	crf_pool_init(pool_ast+1, buff2, 64, 4);
 
-	crf_hsm_ctor((crf_hsm_tst *)&bus_driver, bus_driver_top, bus_events, EVENT_QUEUE_SIZE, 0);
-	crf_hsm_ctor((crf_hsm_tst *)&dev_driver, dev_driver_top, dev_events, EVENT_QUEUE_SIZE, 0);
+	CRF_HSM_CTOR(bus_driver, bus_driver_top);
+	CRF_HSM_CTOR(dev_driver, dev_driver_top);
 
 	bus_driver.sm.send = bus_send;
 
@@ -438,7 +436,7 @@ TEST(crf, forward_keeps_event)
  */
 /*TEST(crf, sandbox)
 {
-	crf_hsm_ctor((crf_hsm_tst *)&bus_driver, bus_driver_top);
+	CRF_HSM_CTOR(bus_driver, bus_driver_top);
 	crf_hsm_init((crf_hsm_tst *)&bus_driver);
 
 	crf_hsm_dispatch((crf_hsm_tst *)&bus_driver, &event_send_data);

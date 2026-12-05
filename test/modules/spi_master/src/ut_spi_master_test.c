@@ -20,8 +20,7 @@ TEST_GROUP(spi_master);
 ut_spi_driver_mock_tst  drv_mock_st;
 spi_driver_if_tst*      drv_pst = (spi_driver_if_tst *)&drv_mock_st;
 
-const crf_event_tst*		spi_master_events_apst[8];
-spi_master_tst			spi_master_st;
+CRF_HSM_DEFINE(spi_master_tst, spi_master_st, 4, 4);
 
 crf_hsm_tst*				hsm_apst[] = {(crf_hsm_tst*)(&spi_master_st), NULL};
 
@@ -53,7 +52,6 @@ TEST_SETUP(spi_master)
     memset(&drv_mock_st, 0, sizeof drv_mock_st);
     memset(&spi_master_st, 0, sizeof spi_master_st);
     memset(&crf, 0, sizeof crf);
-    memset(&spi_master_events_apst, 0, sizeof spi_master_events_apst);
     memset(&pool_buff_au8, 0, sizeof pool_buff_au8);
     memset(&pool_ast, 0, sizeof pool_ast);
 
@@ -64,7 +62,7 @@ TEST_SETUP(spi_master)
     ut_spi_driver_mock_init(&drv_mock_st);
 
 	spi_master_st.config_st.driver_pst = drv_pst;
-	crf_hsm_ctor(&spi_master_st.super, spi_master_top, spi_master_events_apst, 4, 4);
+	CRF_HSM_CTOR(spi_master_st, spi_master_top);
 
 	crf_hsm_init((crf_hsm_tst *)&spi_master_st);
 	crf_init(&crf, hsm_apst, pool_ast, 1);

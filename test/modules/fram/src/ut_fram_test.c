@@ -21,11 +21,9 @@ TEST_GROUP(fram);
 ut_i2c_driver_mock_tst  drv_mock_st;
 i2c_driver_if_tst*      drv_pst = (i2c_driver_if_tst *)&drv_mock_st;
 
-const crf_event_tst*		i2c_master_events_apst[8];
-i2c_master_tst			i2c_master_st;
+CRF_HSM_DEFINE(i2c_master_tst, i2c_master_st, 4, 4);
 
-const crf_event_tst*		fram_events_apst[12];
-fram_tst				fram_st;
+CRF_HSM_DEFINE(fram_tst, fram_st, 8, 4);
 
 
 fram_tst *self = 		&fram_st; // This is necessary for macros like fram_READ_PERIOD to work here
@@ -77,7 +75,6 @@ TEST_SETUP(fram)
     memset(&drv_mock_st, 0, sizeof drv_mock_st);
     memset(&i2c_master_st, 0, sizeof i2c_master_st);
     memset(&crf, 0, sizeof crf);
-    memset(&i2c_master_events_apst, 0, sizeof i2c_master_events_apst);
     memset(&pool_buff_au8, 0, sizeof pool_buff_au8);
     memset(&pool_ast, 0, sizeof pool_ast);
     memset(&fram_st, 0, sizeof fram_st);
@@ -89,8 +86,8 @@ TEST_SETUP(fram)
     ut_i2c_driver_mock_init(&drv_mock_st);
 
 	i2c_master_st.config_st.driver_pst = drv_pst;
-	crf_hsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
-	crf_hsm_ctor(&fram_st.super, fram_top, fram_events_apst, 8, 4);
+	CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
+	CRF_HSM_CTOR(fram_st, fram_top);
 	
 	fram_st.config_st = (fram_cfg_tst){
 		.address_u8 = 			0x12,

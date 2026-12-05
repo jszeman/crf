@@ -21,11 +21,9 @@ TEST_GROUP(ltc2471);
 ut_i2c_driver_mock_tst  drv_mock_st;
 i2c_driver_if_tst*      drv_pst = (i2c_driver_if_tst *)&drv_mock_st;
 
-const crf_event_tst*		i2c_master_events_apst[8];
-i2c_master_tst			i2c_master_st;
+CRF_HSM_DEFINE(i2c_master_tst, i2c_master_st, 4, 4);
 
-const crf_event_tst*		ltc2471_events_apst[12];
-ltc2471_tst				ltc2471_st;
+CRF_HSM_DEFINE(ltc2471_tst, ltc2471_st, 8, 4);
 
 
 ltc2471_tst *self = 	&ltc2471_st; // This is necessary for macros like ltc2471_READ_PERIOD to work here
@@ -81,7 +79,6 @@ TEST_SETUP(ltc2471)
     memset(&drv_mock_st, 0, sizeof drv_mock_st);
     memset(&i2c_master_st, 0, sizeof i2c_master_st);
     memset(&crf, 0, sizeof crf);
-    memset(&i2c_master_events_apst, 0, sizeof i2c_master_events_apst);
     memset(&pool_buff_au8, 0, sizeof pool_buff_au8);
     memset(&pool_ast, 0, sizeof pool_ast);
     memset(&ltc2471_st, 0, sizeof ltc2471_st);
@@ -93,8 +90,8 @@ TEST_SETUP(ltc2471)
     ut_i2c_driver_mock_init(&drv_mock_st);
 
 	i2c_master_st.config_st.driver_pst = drv_pst;
-	crf_hsm_ctor(&i2c_master_st.super, i2c_master_top, i2c_master_events_apst, 4, 4);
-	crf_hsm_ctor(&ltc2471_st.super, ltc2471_top, ltc2471_events_apst, 8, 4);
+	CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
+	CRF_HSM_CTOR(ltc2471_st, ltc2471_top);
 	
 	ltc2471_st.config_st = (ltc2471_cfg_tst){
 		.address_u8 = 			0x12,

@@ -45,6 +45,22 @@ LM73_SIGNALS(CRF_SIGNAL_DEFINE)
 
 `CRF_NEW(SIG_LM73_TEMP)` then returns a `lm73_temp_tst *` of the right size. Compare signals with `==`: they are not integer constants, so they cannot be `switch` cases, and their values change between builds. Define `CRF_SIGNAL_NAMES` to store each signal's name for logging.
 
+### State machines
+
+`CRF_HSM_DEFINE` defines a state machine instance together with its event queue and defer queue, and `CRF_HSM_CTOR` constructs it on them. The queue lengths must be powers of 2 (the defer queue may be 0); other lengths do not compile. An initializer can follow the definition:
+
+```c
+CRF_HSM_DEFINE(lm73_tst, lm73_st, 8, 0) = {
+    .config_st = { .address_u8 = 0x48, .period_ms_u16 = 100 }};
+
+void app_init(void)
+{
+    CRF_HSM_CTOR(lm73_st, lm73_top);
+}
+```
+
+The queue storage is static, so call `CRF_HSM_CTOR` in the file that holds the definition.
+
 ## Running the tests
 
 The unit tests are built with [Zig](https://ziglang.org/) (0.16 or newer); Unity is fetched automatically as a Zig package.
