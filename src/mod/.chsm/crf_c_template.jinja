@@ -1,0 +1,106 @@
+{#
+    CRF state machine template.
+
+    CRF signals are addresses of const objects, not integer constants, so the
+    states compare the signal with an if / else if chain instead of a switch.
+
+    template_params:
+        signal_variable     expression holding the event's signal (e_pst->sig)
+        signal_prefix       prepended to the signal names of the drawing
+        init_signal         signal of the initial transition (CRF_SIG_INIT)
+        func_params         parameter list of the state functions
+        func_args           arguments passed to user functions and guards
+        include_list        headers to include
+        func_return_type    return type of the state functions
+        transition_func     called with the target state on a transition
+        ignore_func         called when a state does not handle the event
+        top_func            name of the public top state function
+#}
+{% set p = data.template_params %}
+{% for name in p.include_list %}
+#include "{{ name }}"
+{% endfor %}
+
+{% for state_id, state in data.states.items() | sort(attribute='title') if state.type == 'normal' %}
+static {{p.func_return_type}} {{ state.title }}({{p.func_params}});
+{% endfor %}
+
+{% for state_id, state in data.states.items() | sort(attribute='title') if state.type == 'normal' %}
+static {{p.func_return_type}} {{ state.title }}({{p.func_params}})
+{
+    {% for signal_id in state.signals.keys() | sort %}
+    {% set signal = state.signals[signal_id] %}
+    {% if loop.first %}
+    if ({{p.signal_variable}} == {{p.signal_prefix}}{{signal_id}})
+    {% else %}
+    else if ({{p.signal_variable}} == {{p.signal_prefix}}{{signal_id}})
+    {% endif %}
+    {
+        {% for guard_id, guard in signal.guards.items() %}
+            {% if not guard_id %}
+                {% for func, param in guard.funcs %}
+        {{func}}({{p.func_args}}{% if param %}, {{param}}{% endif %});
+                {% endfor %}
+                {% if guard.target %}
+                    {% if guard.target_type == 'call' %}
+        return {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+                    {% else %}
+        return {{p.transition_func}}(self, {{guard.target_title}});
+                    {% endif %}
+                {% endif %}
+            {% else %}
+        if ({% if guard.guard_neg %}!{% endif %}{{guard.guard_func}}({{p.func_args}}{% if guard.guard_param %}, {{guard.guard_param}}{% endif %}))
+        {
+                {% for func, param in guard.funcs %}
+            {{func}}({{p.func_args}}{% if param %}, {{param}}{% endif %});
+                {% endfor %}
+                {% if guard.target %}
+                    {% if guard.target_type == 'call' %}
+            return {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+                    {% else %}
+            return {{p.transition_func}}(self, {{guard.target_title}});
+                    {% endif %}
+                {% endif %}
+        }
+            {% endif %}
+        {% endfor %}
+    }
+    {% endfor %}
+    {% for guard_id, guard in state.guards.items() %}
+        {% if guard.guard_func %}
+
+    if ({% if guard.guard_neg %}!{% endif %}{{guard.guard_func}}({{p.func_args}}{% if guard.guard_param %}, {{guard.guard_param}}{% endif %}))
+    {
+        {% for func, param in guard.funcs %}
+        {{func}}({{p.func_args}}{% if param %}, {{param}}{% endif %});
+        {% endfor %}
+        {% if guard.target %}
+            {% if guard.target_type == 'call' %}
+        return {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+            {% else %}
+        return {{p.transition_func}}(self, {{guard.target_title}});
+            {% endif %}
+        {% endif %}
+    }
+        {% endif %}
+    {% endfor %}
+
+    return{% if p.ignore_func %} {{p.ignore_func}}(self){% endif %};
+}
+
+{% endfor %}
+
+{{p.func_return_type}} {{ p.top_func }}({{p.func_params}})
+{
+    if ({{p.signal_variable}} == {{p.init_signal}})
+    {
+        {% for func, param in data.states.__top__.sys_signals.init.funcs %}
+            {% if func %}
+        {{func}}({{p.func_args}}{% if param %}, {{param}}{% endif %});
+            {% endif %}
+        {% endfor %}
+        return {{p.transition_func}}(self, {{data.states.__top__.sys_signals.init.target_title}});
+    }
+
+    return{% if p.ignore_func %} {{p.ignore_func}}(self){% endif %};
+}

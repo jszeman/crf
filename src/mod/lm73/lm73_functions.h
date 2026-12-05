@@ -35,6 +35,16 @@ Reset the timer counter.
 void lm73_reset_timer (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
+Send a SIG_LM73_OFFLINE event. This can be used to detect communication errors between the module and the I2C slave.
+*/
+void lm73_send_offline_event (crf_hsm_tst *self, const crf_event_tst *e_pst);
+
+/*
+Send a SIG_LM73_ONLINE event. This can be used to detect successful initialization.
+*/
+void lm73_send_online_event (crf_hsm_tst *self, const crf_event_tst *e_pst);
+
+/*
 Send a read transaction to the LM73.
 */
 void lm73_start_read (crf_hsm_tst *self, const crf_event_tst *e_pst);
@@ -45,16 +55,6 @@ void lm73_start_read (crf_hsm_tst *self, const crf_event_tst *e_pst);
 - Decrease the error counter
 */
 void lm73_update_temp (crf_hsm_tst *self, const crf_event_tst *e_pst);
-
-/*
-Send a SIG_LM73_OFFLINE event. This can be used to detect communication errors between the module and the I2C slave.
-*/
-void lm73_send_offline_event (crf_hsm_tst *self, const crf_event_tst *e_pst);
-
-/*
-Send a SIG_LM73_ONLINE event. This can be used to detect successful initialization.
-*/
-void lm73_send_online_event (crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 
 /*
