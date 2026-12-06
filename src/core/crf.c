@@ -84,6 +84,17 @@ static void post(crf_tst *self, crf_event_tst* e, crf_queue_tst *q)
     gc(self, e); // Frees a new event the queue did not accept.
 }
 
+/* post_left
+ *      Put the event in front of the queue, so it is the next one the
+ *      state machine gets. Main thread only, like put_left.
+ */
+static void post_left(crf_tst *self, crf_event_tst* e, crf_queue_tst *q)
+{
+    q->put_left(q, e);
+
+    gc(self, e); // Frees a new event the queue did not accept.
+}
+
 static void emit(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst* e)
 {
     hsm_pst->send(hsm_pst, e);
@@ -130,6 +141,7 @@ bool crf_init(crf_tst *self , crf_hsm_tst **chsm_ap, crf_pool_tst *pool_ast, uin
     self->new_event = new_event;
     self->publish = publish;
     self->post = post;
+    self->post_left = post_left;
     self->emit = emit;
     self->step = step;
     self->gc = gc;

@@ -115,6 +115,7 @@ TEST(crf, init)
 
     TEST_ASSERT_TRUE(res);
     TEST_ASSERT_NOT_NULL(crf.new_event);
+    TEST_ASSERT_NOT_NULL(crf.post_left);
 }
 
 /* init: 
@@ -346,6 +347,47 @@ TEST(crf, post_to_full_queue_frees_event)
     TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
 }
 
+/* post_to_self_full_queue_frees_event:
+ * A new event posted to the own, full queue must go back to its pool.
+ */
+TEST(crf, post_to_self_full_queue_frees_event)
+{
+    dev_driver_tst *self = &dev_driver;
+    event_small_tst *e;
+
+    fill_queue(&dev_driver.super);
+
+    e = CRF_NEW(TEST_SIG_RECEIVE);
+    TEST_ASSERT_NOT_NULL(e);
+
+    CRF_POST_TO_SELF(e);
+
+    TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
+}
+
+/* post_to_self_goes_first:
+ * An event posted to self is queued in front of the events already
+ * waiting, and stays allocated until it is dispatched.
+ */
+TEST(crf, post_to_self_goes_first)
+{
+    dev_driver_tst *self = &dev_driver;
+    crf_queue_tst *q_pst = &dev_driver.super.event_q_st;
+    event_small_tst *waiting, *e;
+
+    waiting = CRF_NEW(TEST_SIG_RECEIVE);
+    e = CRF_NEW(TEST_SIG_RECEIVE);
+    TEST_ASSERT_NOT_NULL(waiting);
+    TEST_ASSERT_NOT_NULL(e);
+
+    CRF_POST(waiting, &dev_driver);
+    CRF_POST_TO_SELF(e);
+
+    TEST_ASSERT_EQUAL(1, e->e.gc_info.ref_cnt);
+    TEST_ASSERT_EQUAL_PTR(e, q_pst->get(q_pst));
+    TEST_ASSERT_EQUAL_PTR(waiting, q_pst->get(q_pst));
+}
+
 /* emit_to_nobody_frees_event:
  * The default send function delivers to nobody. A new event emitted
  * through it must go back to its pool.
@@ -455,6 +497,8 @@ TEST_GROUP_RUNNER(crf)
     RUN_TEST_CASE(crf, gc_after_post);
     RUN_TEST_CASE(crf, emmit);
     RUN_TEST_CASE(crf, post_to_full_queue_frees_event);
+    RUN_TEST_CASE(crf, post_to_self_full_queue_frees_event);
+    RUN_TEST_CASE(crf, post_to_self_goes_first);
     RUN_TEST_CASE(crf, emit_to_nobody_frees_event);
     RUN_TEST_CASE(crf, emit_to_receiver_keeps_event);
     RUN_TEST_CASE(crf, forward_to_full_queue_frees_once);
