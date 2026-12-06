@@ -12,6 +12,8 @@
 #include <stdbool.h>
 #include "crf.h"
 #include "chsm_test_machine.h"
+#include "chsm_test_functions.h"
+#include "chsm_test_functions2.h"
 
 static void load(test_hsm_tst *self, const char *str)
 {
@@ -44,160 +46,128 @@ void clear_log(test_hsm_tst *self)
     self->log = self->log_buff;
 }
 
-void s_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s_exit(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s_exit(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s_init(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s1_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s1_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s1_exit(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s1_exit(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s1_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s1_init(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s2_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s2_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s2_exit(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s2_exit(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s2_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s2_init(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s_sig1_handler(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s_sig1_handler(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s_sig2_handler(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s_sig2_handler(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s_sig3_handler(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s_sig3_handler(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void d_func(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void d_func(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s11_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s11_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s11_exit(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s11_exit(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s11_func(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+void s11_func(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
@@ -205,80 +175,64 @@ void s11_func(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
     (void)param;
 }
 
-void s11_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s11_init(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s1_func(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s1_func(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s211_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s211_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s211_exit(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+void s211_exit(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load_param(self, param);
 
     (void)e_pst;
 }
 
-void s211_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s211_init(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s21_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s21_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s21_exit(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s21_exit(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s21_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s21_init(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
@@ -286,10 +240,8 @@ void s21_init(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 }
 
 
-void s11_id(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+void s11_id(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
@@ -297,10 +249,8 @@ void s11_id(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
     (void)param;
 }
 
-void s211_id(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s211_id(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
@@ -308,20 +258,16 @@ void s211_id(crf_hsm_tst *_self, const crf_event_tst *e_pst)
 }
 
 
-void s4_id(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s4_id(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s11_g1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+void s11_g1(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
@@ -329,10 +275,8 @@ void s11_g1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
     (void)param;
 }
 
-void s11_g2(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+void s11_g2(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
@@ -340,10 +284,8 @@ void s11_g2(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
     (void)param;
 }
 
-bool cond(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+bool cond(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->cond;
@@ -351,10 +293,8 @@ bool cond(crf_hsm_tst *_self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-bool k_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+bool k_guard(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->k_guard;
@@ -363,10 +303,8 @@ bool k_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
     (void)param;
 }
 
-bool j_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+bool j_guard(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->j_guard;
@@ -374,10 +312,8 @@ bool j_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-bool s11_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+bool s11_guard(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s11_guard;
@@ -386,10 +322,8 @@ bool s11_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
     (void)param;
 }
 
-bool s1_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+bool s1_guard(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s1_guard;
@@ -397,10 +331,8 @@ bool s1_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-bool s211_i_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+bool s211_i_guard(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s211_i_guard;
@@ -408,10 +340,8 @@ bool s211_i_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-bool s21_entry_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+bool s21_entry_guard(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s21_entry_guard;
@@ -419,10 +349,8 @@ bool s21_entry_guard(crf_hsm_tst *_self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-bool s11_g_guard1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+bool s11_g_guard1(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s11_g_guard1;
@@ -431,10 +359,8 @@ bool s11_g_guard1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param
     (void)param;
 }
 
-bool s11_g_guard2(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param)
+bool s11_g_guard2(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s11_g_guard2;
@@ -443,110 +369,88 @@ bool s11_g_guard2(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param
     (void)param;
 }
 
-void s3_k_func(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s3_k_func(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s3_l_func(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s3_l_func(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_c_cfunc2(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_c_cfunc2(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_c_func1(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_c_func1(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_entry1(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_entry1(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_entry2(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_entry2(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_g1_f1(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_g1_f1(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_g1_f2(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_g1_f2(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_k_func2(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_k_func2(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_l_func(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s5_l_func(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s5_k_func1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param1, uint16_t param2)
+void s5_k_func1(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param1, uint16_t param2)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
@@ -556,10 +460,8 @@ void s5_k_func1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param1,
 }
 
 
-bool s5_g1(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+bool s5_g1(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s5_g1;
@@ -567,10 +469,8 @@ bool s5_g1(crf_hsm_tst *_self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-bool s6_guard (crf_hsm_tst *_self, const crf_event_tst *e_pst)
+bool s6_guard (test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
     return self->s6_g;
@@ -578,47 +478,39 @@ bool s6_guard (crf_hsm_tst *_self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-void s6_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s6_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s7_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s7_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s8_entry(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s8_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
-    
     load(self, __func__);
     load(self, " ");
 
     (void)e_pst;
 }
 
-void s_save_history(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+void s_save_history(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
     self->history_pft = crf_hsm_get_state(&self->super);
 
     (void)e_pst;
 }
 
-crf_hsm_state_tpft s_history(crf_hsm_tst *_self, const crf_event_tst *e_pst)
+crf_hsm_state_tpft s_history(test_hsm_tst *self, const crf_event_tst *e_pst)
 {
-    test_hsm_tst *self = (test_hsm_tst *)_self;
     (void)e_pst;
 
     return self->history_pft;

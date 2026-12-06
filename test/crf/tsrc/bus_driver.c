@@ -11,11 +11,11 @@ static void idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == TEST_SIG_SEND_DATA)
     {
-        send_data(self, e_pst);
+        send_data((bus_driver_tst *)self, e_pst);
     }
     else if (e_pst->sig == TEST_SIG_TICK_1MS)
     {
-        emit_event(self, e_pst);
+        emit_event((bus_driver_tst *)self, e_pst);
     }
     else if (e_pst->sig == TEST_SIG_START_WAIT)
     {

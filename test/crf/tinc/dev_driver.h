@@ -9,7 +9,7 @@
 
 typedef struct
 {
-    crf_hsm_tst    sm;
+    crf_hsm_tst    super;
     
     char        log_buff[DEV_DRV_LOG_SIZE];
     char        *log;

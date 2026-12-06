@@ -2,7 +2,7 @@
     CRF user function header template.
 
     Same as the built-in chsm_h_template.jinja, but it leaves out the
-    framework's own crf_hsm_* functions (defer, recall) instead of chsm_*.
+    framework's own CRF_HSM_* macros (defer, recall) instead of chsm_*.
 #}
 #ifndef {{data.template_params.include_guard}}
 #define {{data.template_params.include_guard}}
@@ -14,7 +14,7 @@
 {# Function declarations #}
 /* The following functions shall be implemented by the user */
 
-{% for func in data.user_funcs | sort if not func.startswith("crf_hsm_")  %}
+{% for func in data.user_funcs | sort if not func.startswith("CRF_HSM_")  %}
 {% if func in data.notes %}
 /*
 {{data.notes[func]}}

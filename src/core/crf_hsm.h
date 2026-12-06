@@ -79,6 +79,16 @@ void crf_hsm_dispatch(crf_hsm_tst *self, const crf_event_tst *e_pst);
 void crf_hsm_defer(crf_hsm_tst *self, const crf_event_tst *e_pst);
 void crf_hsm_recall(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
+/*
+ * Defer and recall for state machine code that has the derived type of the
+ * machine (a struct whose first member is the crf_hsm_tst super), like the
+ * generated state functions and user functions with a typed self. They take
+ * the address of super, so the compiler checks that self really is a state
+ * machine. Use the functions directly with a crf_hsm_tst pointer.
+ */
+#define CRF_HSM_DEFER(self, e_pst)      crf_hsm_defer(&(self)->super, (e_pst))
+#define CRF_HSM_RECALL(self, e_pst)     crf_hsm_recall(&(self)->super, (e_pst))
+
 extern const crf_event_tst crf_hsm_init_event_st;
 
 /*

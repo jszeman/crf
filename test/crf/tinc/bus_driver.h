@@ -7,7 +7,7 @@
 
 typedef struct
 {
-    crf_hsm_tst    sm;
+    crf_hsm_tst    super;
 
     uint16_t    tmp_u16;
 } bus_driver_tst;

@@ -43,7 +43,7 @@ bool crf_init(crf_tst *self , crf_hsm_tst **chsm_ap, crf_pool_tst *pool_ast, uin
 #define CRF_POST(event_ptr, queue_ptr)  crf.post(&crf, (crf_event_tst *)event_ptr, (crf_queue_tst *)(queue_ptr))
 #define CRF_POST_TO_SELF(event_ptr)     ((crf_queue_tst *)(self))->put_left((crf_queue_tst *)(self), event_ptr)
 #define CRF_STEP()                      crf.step(&crf)
-#define CRF_EMIT(event_ptr)             crf.emit(&crf, (crf_hsm_tst *)self, (const crf_event_tst *)(event_ptr))
+#define CRF_EMIT(event_ptr)             crf.emit(&crf, &(self)->super, (const crf_event_tst *)(event_ptr))
 #define CRF_GC(event_ptr)               crf.gc(&crf, (crf_event_tst *)event_ptr)
 #define CRF_SEND_FUNC(hsm_pst)          ((crf_hsm_tst *)hsm_pst)->send
 #define CRF_SIG_VAR(SIGNAL, VAR, E_PST) CRF_TYPEOF(SIGNAL)* VAR = (CRF_TYPEOF(SIGNAL)*)E_PST

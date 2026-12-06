@@ -12,6 +12,7 @@
 #include "unity_fixture.h"
 #include "chsm_test.h"
 #include "bus_driver.h"
+#include "bus_driver_functions.h"
 #include "dev_driver.h"
 #include "events.h"
 
@@ -91,7 +92,7 @@ TEST_SETUP(crf)
     CRF_HSM_CTOR(bus_driver, bus_driver_top);
     CRF_HSM_CTOR(dev_driver, dev_driver_top);
 
-    bus_driver.sm.send = bus_send;
+    bus_driver.super.send = bus_send;
 
     crf_hsm_init((crf_hsm_tst *)&bus_driver);
     crf_hsm_init((crf_hsm_tst *)&dev_driver);
@@ -351,7 +352,7 @@ TEST(crf, post_to_full_queue_frees_event)
  */
 TEST(crf, emit_to_nobody_frees_event)
 {
-    crf_hsm_tst *self = (crf_hsm_tst *)&dev_driver;
+    dev_driver_tst *self = &dev_driver;
     event_small_tst *e;
 
     e = CRF_NEW(TEST_SIG_RECEIVE);
@@ -367,7 +368,7 @@ TEST(crf, emit_to_nobody_frees_event)
  */
 TEST(crf, emit_to_receiver_keeps_event)
 {
-    crf_hsm_tst *self = (crf_hsm_tst *)&bus_driver;
+    bus_driver_tst *self = &bus_driver;
     event_small_tst *e;
 
     e = CRF_NEW(TEST_SIG_RECEIVE);
@@ -397,7 +398,7 @@ TEST(crf, forward_to_full_queue_frees_once)
     event_small_tst *e;
 
     fill_queue((crf_hsm_tst *)&dev_driver);
-    bus_driver.sm.state_handler_pft = forward_to_dev_driver;
+    bus_driver.super.state_handler_pft = forward_to_dev_driver;
 
     e = CRF_NEW(TEST_SIG_RECEIVE);
     TEST_ASSERT_NOT_NULL(e);
@@ -420,7 +421,7 @@ TEST(crf, forward_keeps_event)
     // The same step dispatches dev_driver too: give it something else to eat.
     CRF_POST(&filler_st, &dev_driver);
 
-    bus_driver.sm.state_handler_pft = forward_to_dev_driver;
+    bus_driver.super.state_handler_pft = forward_to_dev_driver;
 
     e = CRF_NEW(TEST_SIG_RECEIVE);
     TEST_ASSERT_NOT_NULL(e);

@@ -7,88 +7,88 @@
 
 /* The following functions shall be implemented by the user */
 
-void d_func (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void d_func (test_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 S11 entry function comment
 */
-void s11_entry (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s11_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s11_exit (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s11_exit (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s11_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s11_init (test_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
 S1 entry function comment.
 */
-void s1_entry (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s1_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s1_exit (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s1_exit (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s1_func (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s1_func (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s1_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s1_init (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s211_entry (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s211_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s211_id (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s211_id (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s211_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s211_init (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s21_entry (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s21_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s21_exit (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s21_exit (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s21_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s21_init (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s2_entry (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s2_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s2_exit (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s2_exit (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s2_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s2_init (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s3_k_func (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s3_k_func (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s3_l_func (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s3_l_func (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s4_id (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s4_id (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_c_cfunc2 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_c_cfunc2 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_c_func1 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_c_func1 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_entry1 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_entry1 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_entry2 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_entry2 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_g1_f1 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_g1_f1 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_g1_f2 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_g1_f2 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_k_func2 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_k_func2 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s5_l_func (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_l_func (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s6_entry (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s6_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s_entry (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s_exit (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s_exit (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s_init (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-void s_save_history (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void s_save_history (test_hsm_tst *self, const crf_event_tst *e_pst);
 
 
-bool cond (crf_hsm_tst *self, const crf_event_tst *e_pst);
+bool cond (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-bool j_guard (crf_hsm_tst *self, const crf_event_tst *e_pst);
+bool j_guard (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-bool s1_guard (crf_hsm_tst *self, const crf_event_tst *e_pst);
+bool s1_guard (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-bool s5_g1 (crf_hsm_tst *self, const crf_event_tst *e_pst);
+bool s5_g1 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
-bool s6_guard (crf_hsm_tst *self, const crf_event_tst *e_pst);
+bool s6_guard (test_hsm_tst *self, const crf_event_tst *e_pst);
 
 
 typedef enum chsm_test_machine_state_id_ten

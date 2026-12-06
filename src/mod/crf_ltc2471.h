@@ -54,7 +54,7 @@ typedef struct ltc2471_tst
 
 void ltc2471_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
-bool ltc2471_timeout(crf_hsm_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
+bool ltc2471_timeout(ltc2471_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
 
 CRF_LTC2471_SIGNALS(CRF_SIGNAL_DECLARE)
 

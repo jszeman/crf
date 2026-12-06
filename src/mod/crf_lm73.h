@@ -85,8 +85,8 @@ struct lm73_tst
 
 void lm73_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
-bool lm73_timeout(crf_hsm_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
-bool lm73_error_count(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t error_cnt_threshold_u16);
+bool lm73_timeout(lm73_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
+bool lm73_error_count(lm73_tst *self, const crf_event_tst *e_pst, uint16_t error_cnt_threshold_u16);
 
 
 #define LM73_READ_PERIOD_VALUE      100

@@ -8,24 +8,24 @@
 #include <stdbool.h>
 
 
-void cancel_request(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void cancel_request(dev_driver_tst *self, const crf_event_tst *e_pst);
 
-void dev_drv_init(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void dev_drv_init(dev_driver_tst *self, const crf_event_tst *e_pst);
 
-void inc_timer(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void inc_timer(dev_driver_tst *self, const crf_event_tst *e_pst);
 
-void insert_data(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void insert_data(dev_driver_tst *self, const crf_event_tst *e_pst);
 
-void send_read_request(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void send_read_request(dev_driver_tst *self, const crf_event_tst *e_pst);
 
-void send_write_request(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void send_write_request(dev_driver_tst *self, const crf_event_tst *e_pst);
 
-void start_timer(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void start_timer(dev_driver_tst *self, const crf_event_tst *e_pst);
 
 
-bool response_complete(crf_hsm_tst *self, const crf_event_tst *e_pst);
+bool response_complete(dev_driver_tst *self, const crf_event_tst *e_pst);
 
-bool timeout(crf_hsm_tst *self, const crf_event_tst *e_pst);
+bool timeout(dev_driver_tst *self, const crf_event_tst *e_pst);
 
 typedef enum dev_driver_state_id_ten
 {

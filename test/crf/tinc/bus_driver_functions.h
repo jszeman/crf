@@ -8,9 +8,9 @@
 #include <stdbool.h>
 
 
-void emit_event(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void emit_event(bus_driver_tst *self, const crf_event_tst *e_pst);
 
-void send_data(crf_hsm_tst *self, const crf_event_tst *e_pst);
+void send_data(bus_driver_tst *self, const crf_event_tst *e_pst);
 
 
 typedef enum bus_driver_state_id_ten

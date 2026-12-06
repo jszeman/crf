@@ -11,15 +11,15 @@ static void idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == TEST_SIG_READ)
     {
-        send_read_request(self, e_pst);
-        start_timer(self, e_pst);
+        send_read_request((dev_driver_tst *)self, e_pst);
+        start_timer((dev_driver_tst *)self, e_pst);
         crf_hsm_transition(self, wait_response);
         return;
     }
     else if (e_pst->sig == TEST_SIG_WRITE)
     {
-        send_write_request(self, e_pst);
-        start_timer(self, e_pst);
+        send_write_request((dev_driver_tst *)self, e_pst);
+        start_timer((dev_driver_tst *)self, e_pst);
         crf_hsm_transition(self, wait_response);
         return;
     }
@@ -29,30 +29,30 @@ static void wait_response(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == TEST_SIG_RECEIVE)
     {
-        insert_data(self, e_pst);
+        insert_data((dev_driver_tst *)self, e_pst);
     }
     else if (e_pst->sig == TEST_SIG_TICK_1MS)
     {
-        inc_timer(self, e_pst);
+        inc_timer((dev_driver_tst *)self, e_pst);
     }
     else if (e_pst->sig == TEST_SIG_CANCEL)
     {
-        cancel_request(self, e_pst);
-        dev_drv_init(self, e_pst);
+        cancel_request((dev_driver_tst *)self, e_pst);
+        dev_drv_init((dev_driver_tst *)self, e_pst);
         crf_hsm_transition(self, idle);
         return;
     }
 
-    if(timeout(self, e_pst))
+    if(timeout((dev_driver_tst *)self, e_pst))
     {
-        dev_drv_init(self, e_pst);
+        dev_drv_init((dev_driver_tst *)self, e_pst);
         crf_hsm_transition(self, idle);
         return;
     }
 
-    if(response_complete(self, e_pst))
+    if(response_complete((dev_driver_tst *)self, e_pst))
     {
-        dev_drv_init(self, e_pst);
+        dev_drv_init((dev_driver_tst *)self, e_pst);
         crf_hsm_transition(self, idle);
         return;
     }
@@ -62,7 +62,7 @@ void dev_driver_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == CRF_SIG_INIT)
     {
-        dev_drv_init(self, e_pst);
+        dev_drv_init((dev_driver_tst *)self, e_pst);
         crf_hsm_transition(self, idle);
         return;
     }

@@ -7,21 +7,21 @@
 
 /* The following functions shall be implemented by the user */
 
-void i2c_master_clear_transaction_info (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_clear_transaction_info (i2c_master_tst *self, const crf_event_tst *e_pst);
 
-void i2c_master_init (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_init (i2c_master_tst *self, const crf_event_tst *e_pst);
 
-void i2c_master_send_fail_response (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_send_fail_response (i2c_master_tst *self, const crf_event_tst *e_pst);
 
-void i2c_master_send_success_response (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_send_success_response (i2c_master_tst *self, const crf_event_tst *e_pst);
 
-void i2c_master_start_rx (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_start_rx (i2c_master_tst *self, const crf_event_tst *e_pst);
 
-void i2c_master_start_tx (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_start_tx (i2c_master_tst *self, const crf_event_tst *e_pst);
 
-void i2c_master_stop (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_stop (i2c_master_tst *self, const crf_event_tst *e_pst);
 
-void i2c_master_store_transaction_info (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void i2c_master_store_transaction_info (i2c_master_tst *self, const crf_event_tst *e_pst);
 
 
 

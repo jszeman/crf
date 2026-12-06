@@ -11,7 +11,7 @@
                     "signal_prefix": "",
                     "signal_variable": "e_pst->sig",
                     "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-                    "func_args": "self, e_pst",
+                    "func_args": "(fram_tst *)self, e_pst",
                     "include_list": [
                         "crf.h",
                         "fram_functions.h",
@@ -26,7 +26,7 @@
                 "output": "fram/fram_functions.h",
                 "template": "crf_h_template.jinja",
                 "template_params": {
-                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_params": "fram_tst *self, const crf_event_tst *e_pst",
                     "include_list": [
                         "crf.h",
                         "mod/crf_fram.h",
@@ -51,7 +51,7 @@
                     "signal_prefix": "",
                     "signal_variable": "e_pst->sig",
                     "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-                    "func_args": "self, e_pst",
+                    "func_args": "(i2c_master_tst *)self, e_pst",
                     "include_list": [
                         "crf.h",
                         "i2c_master_functions.h",
@@ -66,7 +66,7 @@
                 "output": "i2c_master/i2c_master_functions.h",
                 "template": "crf_h_template.jinja",
                 "template_params": {
-                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_params": "i2c_master_tst *self, const crf_event_tst *e_pst",
                     "include_list": [
                         "crf.h",
                         "mod/crf_i2c_master.h",
@@ -91,7 +91,7 @@
                     "signal_prefix": "",
                     "signal_variable": "e_pst->sig",
                     "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-                    "func_args": "self, e_pst",
+                    "func_args": "(lm73_tst *)self, e_pst",
                     "include_list": [
                         "crf.h",
                         "lm73_functions.h",
@@ -106,7 +106,7 @@
                 "output": "lm73/lm73_functions.h",
                 "template": "crf_h_template.jinja",
                 "template_params": {
-                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_params": "lm73_tst *self, const crf_event_tst *e_pst",
                     "include_list": [
                         "crf.h",
                         "mod/crf_lm73.h",
@@ -131,7 +131,7 @@
                     "signal_prefix": "",
                     "signal_variable": "e_pst->sig",
                     "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-                    "func_args": "self, e_pst",
+                    "func_args": "(ltc2471_tst *)self, e_pst",
                     "include_list": [
                         "crf.h",
                         "ltc2471_functions.h",
@@ -146,7 +146,7 @@
                 "output": "ltc2471/ltc2471_functions.h",
                 "template": "crf_h_template.jinja",
                 "template_params": {
-                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_params": "ltc2471_tst *self, const crf_event_tst *e_pst",
                     "include_list": [
                         "crf.h",
                         "mod/crf_ltc2471.h",
@@ -171,7 +171,7 @@
                     "signal_prefix": "",
                     "signal_variable": "e_pst->sig",
                     "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-                    "func_args": "self, e_pst",
+                    "func_args": "(spi_master_tst *)self, e_pst",
                     "include_list": [
                         "crf.h",
                         "spi_master_functions.h",
@@ -186,7 +186,7 @@
                 "output": "spi_master/spi_master_functions.h",
                 "template": "crf_h_template.jinja",
                 "template_params": {
-                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_params": "spi_master_tst *self, const crf_event_tst *e_pst",
                     "include_list": [
                         "crf.h",
                         "mod/crf_spi_master.h",

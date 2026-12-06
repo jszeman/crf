@@ -53,7 +53,7 @@ typedef struct fram_tst
 
 void fram_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
-bool fram_timeout(crf_hsm_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
-bool fram_error_count(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t error_cnt_threshold_u16);
+bool fram_timeout(fram_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
+bool fram_error_count(fram_tst *self, const crf_event_tst *e_pst, uint16_t error_cnt_threshold_u16);
 
 #endif

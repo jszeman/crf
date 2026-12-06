@@ -7,15 +7,15 @@
 
 /* The following functions shall be implemented by the user */
 
-void ltc2471_1ms_callback (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void ltc2471_1ms_callback (ltc2471_tst *self, const crf_event_tst *e_pst);
 
-void ltc2471_invalidate_sample (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void ltc2471_invalidate_sample (ltc2471_tst *self, const crf_event_tst *e_pst);
 
-void ltc2471_restart_timer (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void ltc2471_restart_timer (ltc2471_tst *self, const crf_event_tst *e_pst);
 
-void ltc2471_start_read (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void ltc2471_start_read (ltc2471_tst *self, const crf_event_tst *e_pst);
 
-void ltc2471_update_sample (crf_hsm_tst *self, const crf_event_tst *e_pst);
+void ltc2471_update_sample (ltc2471_tst *self, const crf_event_tst *e_pst);
 
 
 

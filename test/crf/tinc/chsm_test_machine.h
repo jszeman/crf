@@ -60,17 +60,17 @@ void __top__4(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 void clear_log(test_hsm_tst  *self);
 
 
-void s11_func(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-void s11_g1(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-void s11_g2(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-bool k_guard(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-bool s11_guard(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-bool s11_g_guard1(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-bool s11_g_guard2(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-void s11_id(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-void s211_exit(crf_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
-bool s5_g1(crf_hsm_tst *self, const crf_event_tst *e_pst);
-void s5_k_func1(crf_hsm_tst *_self, const crf_event_tst *e_pst, uint16_t param1, uint16_t param2);
-crf_hsm_state_tpft s_history(crf_hsm_tst *_self, const crf_event_tst *e_pst);
+void s11_func(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s11_g1(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s11_g2(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool k_guard(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s11_guard(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s11_g_guard1(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s11_g_guard2(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s11_id(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+void s211_exit(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param);
+bool s5_g1(test_hsm_tst *self, const crf_event_tst *e_pst);
+void s5_k_func1(test_hsm_tst *self, const crf_event_tst *e_pst, uint16_t param1, uint16_t param2);
+crf_hsm_state_tpft s_history(test_hsm_tst *self, const crf_event_tst *e_pst);
 
 #endif

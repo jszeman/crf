@@ -11,7 +11,7 @@
                     "signal_prefix":        "TEST_SIG_",
                     "signal_variable":      "e_pst->sig",
                     "func_params":          "crf_hsm_tst *self, const crf_event_tst *e_pst",
-                    "func_args":            "self, e_pst",
+                    "func_args":            "(test_hsm_tst *)self, e_pst",
                     "include_list":         ["crf.h", "chsm_test_functions2.h", "chsm_test_machine.h"],
                     "transition_func":      "crf_hsm_transition",
                     "top_func":             "__top__4"
@@ -23,7 +23,7 @@
                 "output":                   "../tinc/chsm_test_functions2.h",
                 "template":                 "crf_h_template.jinja",
                 "template_params": {
-                    "func_params":          "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_params":          "test_hsm_tst *self, const crf_event_tst *e_pst",
                     "include_list":         ["crf.h", "chsm_test_machine.h", "stdbool.h"],
                     "guard_return_type":    "bool",
                     "state_id_type":        "chsm_test_machine_state_id_ten",
