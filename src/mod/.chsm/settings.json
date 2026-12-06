@@ -1,202 +1,202 @@
 {
-	"crf_fram.h": {
-		"drawing": "fram/doc/fram.html",
-		"jobs": [
-			{
-				"title": "C code gen",
-				"output": "fram/crf_fram.c",
-				"template": "crf_c_template.jinja",
-				"template_params": {
-					"init_signal": "CRF_SIG_INIT",
-					"signal_prefix": "",
-					"signal_variable": "e_pst->sig",
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"func_args": "self, e_pst",
-					"include_list": [
-						"crf.h",
-						"fram_functions.h",
-						"mod/crf_fram.h"
-					],
-					"transition_func": "crf_hsm_transition",
-					"top_func": "fram_top"
-				}
-			},
-			{
-				"title": "C header gen",
-				"output": "fram/fram_functions.h",
-				"template": "crf_h_template.jinja",
-				"template_params": {
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"include_list": [
-						"crf.h",
-						"mod/crf_fram.h",
-						"stdbool.h"
-					],
-					"guard_return_type": "bool",
-					"state_id_type": "fram_state_id_ten",
-					"include_guard": "FRAM_FUNCTIONS_H"
-				}
-			}
-		]
-	},
-	"crf_i2c_master.h": {
-		"drawing": "i2c_master/doc/i2c_master.html",
-		"jobs": [
-			{
-				"title": "C code gen",
-				"output": "i2c_master/crf_i2c_master.c",
-				"template": "crf_c_template.jinja",
-				"template_params": {
-					"init_signal": "CRF_SIG_INIT",
-					"signal_prefix": "",
-					"signal_variable": "e_pst->sig",
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"func_args": "self, e_pst",
-					"include_list": [
-						"crf.h",
-						"i2c_master_functions.h",
-						"mod/crf_i2c_master.h"
-					],
-					"transition_func": "crf_hsm_transition",
-					"top_func": "i2c_master_top"
-				}
-			},
-			{
-				"title": "C header gen",
-				"output": "i2c_master/i2c_master_functions.h",
-				"template": "crf_h_template.jinja",
-				"template_params": {
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"include_list": [
-						"crf.h",
-						"mod/crf_i2c_master.h",
-						"stdbool.h"
-					],
-					"guard_return_type": "bool",
-					"state_id_type": "i2c_master_state_id_ten",
-					"include_guard": "I2c_MASTER_FUNCTIONS_H"
-				}
-			}
-		]
-	},
-	"crf_lm73.h": {
-		"drawing": "lm73/doc/lm73.html",
-		"jobs": [
-			{
-				"title": "C code gen",
-				"output": "lm73/crf_lm73.c",
-				"template": "crf_c_template.jinja",
-				"template_params": {
-					"init_signal": "CRF_SIG_INIT",
-					"signal_prefix": "",
-					"signal_variable": "e_pst->sig",
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"func_args": "self, e_pst",
-					"include_list": [
-						"crf.h",
-						"lm73_functions.h",
-						"mod/crf_lm73.h"
-					],
-					"transition_func": "crf_hsm_transition",
-					"top_func": "lm73_top"
-				}
-			},
-			{
-				"title": "C header gen",
-				"output": "lm73/lm73_functions.h",
-				"template": "crf_h_template.jinja",
-				"template_params": {
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"include_list": [
-						"crf.h",
-						"mod/crf_lm73.h",
-						"stdbool.h"
-					],
-					"guard_return_type": "bool",
-					"state_id_type": "lm73_state_id_ten",
-					"include_guard": "LM73_FUNCTIONS_H"
-				}
-			}
-		]
-	},
-	"crf_ltc2471.h": {
-		"drawing": "ltc2471/doc/ltc2471.html",
-		"jobs": [
-			{
-				"title": "C code gen",
-				"output": "ltc2471/crf_ltc2471.c",
-				"template": "crf_c_template.jinja",
-				"template_params": {
-					"init_signal": "CRF_SIG_INIT",
-					"signal_prefix": "",
-					"signal_variable": "e_pst->sig",
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"func_args": "self, e_pst",
-					"include_list": [
-						"crf.h",
-						"ltc2471_functions.h",
-						"mod/crf_ltc2471.h"
-					],
-					"transition_func": "crf_hsm_transition",
-					"top_func": "ltc2471_top"
-				}
-			},
-			{
-				"title": "C header gen",
-				"output": "ltc2471/ltc2471_functions.h",
-				"template": "crf_h_template.jinja",
-				"template_params": {
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"include_list": [
-						"crf.h",
-						"mod/crf_ltc2471.h",
-						"stdbool.h"
-					],
-					"guard_return_type": "bool",
-					"state_id_type": "ltc2471_state_id_ten",
-					"include_guard": "LTC2471_FUNCTIONS_H"
-				}
-			}
-		]
-	},
-	"crf_spi_master.h": {
-		"drawing": "spi_master/doc/spi_master.html",
-		"jobs": [
-			{
-				"title": "C code gen",
-				"output": "spi_master/crf_spi_master.c",
-				"template": "crf_c_template.jinja",
-				"template_params": {
-					"init_signal": "CRF_SIG_INIT",
-					"signal_prefix": "",
-					"signal_variable": "e_pst->sig",
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"func_args": "self, e_pst",
-					"include_list": [
-						"crf.h",
-						"spi_master_functions.h",
-						"mod/crf_spi_master.h"
-					],
-					"transition_func": "crf_hsm_transition",
-					"top_func": "spi_master_top"
-				}
-			},
-			{
-				"title": "C header gen",
-				"output": "spi_master/spi_master_functions.h",
-				"template": "crf_h_template.jinja",
-				"template_params": {
-					"func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"include_list": [
-						"crf.h",
-						"mod/crf_spi_master.h",
-						"stdbool.h"
-					],
-					"guard_return_type": "bool",
-					"state_id_type": "spi_master_state_id_ten",
-					"include_guard": "SPI_MASTER_FUNCTIONS_H"
-				}
-			}
-		]
-	}
+    "crf_fram.h": {
+        "drawing": "fram/doc/fram.html",
+        "jobs": [
+            {
+                "title": "C code gen",
+                "output": "fram/crf_fram.c",
+                "template": "crf_c_template.jinja",
+                "template_params": {
+                    "init_signal": "CRF_SIG_INIT",
+                    "signal_prefix": "",
+                    "signal_variable": "e_pst->sig",
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_args": "self, e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "fram_functions.h",
+                        "mod/crf_fram.h"
+                    ],
+                    "transition_func": "crf_hsm_transition",
+                    "top_func": "fram_top"
+                }
+            },
+            {
+                "title": "C header gen",
+                "output": "fram/fram_functions.h",
+                "template": "crf_h_template.jinja",
+                "template_params": {
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "mod/crf_fram.h",
+                        "stdbool.h"
+                    ],
+                    "guard_return_type": "bool",
+                    "state_id_type": "fram_state_id_ten",
+                    "include_guard": "FRAM_FUNCTIONS_H"
+                }
+            }
+        ]
+    },
+    "crf_i2c_master.h": {
+        "drawing": "i2c_master/doc/i2c_master.html",
+        "jobs": [
+            {
+                "title": "C code gen",
+                "output": "i2c_master/crf_i2c_master.c",
+                "template": "crf_c_template.jinja",
+                "template_params": {
+                    "init_signal": "CRF_SIG_INIT",
+                    "signal_prefix": "",
+                    "signal_variable": "e_pst->sig",
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_args": "self, e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "i2c_master_functions.h",
+                        "mod/crf_i2c_master.h"
+                    ],
+                    "transition_func": "crf_hsm_transition",
+                    "top_func": "i2c_master_top"
+                }
+            },
+            {
+                "title": "C header gen",
+                "output": "i2c_master/i2c_master_functions.h",
+                "template": "crf_h_template.jinja",
+                "template_params": {
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "mod/crf_i2c_master.h",
+                        "stdbool.h"
+                    ],
+                    "guard_return_type": "bool",
+                    "state_id_type": "i2c_master_state_id_ten",
+                    "include_guard": "I2c_MASTER_FUNCTIONS_H"
+                }
+            }
+        ]
+    },
+    "crf_lm73.h": {
+        "drawing": "lm73/doc/lm73.html",
+        "jobs": [
+            {
+                "title": "C code gen",
+                "output": "lm73/crf_lm73.c",
+                "template": "crf_c_template.jinja",
+                "template_params": {
+                    "init_signal": "CRF_SIG_INIT",
+                    "signal_prefix": "",
+                    "signal_variable": "e_pst->sig",
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_args": "self, e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "lm73_functions.h",
+                        "mod/crf_lm73.h"
+                    ],
+                    "transition_func": "crf_hsm_transition",
+                    "top_func": "lm73_top"
+                }
+            },
+            {
+                "title": "C header gen",
+                "output": "lm73/lm73_functions.h",
+                "template": "crf_h_template.jinja",
+                "template_params": {
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "mod/crf_lm73.h",
+                        "stdbool.h"
+                    ],
+                    "guard_return_type": "bool",
+                    "state_id_type": "lm73_state_id_ten",
+                    "include_guard": "LM73_FUNCTIONS_H"
+                }
+            }
+        ]
+    },
+    "crf_ltc2471.h": {
+        "drawing": "ltc2471/doc/ltc2471.html",
+        "jobs": [
+            {
+                "title": "C code gen",
+                "output": "ltc2471/crf_ltc2471.c",
+                "template": "crf_c_template.jinja",
+                "template_params": {
+                    "init_signal": "CRF_SIG_INIT",
+                    "signal_prefix": "",
+                    "signal_variable": "e_pst->sig",
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_args": "self, e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "ltc2471_functions.h",
+                        "mod/crf_ltc2471.h"
+                    ],
+                    "transition_func": "crf_hsm_transition",
+                    "top_func": "ltc2471_top"
+                }
+            },
+            {
+                "title": "C header gen",
+                "output": "ltc2471/ltc2471_functions.h",
+                "template": "crf_h_template.jinja",
+                "template_params": {
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "mod/crf_ltc2471.h",
+                        "stdbool.h"
+                    ],
+                    "guard_return_type": "bool",
+                    "state_id_type": "ltc2471_state_id_ten",
+                    "include_guard": "LTC2471_FUNCTIONS_H"
+                }
+            }
+        ]
+    },
+    "crf_spi_master.h": {
+        "drawing": "spi_master/doc/spi_master.html",
+        "jobs": [
+            {
+                "title": "C code gen",
+                "output": "spi_master/crf_spi_master.c",
+                "template": "crf_c_template.jinja",
+                "template_params": {
+                    "init_signal": "CRF_SIG_INIT",
+                    "signal_prefix": "",
+                    "signal_variable": "e_pst->sig",
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_args": "self, e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "spi_master_functions.h",
+                        "mod/crf_spi_master.h"
+                    ],
+                    "transition_func": "crf_hsm_transition",
+                    "top_func": "spi_master_top"
+                }
+            },
+            {
+                "title": "C header gen",
+                "output": "spi_master/spi_master_functions.h",
+                "template": "crf_h_template.jinja",
+                "template_params": {
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "mod/crf_spi_master.h",
+                        "stdbool.h"
+                    ],
+                    "guard_return_type": "bool",
+                    "state_id_type": "spi_master_state_id_ten",
+                    "include_guard": "SPI_MASTER_FUNCTIONS_H"
+                }
+            }
+        ]
+    }
 }

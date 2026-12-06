@@ -26,17 +26,17 @@ CRF_HSM_DEFINE(i2c_master_tst, i2c_master_st, 4, 4);
 CRF_HSM_DEFINE(fram_tst, fram_st, 8, 4);
 
 
-fram_tst *self = 		&fram_st; // This is necessary for macros like fram_READ_PERIOD to work here
+fram_tst *self =        &fram_st; // This is necessary for macros like fram_READ_PERIOD to work here
 
-crf_hsm_tst*				hsm_apst[] = {
-	(crf_hsm_tst*)(&i2c_master_st),
-	(crf_hsm_tst*)(&fram_st),
-	NULL};
+crf_hsm_tst*                hsm_apst[] = {
+    (crf_hsm_tst*)(&i2c_master_st),
+    (crf_hsm_tst*)(&fram_st),
+    NULL};
 
-uint8_t 				pool_buff_au8[1024];
-crf_pool_tst				pool_ast[1];
+uint8_t                 pool_buff_au8[1024];
+crf_pool_tst                pool_ast[1];
 
-crf_tst					crf;
+crf_tst                 crf;
 
 const crf_event_tst*       events_apst[4];
 crf_queue_tst              q_st;
@@ -45,7 +45,7 @@ crf_queue_tst              q_st;
 void fram_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
-		CRF_POST(e_pst, &i2c_master_st);
+        CRF_POST(e_pst, &i2c_master_st);
 
     (void)self;
 }
@@ -56,16 +56,16 @@ static void drv_tick(uint32_t tick_cnt_u32)
     {
         drv_mock_st.tick(&drv_mock_st);
 
-		while(CRF_STEP())
-		{
-			printf("|");
-		}
+        while(CRF_STEP())
+        {
+            printf("|");
+        }
     }
 }
 
 static void crf_run()
 {
-	drv_tick(1000);
+    drv_tick(1000);
 }
 
 TEST_SETUP(fram)
@@ -79,26 +79,26 @@ TEST_SETUP(fram)
     memset(&pool_ast, 0, sizeof pool_ast);
     memset(&fram_st, 0, sizeof fram_st);
 
-	crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
+    crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
 
     crf_queue_init(&q_st, events_apst, 4);
 
     ut_i2c_driver_mock_init(&drv_mock_st);
 
-	i2c_master_st.config_st.driver_pst = drv_pst;
-	CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
-	CRF_HSM_CTOR(fram_st, fram_top);
-	
-	fram_st.config_st = (fram_cfg_tst){
-		.address_u8 = 			0x12,
-		.chunk_size_u8 =		16,
-		.size_u32 =				131072
-		};
-	fram_st.super.send = fram_send;
+    i2c_master_st.config_st.driver_pst = drv_pst;
+    CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
+    CRF_HSM_CTOR(fram_st, fram_top);
+    
+    fram_st.config_st = (fram_cfg_tst){
+        .address_u8 =           0x12,
+        .chunk_size_u8 =        16,
+        .size_u32 =             131072
+        };
+    fram_st.super.send = fram_send;
 
-	crf_init(&crf, hsm_apst, pool_ast, 1);
-	crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
-	crf_hsm_init((crf_hsm_tst *)&fram_st);
+    crf_init(&crf, hsm_apst, pool_ast, 1);
+    crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
+    crf_hsm_init((crf_hsm_tst *)&fram_st);
 }
 
 TEST_TEAR_DOWN(fram)
@@ -117,43 +117,43 @@ TEST(fram, init)
  */
 TEST(fram, read_1b_from_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0};
+    uint8_t buff_au8[4] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_buff_au8[4] = {0xa5, 0, 0, 0};
+    uint8_t expected_buff_au8[4] = {0xa5, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_buff_au8, buff_au8, 4);
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(1, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(1, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 }
 
 /* read_2b_from_page_0:
@@ -161,43 +161,43 @@ TEST(fram, read_1b_from_page_0)
  */
 TEST(fram, read_2b_from_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0};
+    uint8_t buff_au8[4] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 2,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 2,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_buff_au8[4] = {0xa5, 0x90, 0, 0};
+    uint8_t expected_buff_au8[4] = {0xa5, 0x90, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_buff_au8, buff_au8, 4);
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(2, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 }
 
 /* read_16b_from_page_0:
@@ -205,44 +205,44 @@ TEST(fram, read_2b_from_page_0)
  */
 TEST(fram, read_16b_from_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {
-			0, 1, 2, 3, 4, 5, 6, 7,
-			8, 9, 10, 11, 12, 13, 14, 15},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {
+            0, 1, 2, 3, 4, 5, 6, 7,
+            8, 9, 10, 11, 12, 13, 14, 15},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[32] = {0};
+    uint8_t buff_au8[32] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 16,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 16,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
     TEST_ASSERT_EQUAL_HEX8_ARRAY(dev_st.tx_data_au8, buff_au8, 32);
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(16, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(16, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 }
 
 /* read_1b_from_page_1:
@@ -251,43 +251,43 @@ TEST(fram, read_16b_from_page_0)
  */
 TEST(fram, read_1b_from_page_1)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x13,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0};
+    uint8_t buff_au8[4] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0x1f002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0x1f002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_buff_au8[4] = {0xa5, 0, 0, 0};
+    uint8_t expected_buff_au8[4] = {0xa5, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_buff_au8, buff_au8, 4);
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(1, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(1, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 }
 
 /* write_1b_to_page_0:
@@ -295,40 +295,40 @@ TEST(fram, read_1b_from_page_1)
  */
 TEST(fram, write_1b_to_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
+    uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0x5a, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0x5a, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(3, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(3, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
 }
 
 /* write_2b_to_page_0:
@@ -336,40 +336,40 @@ TEST(fram, write_1b_to_page_0)
  */
 TEST(fram, write_2b_to_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0x5a, 0x6b, 0x7c, 0};
+    uint8_t buff_au8[4] = {0x5a, 0x6b, 0x7c, 0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 2,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 2,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_rx_data_au8[8] = {0xf0, 0x02, 0x5a, 0x6b, 0};
+    uint8_t expected_rx_data_au8[8] = {0xf0, 0x02, 0x5a, 0x6b, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 8);
 
-	TEST_ASSERT_EQUAL(4, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(4, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
 }
 
 /* write_16b_to_page_0:
@@ -377,42 +377,42 @@ TEST(fram, write_2b_to_page_0)
  */
 TEST(fram, write_16b_to_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[32] = {0, 1, 2, 3, 4, 5, 6, 7,
-							8, 9, 10, 11, 12, 13, 14, 15};
+    uint8_t buff_au8[32] = {0, 1, 2, 3, 4, 5, 6, 7,
+                            8, 9, 10, 11, 12, 13, 14, 15};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 16,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 16,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_rx_data_au8[32] = {0xf0, 0x02, 0, 1, 2, 3, 4, 5, 6, 7,
-							8, 9, 10, 11, 12, 13, 14, 15};
+    uint8_t expected_rx_data_au8[32] = {0xf0, 0x02, 0, 1, 2, 3, 4, 5, 6, 7,
+                            8, 9, 10, 11, 12, 13, 14, 15};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 32);
 
-	TEST_ASSERT_EQUAL(18, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(18, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
 }
 
 /* write_1b_to_page_1:
@@ -420,40 +420,40 @@ TEST(fram, write_16b_to_page_0)
  */
 TEST(fram, write_1b_to_page_1)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x13,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
+    uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0x1f002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0x1f002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0x5a, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0x5a, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(3, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(3, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
 }
 
 /* read_1b_addr_nack:
@@ -461,45 +461,45 @@ TEST(fram, write_1b_to_page_1)
  */
 TEST(fram, read_1b_addr_nack)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x13,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0};
+    uint8_t buff_au8[4] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_buff_au8[4] = {0, 0, 0, 0};
+    uint8_t expected_buff_au8[4] = {0, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_buff_au8, buff_au8, 4);
 
-	uint8_t expected_rx_data_au8[4] = {0, 0, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(0, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_FAIL, ms_pst->super.sig);
-	TEST_ASSERT_EQUAL(MEM_EC_HW_ACCESS_ERROR, ms_pst->error_en);
-	TEST_ASSERT_EQUAL(0xf002, ms_pst->address_u32);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_FAIL, ms_pst->super.sig);
+    TEST_ASSERT_EQUAL(MEM_EC_HW_ACCESS_ERROR, ms_pst->error_en);
+    TEST_ASSERT_EQUAL(0xf002, ms_pst->address_u32);
 }
 
 /* read_1b_data_nack:
@@ -507,45 +507,45 @@ TEST(fram, read_1b_addr_nack)
  */
 TEST(fram, read_1b_data_nack)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x13,
         .nack_idx_u16 = 1,
-		.tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0xa5, 0x90, 0xf3, 0x80, 0x0c, 0x80},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0};
+    uint8_t buff_au8[4] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0x2f002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0x2f002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_buff_au8[4] = {0, 0, 0, 0};
+    uint8_t expected_buff_au8[4] = {0, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_buff_au8, buff_au8, 4);
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_FAIL, ms_pst->super.sig);
-	TEST_ASSERT_EQUAL(MEM_EC_INVALID_ADDRESS, ms_pst->error_en);
-	TEST_ASSERT_EQUAL(0x2f002, ms_pst->address_u32);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_FAIL, ms_pst->super.sig);
+    TEST_ASSERT_EQUAL(MEM_EC_INVALID_ADDRESS, ms_pst->error_en);
+    TEST_ASSERT_EQUAL(0x2f002, ms_pst->address_u32);
 }
 
 /* write_1b_addr_nack:
@@ -553,42 +553,42 @@ TEST(fram, read_1b_data_nack)
  */
 TEST(fram, write_1b_addr_nack)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x13,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
+    uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_rx_data_au8[4] = {0, 0, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(0, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_FAIL, ms_pst->super.sig);
-	TEST_ASSERT_EQUAL(MEM_EC_HW_ACCESS_ERROR, ms_pst->error_en);
-	TEST_ASSERT_EQUAL(0xf002, ms_pst->address_u32);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_FAIL, ms_pst->super.sig);
+    TEST_ASSERT_EQUAL(MEM_EC_HW_ACCESS_ERROR, ms_pst->error_en);
+    TEST_ASSERT_EQUAL(0xf002, ms_pst->address_u32);
 }
 
 /* write_1b_data_nack:
@@ -596,42 +596,42 @@ TEST(fram, write_1b_addr_nack)
  */
 TEST(fram, write_1b_data_nack)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x13,
         .nack_idx_u16 = 1,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
+    uint8_t buff_au8[4] = {0x5a, 0x6b, 0, 0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0x2f002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 1,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0x2f002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 1,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
+    uint8_t expected_rx_data_au8[4] = {0xf0, 0x02, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 4);
 
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_FAIL, ms_pst->super.sig);
-	TEST_ASSERT_EQUAL(MEM_EC_INVALID_ADDRESS, ms_pst->error_en);
-	TEST_ASSERT_EQUAL(0x2f002, ms_pst->address_u32);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_FAIL, ms_pst->super.sig);
+    TEST_ASSERT_EQUAL(MEM_EC_INVALID_ADDRESS, ms_pst->error_en);
+    TEST_ASSERT_EQUAL(0x2f002, ms_pst->address_u32);
 }
 
 /* write_17b_to_page_0:
@@ -640,43 +640,43 @@ TEST(fram, write_1b_data_nack)
  */
 TEST(fram, write_17b_to_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 50,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[32] = {0, 1, 2, 3, 4, 5, 6, 7,
-							8, 9, 10, 11, 12, 13, 14, 15, 16};
+    uint8_t buff_au8[32] = {0, 1, 2, 3, 4, 5, 6, 7,
+                            8, 9, 10, 11, 12, 13, 14, 15, 16};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 17,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 17,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	TEST_ASSERT_EQUAL(21, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(21, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	uint8_t expected_rx_data_au8[32] = {0xf0, 0x02, 0, 1, 2, 3, 4, 5, 6, 7,
-							8, 9, 10, 11, 12, 13, 14, 15, 0xf0, 0x12, 16};
+    uint8_t expected_rx_data_au8[32] = {0xf0, 0x02, 0, 1, 2, 3, 4, 5, 6, 7,
+                            8, 9, 10, 11, 12, 13, 14, 15, 0xf0, 0x12, 16};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 32);
 
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
 }
 
 /* write_33b_to_page_0:
@@ -685,47 +685,47 @@ TEST(fram, write_17b_to_page_0)
  */
 TEST(fram, write_33b_to_page_0)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 50,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[64] = {0,  1,  2,  3,  4,  5,  6,  7,
-							8,  9,  10, 11, 12, 13, 14, 15,
-							16, 17, 18, 19, 20, 21, 22, 23,
-							24, 25, 26, 27, 28, 29, 30, 31,
-							32};
+    uint8_t buff_au8[64] = {0,  1,  2,  3,  4,  5,  6,  7,
+                            8,  9,  10, 11, 12, 13, 14, 15,
+                            16, 17, 18, 19, 20, 21, 22, 23,
+                            24, 25, 26, 27, 28, 29, 30, 31,
+                            32};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_WRITE,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 33,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_WRITE,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 33,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	TEST_ASSERT_EQUAL(39, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(39, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(0, dev_st.tx_idx_u16);
 
-	uint8_t expected_rx_data_au8[64] = {
-		0xf0, 0x02, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
-		0xf0, 0x12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-		0xf0, 0x22, 32};
+    uint8_t expected_rx_data_au8[64] = {
+        0xf0, 0x02, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+        0xf0, 0x12, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
+        0xf0, 0x22, 32};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 64);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_WRITE_SUCCESS, ms_pst->super.sig);
 }
 
 /* read_17b_from_page_0:
@@ -734,44 +734,44 @@ TEST(fram, write_33b_to_page_0)
  */
 TEST(fram, read_17b)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0,  1,  2,  3,  4,  5,  6,  7,
-						8,  9,  10, 11, 12, 13, 14, 15,
-						16},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0,  1,  2,  3,  4,  5,  6,  7,
+                        8,  9,  10, 11, 12, 13, 14, 15,
+                        16},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[32] = {0};
+    uint8_t buff_au8[32] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 17,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 17,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
     TEST_ASSERT_EQUAL_UINT8_ARRAY(dev_st.tx_data_au8, buff_au8, 32);
 
-	uint8_t expected_rx_data_au8[8] = {0xf0, 0x02, 0xf0, 0x12};
+    uint8_t expected_rx_data_au8[8] = {0xf0, 0x02, 0xf0, 0x12};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 8);
 
-	TEST_ASSERT_EQUAL(4, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(17, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(4, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(17, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 }
 
 /* read_33b_from_page_0:
@@ -780,46 +780,46 @@ TEST(fram, read_17b)
  */
 TEST(fram, read_33b)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0,  1,  2,  3,  4,  5,  6,  7,
-						8,  9,  10, 11, 12, 13, 14, 15,
-						16, 17, 18, 19, 20, 21, 22, 23,
-						24, 25, 26, 27, 28, 29, 30, 31,
-						32},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0,  1,  2,  3,  4,  5,  6,  7,
+                        8,  9,  10, 11, 12, 13, 14, 15,
+                        16, 17, 18, 19, 20, 21, 22, 23,
+                        24, 25, 26, 27, 28, 29, 30, 31,
+                        32},
+        .rx_data_au8 = {0},
     };
 
-	uint8_t buff_au8[64] = {0};
+    uint8_t buff_au8[64] = {0};
 
-	mem_op_tst mem_op_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff_au8,
-		.len_u32 = 33,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff_au8,
+        .len_u32 = 33,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op_st, &fram_st);
+    CRF_POST(&mem_op_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
     TEST_ASSERT_EQUAL_UINT8_ARRAY(dev_st.tx_data_au8, buff_au8, 64);
 
-	uint8_t expected_rx_data_au8[8] = {0xf0, 0x02, 0xf0, 0x12, 0xf0, 0x22};
+    uint8_t expected_rx_data_au8[8] = {0xf0, 0x02, 0xf0, 0x12, 0xf0, 0x22};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 8);
 
-	TEST_ASSERT_EQUAL(6, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(33, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(6, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(33, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 }
 
 /* parallel_read_33b:
@@ -827,97 +827,97 @@ TEST(fram, read_33b)
  */
 TEST(fram, parallel_read_33b)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 100,
-		.tx_data_au8 = {0},
-		.rx_data_au8 = {0},
+        .tx_data_au8 = {0},
+        .rx_data_au8 = {0},
     };
 
-	for (int i=0; i<66; i++)
-	{
-		dev_st.tx_data_au8[i] = i;
-	}
+    for (int i=0; i<66; i++)
+    {
+        dev_st.tx_data_au8[i] = i;
+    }
 
-	uint8_t expected1_au8[64] = {0};
-	uint8_t expected2_au8[64] = {0};
+    uint8_t expected1_au8[64] = {0};
+    uint8_t expected2_au8[64] = {0};
 
-	uint8_t buff1_au8[64] = {0};
-	uint8_t buff2_au8[64] = {0};
+    uint8_t buff1_au8[64] = {0};
+    uint8_t buff2_au8[64] = {0};
 
-	for (int i=0; i<33; i++)
-	{
-		expected1_au8[i] = i;
-		expected2_au8[i] = i + 33;
-	}
+    for (int i=0; i<33; i++)
+    {
+        expected1_au8[i] = i;
+        expected2_au8[i] = i + 33;
+    }
 
-	mem_op_tst mem_op1_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xf002,
-		.buff_pu8 = buff1_au8,
-		.len_u32 = 33,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op1_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xf002,
+        .buff_pu8 = buff1_au8,
+        .len_u32 = 33,
+        .q_pst = &q_st,
+    };
 
-	mem_op_tst mem_op2_st = {
-		.super.sig = SIG_MEM_READ,
-		.address_u32 = 0xc1ca,
-		.buff_pu8 = buff2_au8,
-		.len_u32 = 33,
-		.q_pst = &q_st,
-	};
+    mem_op_tst mem_op2_st = {
+        .super.sig = SIG_MEM_READ,
+        .address_u32 = 0xc1ca,
+        .buff_pu8 = buff2_au8,
+        .len_u32 = 33,
+        .q_pst = &q_st,
+    };
 
     drv_mock_st.slave_pst = &dev_st;
 
-	CRF_POST(&mem_op1_st, &fram_st);
-	CRF_POST(&mem_op2_st, &fram_st);
+    CRF_POST(&mem_op1_st, &fram_st);
+    CRF_POST(&mem_op2_st, &fram_st);
 
-	crf_run();
+    crf_run();
 
-	uint8_t expected_rx_data_au8[32] = {0xf0, 0x02, 0xf0, 0x12, 0xf0, 0x22, 0xc1, 0xca, 0xc1, 0xda, 0xc1, 0xea};
+    uint8_t expected_rx_data_au8[32] = {0xf0, 0x02, 0xf0, 0x12, 0xf0, 0x22, 0xc1, 0xca, 0xc1, 0xda, 0xc1, 0xea};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_rx_data_au8, dev_st.rx_data_au8, 32);
 
     TEST_ASSERT_EQUAL_UINT8_ARRAY(expected1_au8, buff1_au8, 64);
     TEST_ASSERT_EQUAL_UINT8_ARRAY(expected2_au8, buff2_au8, 64);
 
-	TEST_ASSERT_EQUAL(12, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(66, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(12, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(66, dev_st.tx_idx_u16);
 
-	const mem_status_tst* ms_pst;
+    const mem_status_tst* ms_pst;
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 
-	ms_pst = (const mem_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(ms_pst);
-	TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
+    ms_pst = (const mem_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(ms_pst);
+    TEST_ASSERT_EQUAL(SIG_MEM_READ_SUCCESS, ms_pst->super.sig);
 }
 
 TEST_GROUP_RUNNER(fram)
 {
-	RUN_TEST_CASE(fram, init);
-	RUN_TEST_CASE(fram, read_1b_from_page_0);
-	RUN_TEST_CASE(fram, read_2b_from_page_0);
-	RUN_TEST_CASE(fram, read_16b_from_page_0);
-	RUN_TEST_CASE(fram, read_1b_from_page_1);
-	RUN_TEST_CASE(fram, write_1b_to_page_0);
-	RUN_TEST_CASE(fram, write_2b_to_page_0);
-	RUN_TEST_CASE(fram, write_16b_to_page_0);
-	RUN_TEST_CASE(fram, write_1b_to_page_1);
-	RUN_TEST_CASE(fram, read_1b_addr_nack);
-	RUN_TEST_CASE(fram, read_1b_data_nack);
-	RUN_TEST_CASE(fram, write_1b_addr_nack);
-	RUN_TEST_CASE(fram, write_1b_data_nack);
-	RUN_TEST_CASE(fram, write_17b_to_page_0);
-	RUN_TEST_CASE(fram, write_33b_to_page_0);
-	RUN_TEST_CASE(fram, read_17b);
-	RUN_TEST_CASE(fram, read_33b);
-	RUN_TEST_CASE(fram, parallel_read_33b);
-	//RUN_TEST_CASE(fram, init);
-	//RUN_TEST_CASE(fram, init);
-	//RUN_TEST_CASE(fram, init);
-	//RUN_TEST_CASE(fram, init);
-	//RUN_TEST_CASE(fram, init);
+    RUN_TEST_CASE(fram, init);
+    RUN_TEST_CASE(fram, read_1b_from_page_0);
+    RUN_TEST_CASE(fram, read_2b_from_page_0);
+    RUN_TEST_CASE(fram, read_16b_from_page_0);
+    RUN_TEST_CASE(fram, read_1b_from_page_1);
+    RUN_TEST_CASE(fram, write_1b_to_page_0);
+    RUN_TEST_CASE(fram, write_2b_to_page_0);
+    RUN_TEST_CASE(fram, write_16b_to_page_0);
+    RUN_TEST_CASE(fram, write_1b_to_page_1);
+    RUN_TEST_CASE(fram, read_1b_addr_nack);
+    RUN_TEST_CASE(fram, read_1b_data_nack);
+    RUN_TEST_CASE(fram, write_1b_addr_nack);
+    RUN_TEST_CASE(fram, write_1b_data_nack);
+    RUN_TEST_CASE(fram, write_17b_to_page_0);
+    RUN_TEST_CASE(fram, write_33b_to_page_0);
+    RUN_TEST_CASE(fram, read_17b);
+    RUN_TEST_CASE(fram, read_33b);
+    RUN_TEST_CASE(fram, parallel_read_33b);
+    //RUN_TEST_CASE(fram, init);
+    //RUN_TEST_CASE(fram, init);
+    //RUN_TEST_CASE(fram, init);
+    //RUN_TEST_CASE(fram, init);
+    //RUN_TEST_CASE(fram, init);
 
 }

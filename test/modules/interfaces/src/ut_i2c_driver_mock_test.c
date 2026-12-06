@@ -376,19 +376,19 @@ TEST(i2c_drv_mock, write_2b_read_2b)
 
 TEST_GROUP_RUNNER(i2c_drv_mock)
 {
-	RUN_TEST_CASE(i2c_drv_mock, init);
-	RUN_TEST_CASE(i2c_drv_mock, write_one_byte);
-	RUN_TEST_CASE(i2c_drv_mock, write_two_bytes);
-	RUN_TEST_CASE(i2c_drv_mock, write_two_bytes_addr_nack);
-	RUN_TEST_CASE(i2c_drv_mock, write_two_bytes_byte0_nack);
-	RUN_TEST_CASE(i2c_drv_mock, write_two_bytes_byte1_nack);
-	RUN_TEST_CASE(i2c_drv_mock, read_one_byte);
-	RUN_TEST_CASE(i2c_drv_mock, read_two_bytes);
-	RUN_TEST_CASE(i2c_drv_mock, read_two_bytes_addr_nack);
-	RUN_TEST_CASE(i2c_drv_mock, write_2b_read_2b);
-	//RUN_TEST_CASE(i2c_drv_mock, init);
-	//RUN_TEST_CASE(i2c_drv_mock, init);
-	//RUN_TEST_CASE(i2c_drv_mock, init);
-	//RUN_TEST_CASE(i2c_drv_mock, init);
+    RUN_TEST_CASE(i2c_drv_mock, init);
+    RUN_TEST_CASE(i2c_drv_mock, write_one_byte);
+    RUN_TEST_CASE(i2c_drv_mock, write_two_bytes);
+    RUN_TEST_CASE(i2c_drv_mock, write_two_bytes_addr_nack);
+    RUN_TEST_CASE(i2c_drv_mock, write_two_bytes_byte0_nack);
+    RUN_TEST_CASE(i2c_drv_mock, write_two_bytes_byte1_nack);
+    RUN_TEST_CASE(i2c_drv_mock, read_one_byte);
+    RUN_TEST_CASE(i2c_drv_mock, read_two_bytes);
+    RUN_TEST_CASE(i2c_drv_mock, read_two_bytes_addr_nack);
+    RUN_TEST_CASE(i2c_drv_mock, write_2b_read_2b);
+    //RUN_TEST_CASE(i2c_drv_mock, init);
+    //RUN_TEST_CASE(i2c_drv_mock, init);
+    //RUN_TEST_CASE(i2c_drv_mock, init);
+    //RUN_TEST_CASE(i2c_drv_mock, init);
 
 }

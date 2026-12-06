@@ -26,17 +26,17 @@ CRF_HSM_DEFINE(i2c_master_tst, i2c_master_st, 4, 4);
 CRF_HSM_DEFINE(ltc2471_tst, ltc2471_st, 8, 4);
 
 
-ltc2471_tst *self = 	&ltc2471_st; // This is necessary for macros like ltc2471_READ_PERIOD to work here
+ltc2471_tst *self =     &ltc2471_st; // This is necessary for macros like ltc2471_READ_PERIOD to work here
 
-crf_hsm_tst*				hsm_apst[] = {
-	(crf_hsm_tst*)(&i2c_master_st),
-	(crf_hsm_tst*)(&ltc2471_st),
-	NULL};
+crf_hsm_tst*                hsm_apst[] = {
+    (crf_hsm_tst*)(&i2c_master_st),
+    (crf_hsm_tst*)(&ltc2471_st),
+    NULL};
 
-uint8_t 				pool_buff_au8[1024];
-crf_pool_tst				pool_ast[1];
+uint8_t                 pool_buff_au8[1024];
+crf_pool_tst                pool_ast[1];
 
-crf_tst					crf;
+crf_tst                 crf;
 
 const crf_event_tst*       events_apst[4];
 crf_queue_tst              q_st;
@@ -45,31 +45,31 @@ crf_queue_tst              q_st;
 void ltc2471_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
-	if (e_pst->sig == SIG_LTC2471_SAMPLE)
-	{
-		CRF_POST(e_pst, &q_st);
-	}
-	else
-	{
-		CRF_POST(e_pst, &i2c_master_st);
-	}
+    if (e_pst->sig == SIG_LTC2471_SAMPLE)
+    {
+        CRF_POST(e_pst, &q_st);
+    }
+    else
+    {
+        CRF_POST(e_pst, &i2c_master_st);
+    }
 
     (void)self;
 }
 
 static void tick_ms(uint32_t tick_cnt_u32)
 {
-	while(tick_cnt_u32--)
-	{
-		drv_mock_st.tick(&drv_mock_st);
+    while(tick_cnt_u32--)
+    {
+        drv_mock_st.tick(&drv_mock_st);
 
-		CRF_POST(&sys_event_tick_1ms_st, &ltc2471_st);
+        CRF_POST(&sys_event_tick_1ms_st, &ltc2471_st);
 
-		while(CRF_STEP())
-		{
-			printf("|");
-		}
-	}
+        while(CRF_STEP())
+        {
+            printf("|");
+        }
+    }
 }
 
 TEST_SETUP(ltc2471)
@@ -83,25 +83,25 @@ TEST_SETUP(ltc2471)
     memset(&pool_ast, 0, sizeof pool_ast);
     memset(&ltc2471_st, 0, sizeof ltc2471_st);
 
-	crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
+    crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
 
     crf_queue_init(&q_st, events_apst, 4);
 
     ut_i2c_driver_mock_init(&drv_mock_st);
 
-	i2c_master_st.config_st.driver_pst = drv_pst;
-	CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
-	CRF_HSM_CTOR(ltc2471_st, ltc2471_top);
-	
-	ltc2471_st.config_st = (ltc2471_cfg_tst){
-		.address_u8 = 			0x12,
-		.read_timeout_ms_u16 =	10,
-		};
-	ltc2471_st.super.send = ltc2471_send;
+    i2c_master_st.config_st.driver_pst = drv_pst;
+    CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
+    CRF_HSM_CTOR(ltc2471_st, ltc2471_top);
+    
+    ltc2471_st.config_st = (ltc2471_cfg_tst){
+        .address_u8 =           0x12,
+        .read_timeout_ms_u16 =  10,
+        };
+    ltc2471_st.super.send = ltc2471_send;
 
-	crf_init(&crf, hsm_apst, pool_ast, 1);
-	crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
-	crf_hsm_init((crf_hsm_tst *)&ltc2471_st);
+    crf_init(&crf, hsm_apst, pool_ast, 1);
+    crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
+    crf_hsm_init((crf_hsm_tst *)&ltc2471_st);
 }
 
 TEST_TEAR_DOWN(ltc2471)
@@ -113,7 +113,7 @@ TEST_TEAR_DOWN(ltc2471)
  */
 TEST(ltc2471, init)
 {
-	//tick_ms(10);
+    //tick_ms(10);
 }
 
 /*
@@ -121,23 +121,23 @@ TEST(ltc2471, init)
  */
 TEST(ltc2471, read_one)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0x55, 0x66, 0x77, 0x88, 0x99, 0xaa}
+        .tx_data_au8 = {0x55, 0x66, 0x77, 0x88, 0x99, 0xaa}
     };
 
-	
-	const ltc2471_sample_tst* s_pst;
+    
+    const ltc2471_sample_tst* s_pst;
 
     drv_mock_st.slave_pst = &dev_st;
 
-	tick_ms(14);
+    tick_ms(14);
 
-	s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
-	TEST_ASSERT(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
-	TEST_ASSERT_EQUAL_HEX(0x5566, s_pst->sample_u16);
+    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    TEST_ASSERT(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
+    TEST_ASSERT_EQUAL_HEX(0x5566, s_pst->sample_u16);
 }
 
 /*
@@ -145,45 +145,45 @@ TEST(ltc2471, read_one)
  */
 TEST(ltc2471, read_two)
 {
-	i2c_mock_slave_device_tst dev_st = {
+    i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0x55, 0x66, 0x77, 0x88, 0x99, 0xaa}
+        .tx_data_au8 = {0x55, 0x66, 0x77, 0x88, 0x99, 0xaa}
     };
 
-	
-	const ltc2471_sample_tst* s_pst;
+    
+    const ltc2471_sample_tst* s_pst;
 
     drv_mock_st.slave_pst = &dev_st;
 
-	tick_ms(14);
+    tick_ms(14);
 
-	s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
-	TEST_ASSERT(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
-	TEST_ASSERT_EQUAL_HEX(0x5566, s_pst->sample_u16);
+    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    TEST_ASSERT(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
+    TEST_ASSERT_EQUAL_HEX(0x5566, s_pst->sample_u16);
 
-	s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NULL(s_pst);
+    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NULL(s_pst);
 
-	tick_ms(14);
+    tick_ms(14);
 
-	s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
-	TEST_ASSERT(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
-	TEST_ASSERT_EQUAL_HEX(0x7788, s_pst->sample_u16);
+    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    TEST_ASSERT(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
+    TEST_ASSERT_EQUAL_HEX(0x7788, s_pst->sample_u16);
 }
 
 
 
 TEST_GROUP_RUNNER(ltc2471)
 {
-	RUN_TEST_CASE(ltc2471, init);
+    RUN_TEST_CASE(ltc2471, init);
 
-	RUN_TEST_CASE(ltc2471, read_one);
-	RUN_TEST_CASE(ltc2471, read_two);
-	//RUN_TEST_CASE(ltc2471, init);
-	//RUN_TEST_CASE(ltc2471, init);
-	//RUN_TEST_CASE(ltc2471, init);
+    RUN_TEST_CASE(ltc2471, read_one);
+    RUN_TEST_CASE(ltc2471, read_two);
+    //RUN_TEST_CASE(ltc2471, init);
+    //RUN_TEST_CASE(ltc2471, init);
+    //RUN_TEST_CASE(ltc2471, init);
 
 }

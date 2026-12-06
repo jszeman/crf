@@ -1,83 +1,83 @@
 {
-	"chsm_test_machine.h": {
-		"drawing":	"../doc/chsm_test_machine4.html",
-		"jobs":	[
-			{
-				"title":			"C code gen",
-				"output":			"../tsrc/chsm_test_machine4.c",
-				"template":			"crf_c_template.jinja",
-				"template_params": {
-					"init_signal":			"CRF_SIG_INIT",
-					"signal_prefix":		"TEST_SIG_",
-					"signal_variable":  	"e_pst->sig",
-					"func_params":      	"crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"func_args":      		"self, e_pst",
-					"include_list":			["crf.h", "chsm_test_functions2.h", "chsm_test_machine.h"],
-					"transition_func":		"crf_hsm_transition",
-					"top_func":     		"__top__4"
-				}
-			},
-			
-			{
-				"title":					"C header gen",
-				"output":					"../tinc/chsm_test_functions2.h",
-				"template":					"crf_h_template.jinja",
-				"template_params": {
-					"func_params":      	"crf_hsm_tst *self, const crf_event_tst *e_pst",
-					"include_list":			["crf.h", "chsm_test_machine.h", "stdbool.h"],
-					"guard_return_type": 	"bool",
-					"state_id_type": 		"chsm_test_machine_state_id_ten",
-					"include_guard":		"CHSM_TEST_FUNCTIONS2_H"
-				}
-			},
-			
-			{
-				"title":					"DrawIO export",
-				"output":					"../doc/chsm_test_machine.drawio",
-				"template":					"drawio.jinja",
-				"raw_data":					true,
-				"template_params": {
-					"title": "DrawIO",
-					"scale": 10
-				},
-				"dump_ir":			true
-			}
-		]
-	},
+    "chsm_test_machine.h": {
+        "drawing":  "../doc/chsm_test_machine4.html",
+        "jobs": [
+            {
+                "title":            "C code gen",
+                "output":           "../tsrc/chsm_test_machine4.c",
+                "template":         "crf_c_template.jinja",
+                "template_params": {
+                    "init_signal":          "CRF_SIG_INIT",
+                    "signal_prefix":        "TEST_SIG_",
+                    "signal_variable":      "e_pst->sig",
+                    "func_params":          "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_args":            "self, e_pst",
+                    "include_list":         ["crf.h", "chsm_test_functions2.h", "chsm_test_machine.h"],
+                    "transition_func":      "crf_hsm_transition",
+                    "top_func":             "__top__4"
+                }
+            },
+            
+            {
+                "title":                    "C header gen",
+                "output":                   "../tinc/chsm_test_functions2.h",
+                "template":                 "crf_h_template.jinja",
+                "template_params": {
+                    "func_params":          "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "include_list":         ["crf.h", "chsm_test_machine.h", "stdbool.h"],
+                    "guard_return_type":    "bool",
+                    "state_id_type":        "chsm_test_machine_state_id_ten",
+                    "include_guard":        "CHSM_TEST_FUNCTIONS2_H"
+                }
+            },
+            
+            {
+                "title":                    "DrawIO export",
+                "output":                   "../doc/chsm_test_machine.drawio",
+                "template":                 "drawio.jinja",
+                "raw_data":                 true,
+                "template_params": {
+                    "title": "DrawIO",
+                    "scale": 10
+                },
+                "dump_ir":          true
+            }
+        ]
+    },
 
-	"chsm_simple_machine.h": {
-		"drawing":	"../doc/chsm_simple_machine.html",
-		"jobs":	[
-			{
-				"title":			"C code gen",
-				"output":			"../tsrc/chsm_simple_machine.c",
-				"template":			"chsm_c_template.jinja",
-				"template_params": {
-					"init_signal":			"SMPL_SIG_INIT",
-					"signal_prefix":		"SMPL_SIG_",
-					"switch_variable":  	"e_u32",
-					"func_params":      	"void *self, uint32_t e_u32",
-					"func_args":      		"self, e_u32",
-					"include_list":			["chsm_simple_machine.h", "chsm_simple_machine_functions.h"],
-					"func_return_type": 	"void",
-					"transition_func":		"SIMPLE_SM_SET_STATE",
-					"ignore_func":			"",
-					"top_func":     		"simple_machine_callback"
-				}
-			},
-			
-			{
-				"title":					"C header gen",
-				"output":					"../tinc/chsm_simple_machine_functions.h",
-				"template":					"chsm_h_template.jinja",
-				"template_params": {
-					"func_params":      	"void *self, uint32_t e_u32",
-					"include_list":			["chsm_simple_machine.h", "stdbool.h"],
-					"guard_return_type": 	"bool",
-					"state_id_type": 		"chsm_simple_machine_state_id_ten",
-					"include_guard":		"CHSM_SIMPLE_MACHINE_FUNCTIONS_H"
-				}
-			}
-		]
-	}
+    "chsm_simple_machine.h": {
+        "drawing":  "../doc/chsm_simple_machine.html",
+        "jobs": [
+            {
+                "title":            "C code gen",
+                "output":           "../tsrc/chsm_simple_machine.c",
+                "template":         "chsm_c_template.jinja",
+                "template_params": {
+                    "init_signal":          "SMPL_SIG_INIT",
+                    "signal_prefix":        "SMPL_SIG_",
+                    "switch_variable":      "e_u32",
+                    "func_params":          "void *self, uint32_t e_u32",
+                    "func_args":            "self, e_u32",
+                    "include_list":         ["chsm_simple_machine.h", "chsm_simple_machine_functions.h"],
+                    "func_return_type":     "void",
+                    "transition_func":      "SIMPLE_SM_SET_STATE",
+                    "ignore_func":          "",
+                    "top_func":             "simple_machine_callback"
+                }
+            },
+            
+            {
+                "title":                    "C header gen",
+                "output":                   "../tinc/chsm_simple_machine_functions.h",
+                "template":                 "chsm_h_template.jinja",
+                "template_params": {
+                    "func_params":          "void *self, uint32_t e_u32",
+                    "include_list":         ["chsm_simple_machine.h", "stdbool.h"],
+                    "guard_return_type":    "bool",
+                    "state_id_type":        "chsm_simple_machine_state_id_ten",
+                    "include_guard":        "CHSM_SIMPLE_MACHINE_FUNCTIONS_H"
+                }
+            }
+        ]
+    }
 }

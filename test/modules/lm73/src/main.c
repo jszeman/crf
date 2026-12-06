@@ -14,10 +14,10 @@ void enableInterrupts(void)
 
 void run_lm73_tests(void)
 {
-	RUN_TEST_GROUP(lm73);
+    RUN_TEST_GROUP(lm73);
 }
 
 int main(int argc, const char * argv[])
 {
-	return UnityMain(argc, argv, run_lm73_tests);
+    return UnityMain(argc, argv, run_lm73_tests);
 }

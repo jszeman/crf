@@ -96,7 +96,7 @@ static bool crf_pool_gc(crf_pool_tst *self, const crf_event_tst *e_pst)
     assert(NULL != self);
     assert(NULL != e_pst);
 
-	uint8_t *e_pu8 = (uint8_t *)e_pst;
+    uint8_t *e_pu8 = (uint8_t *)e_pst;
 
     if ((e_pu8 < self->pool) || (e_pu8 >= (self->pool + self->esize * self->ecnt))) return false; // The event is not from this pool
 

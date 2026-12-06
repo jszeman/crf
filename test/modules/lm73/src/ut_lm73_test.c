@@ -27,49 +27,49 @@ CRF_HSM_DEFINE(i2c_master_tst, i2c_master_st, 4, 4);
 CRF_HSM_DEFINE(lm73_tst, lm73_st, 8, 0);
 
 
-lm73_tst *self = 		&lm73_st; // This is necessary for macros like LM73_READ_PERIOD to work here
+lm73_tst *self =        &lm73_st; // This is necessary for macros like LM73_READ_PERIOD to work here
 
-crf_hsm_tst*				hsm_apst[] = {
-	(crf_hsm_tst*)(&i2c_master_st),
-	(crf_hsm_tst*)(&lm73_st),
-	NULL};
+crf_hsm_tst*                hsm_apst[] = {
+    (crf_hsm_tst*)(&i2c_master_st),
+    (crf_hsm_tst*)(&lm73_st),
+    NULL};
 
-uint8_t 				pool_buff_au8[1024];
-crf_pool_tst				pool_ast[1];
+uint8_t                 pool_buff_au8[1024];
+crf_pool_tst                pool_ast[1];
 
-crf_tst					crf;
+crf_tst                 crf;
 
 const crf_event_tst*       events_apst[4];
 crf_queue_tst              q_st;
 
-const crf_event_tst		tick_1ms_st = {.sig = SIG_SYS_TICK_1ms};
+const crf_event_tst     tick_1ms_st = {.sig = SIG_SYS_TICK_1ms};
 
 static void tick_ms(uint32_t tick_cnt_u32)
 {
-	while(tick_cnt_u32--)
-	{
-		drv_mock_st.tick(&drv_mock_st);
+    while(tick_cnt_u32--)
+    {
+        drv_mock_st.tick(&drv_mock_st);
 
-		CRF_POST(&tick_1ms_st, &lm73_st);
+        CRF_POST(&tick_1ms_st, &lm73_st);
 
-		while(CRF_STEP())
-		{
-			printf("|");
-		}
-	}
+        while(CRF_STEP())
+        {
+            printf("|");
+        }
+    }
 }
 
 void lm73_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s\n", __FUNCTION__);
-	if (e_pst->sig == SIG_LM73_TEMP || e_pst->sig == SIG_LM73_ONLINE || e_pst->sig == SIG_LM73_OFFLINE)
-	{
-		CRF_POST(e_pst, &q_st);
-	}
-	else
-	{
-		CRF_POST(e_pst, &i2c_master_st);
-	}
+    if (e_pst->sig == SIG_LM73_TEMP || e_pst->sig == SIG_LM73_ONLINE || e_pst->sig == SIG_LM73_OFFLINE)
+    {
+        CRF_POST(e_pst, &q_st);
+    }
+    else
+    {
+        CRF_POST(e_pst, &i2c_master_st);
+    }
 
     (void)self;
 }
@@ -86,28 +86,28 @@ TEST_SETUP(lm73)
     memset(&pool_ast, 0, sizeof pool_ast);
     memset(&lm73_st, 0, sizeof lm73_st);
 
-	crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
+    crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
 
     crf_queue_init(&q_st, events_apst, 4);
 
     ut_i2c_driver_mock_init(&drv_mock_st);
 
-	i2c_master_st.config_st.driver_pst = drv_pst;
-	CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
-	CRF_HSM_CTOR(lm73_st, lm73_top);
-	
-	lm73_st.config_st = (lm73_cfg_tst){
-		.address_u8 = 			0x12,
-		.id_u16 = 				0xabcd,
-		.period_ms_u16 = 		100,
-		.max_error_cnt_u16 = 	5
-		};
+    i2c_master_st.config_st.driver_pst = drv_pst;
+    CRF_HSM_CTOR(i2c_master_st, i2c_master_top);
+    CRF_HSM_CTOR(lm73_st, lm73_top);
+    
+    lm73_st.config_st = (lm73_cfg_tst){
+        .address_u8 =           0x12,
+        .id_u16 =               0xabcd,
+        .period_ms_u16 =        100,
+        .max_error_cnt_u16 =    5
+        };
 
-	CRF_SEND_FUNC(&lm73_st) = lm73_send;
+    CRF_SEND_FUNC(&lm73_st) = lm73_send;
 
-	crf_init(&crf, hsm_apst, pool_ast, 1);
-	crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
-	crf_hsm_init((crf_hsm_tst *)&lm73_st);
+    crf_init(&crf, hsm_apst, pool_ast, 1);
+    crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
+    crf_hsm_init((crf_hsm_tst *)&lm73_st);
 }
 
 TEST_TEAR_DOWN(lm73)
@@ -127,40 +127,40 @@ TEST(lm73, init)
  */
 TEST(lm73, read_temp_twice)
 {
-	    i2c_mock_slave_device_tst dev_st = {
+        i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
+        .tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
     };
 
-	
-	const lm73_temp_tst* e_pst;
-	const lm73_status_tst* s_pst;
+    
+    const lm73_temp_tst* e_pst;
+    const lm73_status_tst* s_pst;
 
     drv_mock_st.slave_pst = &dev_st;
 
-	tick_ms(100);
+    tick_ms(100);
 
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
 
-	e_pst = (lm73_temp_tst*)q_st.get(&q_st);
-	TEST_ASSERT(e_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
-	TEST_ASSERT_EQUAL(-25, e_pst->temp_C_i16);
+    e_pst = (lm73_temp_tst*)q_st.get(&q_st);
+    TEST_ASSERT(e_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
+    TEST_ASSERT_EQUAL(-25, e_pst->temp_C_i16);
 
-	tick_ms(LM73_READ_PERIOD+1);
+    tick_ms(LM73_READ_PERIOD+1);
 
-	uint8_t expected_au8[4] = {7, 0, 0, 0};
+    uint8_t expected_au8[4] = {7, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 4);
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(6, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(6, dev_st.tx_idx_u16);
 
-	e_pst = (lm73_temp_tst*)q_st.get(&q_st);
-	TEST_ASSERT(e_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
-	TEST_ASSERT_EQUAL(25, e_pst->temp_C_i16);
+    e_pst = (lm73_temp_tst*)q_st.get(&q_st);
+    TEST_ASSERT(e_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
+    TEST_ASSERT_EQUAL(25, e_pst->temp_C_i16);
 }
 
 /* read_id_retry:
@@ -168,33 +168,33 @@ TEST(lm73, read_temp_twice)
  */
 TEST(lm73, read_id_retry)
 {
-	    i2c_mock_slave_device_tst dev_st = {
+        i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x13,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
+        .tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
     };
 
-	const lm73_status_tst* s_pst;
+    const lm73_status_tst* s_pst;
 
     drv_mock_st.slave_pst = &dev_st;
 
-	tick_ms(10);
+    tick_ms(10);
 
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NULL(s_pst);
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NULL(s_pst);
 
-	dev_st.address_u8 = 0x12;
-	
-	tick_ms(LM73_RETRY_TIMEOUT-10);
-	
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NULL(s_pst);
-	
-	tick_ms(10);
-	
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
+    dev_st.address_u8 = 0x12;
+    
+    tick_ms(LM73_RETRY_TIMEOUT-10);
+    
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NULL(s_pst);
+    
+    tick_ms(10);
+    
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
 }
 
 /* read_id_retry_bad_id:
@@ -203,31 +203,31 @@ TEST(lm73, read_id_retry)
  */
 TEST(lm73, read_id_retry_bad_id)
 {
-	    i2c_mock_slave_device_tst dev_st = {
+        i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0x01, 0x91, 0x01, 0x90, 0x0c, 0x80}
+        .tx_data_au8 = {0x01, 0x91, 0x01, 0x90, 0x0c, 0x80}
     };
 
-	const lm73_status_tst* s_pst;
+    const lm73_status_tst* s_pst;
 
     drv_mock_st.slave_pst = &dev_st;
 
-	tick_ms(10);
+    tick_ms(10);
 
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NULL(s_pst);
-	
-	tick_ms(LM73_RETRY_TIMEOUT-10);
-	
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NULL(s_pst);
-	
-	tick_ms(10);
-	
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT_NOT_NULL(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NULL(s_pst);
+    
+    tick_ms(LM73_RETRY_TIMEOUT-10);
+    
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NULL(s_pst);
+    
+    tick_ms(10);
+    
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT_NOT_NULL(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
 }
 
 /* go_offline:
@@ -236,46 +236,46 @@ TEST(lm73, read_id_retry_bad_id)
  */
 TEST(lm73, go_offline)
 {
-	    i2c_mock_slave_device_tst dev_st = {
+        i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
+        .tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
     };
 
-	const lm73_temp_tst* e_pst;
-	const lm73_status_tst* s_pst;
+    const lm73_temp_tst* e_pst;
+    const lm73_status_tst* s_pst;
 
     drv_mock_st.slave_pst = &dev_st;
 
-	tick_ms(10);
+    tick_ms(10);
 
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
 
-	e_pst = (lm73_temp_tst*)q_st.get(&q_st);
-	TEST_ASSERT(e_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
-	TEST_ASSERT_EQUAL(-25, e_pst->temp_C_i16);
+    e_pst = (lm73_temp_tst*)q_st.get(&q_st);
+    TEST_ASSERT(e_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
+    TEST_ASSERT_EQUAL(-25, e_pst->temp_C_i16);
 
-	tick_ms(LM73_READ_PERIOD + 1);
+    tick_ms(LM73_READ_PERIOD + 1);
 
-	e_pst = (lm73_temp_tst*)q_st.get(&q_st);
-	TEST_ASSERT(e_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
-	TEST_ASSERT_EQUAL(25, e_pst->temp_C_i16);
-	
-	TEST_ASSERT_TRUE(lm73_st.valid_b);
-	
-	dev_st.address_u8 = 0x13;
-	
-	tick_ms((LM73_READ_PERIOD + 1) * LM73_MAX_ERROR_COUNT + 1);
+    e_pst = (lm73_temp_tst*)q_st.get(&q_st);
+    TEST_ASSERT(e_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
+    TEST_ASSERT_EQUAL(25, e_pst->temp_C_i16);
+    
+    TEST_ASSERT_TRUE(lm73_st.valid_b);
+    
+    dev_st.address_u8 = 0x13;
+    
+    tick_ms((LM73_READ_PERIOD + 1) * LM73_MAX_ERROR_COUNT + 1);
 
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_OFFLINE, s_pst->super.sig);
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_OFFLINE, s_pst->super.sig);
 
-	TEST_ASSERT_FALSE(lm73_st.valid_b);
+    TEST_ASSERT_FALSE(lm73_st.valid_b);
 }
 
 /* triggered_read:
@@ -283,65 +283,65 @@ TEST(lm73, go_offline)
  */
 TEST(lm73, triggered_read)
 {
-	    i2c_mock_slave_device_tst dev_st = {
+        i2c_mock_slave_device_tst dev_st = {
         .address_u8 = 0x12,
         .nack_idx_u16 = 20,
-		.tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
+        .tx_data_au8 = {0x01, 0x90, 0xf3, 0x80, 0x0c, 0x80}
     };
 
-	const crf_event_tst read_event = {.sig = SIG_LM73_READ};
+    const crf_event_tst read_event = {.sig = SIG_LM73_READ};
 
-	
-	const lm73_temp_tst* e_pst;
-	const lm73_status_tst* s_pst;
+    
+    const lm73_temp_tst* e_pst;
+    const lm73_status_tst* s_pst;
 
     drv_mock_st.slave_pst = &dev_st;
 
-	tick_ms(10);
+    tick_ms(10);
 
-	s_pst = (lm73_status_tst*)q_st.get(&q_st);
-	TEST_ASSERT(s_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
+    s_pst = (lm73_status_tst*)q_st.get(&q_st);
+    TEST_ASSERT(s_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_ONLINE, s_pst->super.sig);
 
-	e_pst = (lm73_temp_tst*)q_st.get(&q_st);
-	TEST_ASSERT(e_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
-	TEST_ASSERT_EQUAL(-25, e_pst->temp_C_i16);
+    e_pst = (lm73_temp_tst*)q_st.get(&q_st);
+    TEST_ASSERT(e_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
+    TEST_ASSERT_EQUAL(-25, e_pst->temp_C_i16);
 
-	tick_ms(1);
+    tick_ms(1);
 
-	CRF_POST(&read_event, &lm73_st);
+    CRF_POST(&read_event, &lm73_st);
 
-	tick_ms(10);
+    tick_ms(10);
 
-	uint8_t expected_au8[4] = {7, 0, 0, 0};
+    uint8_t expected_au8[4] = {7, 0, 0, 0};
     TEST_ASSERT_EQUAL_HEX8_ARRAY(expected_au8, dev_st.rx_data_au8, 4);
-	TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
-	TEST_ASSERT_EQUAL(6, dev_st.tx_idx_u16);
+    TEST_ASSERT_EQUAL(2, dev_st.rx_idx_u16);
+    TEST_ASSERT_EQUAL(6, dev_st.tx_idx_u16);
 
-	e_pst = (lm73_temp_tst*)q_st.get(&q_st);
-	TEST_ASSERT(e_pst);
-	TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
-	TEST_ASSERT_EQUAL(25, e_pst->temp_C_i16);
+    e_pst = (lm73_temp_tst*)q_st.get(&q_st);
+    TEST_ASSERT(e_pst);
+    TEST_ASSERT_EQUAL(SIG_LM73_TEMP, e_pst->super.sig);
+    TEST_ASSERT_EQUAL(25, e_pst->temp_C_i16);
 }
 
 TEST_GROUP_RUNNER(lm73)
 {
-	RUN_TEST_CASE(lm73, init);
-	RUN_TEST_CASE(lm73, read_temp_twice);
-	RUN_TEST_CASE(lm73, read_id_retry);
-	RUN_TEST_CASE(lm73, read_id_retry_bad_id);
-	RUN_TEST_CASE(lm73, go_offline);
-	RUN_TEST_CASE(lm73, triggered_read);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
-	//RUN_TEST_CASE(lm73, init);
+    RUN_TEST_CASE(lm73, init);
+    RUN_TEST_CASE(lm73, read_temp_twice);
+    RUN_TEST_CASE(lm73, read_id_retry);
+    RUN_TEST_CASE(lm73, read_id_retry_bad_id);
+    RUN_TEST_CASE(lm73, go_offline);
+    RUN_TEST_CASE(lm73, triggered_read);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
+    //RUN_TEST_CASE(lm73, init);
 
 }

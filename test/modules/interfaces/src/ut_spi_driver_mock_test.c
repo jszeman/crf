@@ -180,11 +180,11 @@ TEST(spi_drv_mock, read_write_two_bytes)
 
 TEST_GROUP_RUNNER(spi_drv_mock)
 {
-	RUN_TEST_CASE(spi_drv_mock, init);
-	RUN_TEST_CASE(spi_drv_mock, write_one_byte);
-	RUN_TEST_CASE(spi_drv_mock, write_two_bytes);
-	RUN_TEST_CASE(spi_drv_mock, read_one_byte);
-	RUN_TEST_CASE(spi_drv_mock, read_two_bytes);
-	RUN_TEST_CASE(spi_drv_mock, read_write_two_bytes);
+    RUN_TEST_CASE(spi_drv_mock, init);
+    RUN_TEST_CASE(spi_drv_mock, write_one_byte);
+    RUN_TEST_CASE(spi_drv_mock, write_two_bytes);
+    RUN_TEST_CASE(spi_drv_mock, read_one_byte);
+    RUN_TEST_CASE(spi_drv_mock, read_two_bytes);
+    RUN_TEST_CASE(spi_drv_mock, read_write_two_bytes);
 
 }

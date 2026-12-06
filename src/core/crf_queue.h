@@ -26,19 +26,19 @@ typedef struct crf_queue_tst crf_queue_tst;
 
 struct crf_queue_tst
 {
-	int32_t 			(*put)(crf_queue_tst *self, const crf_event_tst *e_cpst);
-	int32_t 			(*put_left)(crf_queue_tst *self, const crf_event_tst *e_cpst);
-	const crf_event_tst*	(*get)(crf_queue_tst *self);
-	const crf_event_tst*	(*get_right)(crf_queue_tst *self);
+    int32_t             (*put)(crf_queue_tst *self, const crf_event_tst *e_cpst);
+    int32_t             (*put_left)(crf_queue_tst *self, const crf_event_tst *e_cpst);
+    const crf_event_tst*    (*get)(crf_queue_tst *self);
+    const crf_event_tst*    (*get_right)(crf_queue_tst *self);
 
-	const crf_event_tst	**events;
-	uint16_t			max;
-	atomic_uint16_t	 	head;
-	atomic_uint16_t		tail;
-	uint16_t 			mask;
-	uint32_t			fault_cnt;
+    const crf_event_tst **events;
+    uint16_t            max;
+    atomic_uint16_t     head;
+    atomic_uint16_t     tail;
+    uint16_t            mask;
+    uint32_t            fault_cnt;
 };
 
-int32_t 				crf_queue_init(crf_queue_tst *self, const crf_event_tst **events, uint16_t max_event_count);
+int32_t                 crf_queue_init(crf_queue_tst *self, const crf_event_tst **events, uint16_t max_event_count);
 
 #endif /* INC_CQUEUE_H */

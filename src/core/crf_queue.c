@@ -54,145 +54,145 @@ void (*crf_queue_preempt_hook)(crf_queue_tst *self, int point) = NULL;
 
 static int32_t crf_queue_put(crf_queue_tst *self, const crf_event_tst *e)
 {
-	uint16_t head;
+    uint16_t head;
 
-	assert(NULL != self);
+    assert(NULL != self);
 
-	if (0 == self->max) return -1;
+    if (0 == self->max) return -1;
 
-	head = atomic_fetch_add_u16(&self->head, 1);
+    head = atomic_fetch_add_u16(&self->head, 1);
 
-	// 1.
+    // 1.
 
-	/* The cast matters: without it both operands are promoted to int on
-	 * 32-bit targets, and the difference goes negative whenever tail is
-	 * numerically above head (after head wraps forward, or put_left wraps
-	 * tail backward), so a full queue would look like it has room.
-	 */
-	if ((uint16_t)(head - self->tail) >= self->max)  // 2.
-	{
-	    // 3.
-	    self->head = head;
-	    // 4.
+    /* The cast matters: without it both operands are promoted to int on
+     * 32-bit targets, and the difference goes negative whenever tail is
+     * numerically above head (after head wraps forward, or put_left wraps
+     * tail backward), so a full queue would look like it has room.
+     */
+    if ((uint16_t)(head - self->tail) >= self->max)  // 2.
+    {
+        // 3.
+        self->head = head;
+        // 4.
 
-		self->fault_cnt++;
+        self->fault_cnt++;
 
-		return -1;
-	}
+        return -1;
+    }
 
-	crf_event_ref_cnt_inc(e);
+    crf_event_ref_cnt_inc(e);
 
-	// 5.
-	self->events[head & self->mask] = e;
+    // 5.
+    self->events[head & self->mask] = e;
 
-	return 0;
+    return 0;
 }
 
 static int32_t crf_queue_put_left(crf_queue_tst *self, const crf_event_tst *e_pst)
 {
-	assert(NULL != self);
+    assert(NULL != self);
 
-	if (0 == self->max) return -1;
+    if (0 == self->max) return -1;
 
-	/* Main thread only, but an interrupt may call put at any point.
-	 *
-	 * When one slot is free, it is both the next slot at the head end and
-	 * the one in front of tail, so put and put_left compete for it. Claim it
-	 * first by moving tail, then check for space: an interrupt that comes
-	 * after the claim sees the queue as full, and one that came before it
-	 * has already advanced head, so the check below fails and the claim is
-	 * undone. Only tail is written here and put only reads it, so even a
-	 * non-atomic tail-- is safe: an interrupt between its read and write
-	 * sees the old tail, the same as interrupting before the claim.
-	 */
+    /* Main thread only, but an interrupt may call put at any point.
+     *
+     * When one slot is free, it is both the next slot at the head end and
+     * the one in front of tail, so put and put_left compete for it. Claim it
+     * first by moving tail, then check for space: an interrupt that comes
+     * after the claim sees the queue as full, and one that came before it
+     * has already advanced head, so the check below fails and the claim is
+     * undone. Only tail is written here and put only reads it, so even a
+     * non-atomic tail-- is safe: an interrupt between its read and write
+     * sees the old tail, the same as interrupting before the claim.
+     */
 
-	CRF_QUEUE_PREEMPT(self, 0);
+    CRF_QUEUE_PREEMPT(self, 0);
 
-	self->tail--;
+    self->tail--;
 
-	CRF_QUEUE_PREEMPT(self, 1);
+    CRF_QUEUE_PREEMPT(self, 1);
 
-	if ((uint16_t)(self->head - self->tail) > self->max)
-	{
-		self->tail++;
+    if ((uint16_t)(self->head - self->tail) > self->max)
+    {
+        self->tail++;
         self->fault_cnt++;
 
-		return -1;
-	}
+        return -1;
+    }
 
-	CRF_QUEUE_PREEMPT(self, 2);
+    CRF_QUEUE_PREEMPT(self, 2);
 
-	crf_event_ref_cnt_inc(e_pst);
+    crf_event_ref_cnt_inc(e_pst);
 
-	self->events[self->tail & self->mask] = e_pst;
+    self->events[self->tail & self->mask] = e_pst;
 
-	return 0;
+    return 0;
 }
 
 static const crf_event_tst *crf_queue_get(crf_queue_tst *self)
 {
-	const crf_event_tst *e;
+    const crf_event_tst *e;
 
-	assert(NULL != self);
+    assert(NULL != self);
 
-	if (0 == self->max) return NULL;
+    if (0 == self->max) return NULL;
 
-	if (self->head == self->tail)
-	{
-		return NULL;
-	}
+    if (self->head == self->tail)
+    {
+        return NULL;
+    }
 
-	e = self->events[self->tail & self->mask];
-	self->tail++;
+    e = self->events[self->tail & self->mask];
+    self->tail++;
 
-	crf_event_ref_cnt_dec(e);
-	return e;
+    crf_event_ref_cnt_dec(e);
+    return e;
 }
 
 static const crf_event_tst *crf_queue_get_right(crf_queue_tst *self)
 {
-	const crf_event_tst *e;
+    const crf_event_tst *e;
 
-	assert(NULL != self);
+    assert(NULL != self);
 
-	if (0 == self->max) return NULL;
+    if (0 == self->max) return NULL;
 
-	if (self->head == self->tail)
-	{
-		return NULL;
-	}
+    if (self->head == self->tail)
+    {
+        return NULL;
+    }
 
-	self->head--;
-	e = self->events[self->head & self->mask];
+    self->head--;
+    e = self->events[self->head & self->mask];
 
-	crf_event_ref_cnt_dec(e);
-	return e;
+    crf_event_ref_cnt_dec(e);
+    return e;
 }
 
 int32_t crf_queue_init(crf_queue_tst *self, const crf_event_tst **events, uint16_t max_event_count)
 {
-	assert(NULL != self);
-	assert(NULL != events);
+    assert(NULL != self);
+    assert(NULL != events);
 
-	self->events = events;
-	self->max = max_event_count;
-	self->head = 0;
-	self->tail = 0;
-	self->mask = max_event_count-1;
+    self->events = events;
+    self->max = max_event_count;
+    self->head = 0;
+    self->tail = 0;
+    self->mask = max_event_count-1;
 
-	self->fault_cnt = 0;
+    self->fault_cnt = 0;
 
-	self->put = crf_queue_put;
-	self->put_left = crf_queue_put_left;
-	self->get = crf_queue_get;
-	self->get_right = crf_queue_get_right;
+    self->put = crf_queue_put;
+    self->put_left = crf_queue_put_left;
+    self->get = crf_queue_get;
+    self->get_right = crf_queue_get_right;
 
 #if 0 // just to test orthogonality
-	self->put_left = crf_queue_put;
-	self->put = crf_queue_put_left;
-	self->get_right = crf_queue_get;
-	self->get = crf_queue_get_right;
+    self->put_left = crf_queue_put;
+    self->put = crf_queue_put_left;
+    self->get_right = crf_queue_get;
+    self->get = crf_queue_get_right;
 #endif
 
-	return 0;
+    return 0;
 }

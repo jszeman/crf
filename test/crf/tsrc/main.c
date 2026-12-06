@@ -21,14 +21,14 @@ void enableInterrupts(void)
 
 void run_hsm_tests(void)
 {
-	RUN_TEST_GROUP(ep);
-	RUN_TEST_GROUP(cq);
-	RUN_TEST_GROUP(hsm);
-	RUN_TEST_GROUP(crf);
-	RUN_TEST_GROUP(hsm_smpl);
+    RUN_TEST_GROUP(ep);
+    RUN_TEST_GROUP(cq);
+    RUN_TEST_GROUP(hsm);
+    RUN_TEST_GROUP(crf);
+    RUN_TEST_GROUP(hsm_smpl);
 }
 
 int main(int argc, const char * argv[])
 {
-	return UnityMain(argc, argv, run_hsm_tests);
+    return UnityMain(argc, argv, run_hsm_tests);
 }

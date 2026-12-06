@@ -54,7 +54,7 @@ static void* new_event(crf_tst *self, const crf_signal_tst *sig)
  *      on step being the only consumer (bare metal: one main loop, with
  *      interrupts that only post).
  */
-static void	gc(crf_tst *self, const crf_event_tst* e_pst)
+static void gc(crf_tst *self, const crf_event_tst* e_pst)
 {
     if (NULL == self->pool_ast) return;
 
@@ -71,27 +71,27 @@ static void	gc(crf_tst *self, const crf_event_tst* e_pst)
  * TODO: implement publish/subscribe method as a fallback, when the application
  * does'n provide a send function for a state macine
  */
-static void	publish(crf_tst *self, const crf_event_tst* e)
+static void publish(crf_tst *self, const crf_event_tst* e)
 {
     (void)self;
     (void)e;
 }
 
-static void	post(crf_tst *self, crf_event_tst* e, crf_queue_tst *q)
+static void post(crf_tst *self, crf_event_tst* e, crf_queue_tst *q)
 {
     q->put(q, e);
 
     gc(self, e); // Frees a new event the queue did not accept.
 }
 
-static void	emit(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst* e)
+static void emit(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst* e)
 {
     hsm_pst->send(hsm_pst, e);
 
     gc(self, e); // Frees a new event no receiver accepted.
 }
 
-static bool	step(crf_tst *self)
+static bool step(crf_tst *self)
 {
     crf_event_tst *e_pst = NULL;
     crf_hsm_tst **hsm_ppst;
