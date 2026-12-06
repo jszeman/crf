@@ -9,8 +9,6 @@
 #include <assert.h>
 #include <stdio.h>
 
-#define CRF_POOL_CNT_MAX 4
-
 static void* new_event(crf_tst *self, const crf_signal_tst *sig)
 {
     uint32_t size = sig->size;
@@ -47,8 +45,13 @@ static void* new_event(crf_tst *self, const crf_signal_tst *sig)
  *      gc frees an event only when nothing holds it. post and emit call it
  *      after sending, so a new event that no queue accepted (all receivers
  *      full, or no receivers at all) goes back to its pool instead of
- *      leaking. An event a handler forwards is still held by step, so a
- *      failed forward does not free it under the dispatcher.
+ *      leaking. emit holds the event while the send function posts it, and
+ *      step holds it while it is dispatched, so a failed post inside them
+ *      does not free it under the caller: only the outermost gc decides.
+ *
+ *      A new event posted more than once outside a send function is not
+ *      protected: if the first CRF_POST fails, it frees the event. Send it
+ *      with CRF_EMIT instead, from a send function that does the posting.
  *
  *      This relies on a sender not touching an event after sending it, and
  *      on step being the only consumer (bare metal: one main loop, with
@@ -60,9 +63,21 @@ static void gc(crf_tst *self, const crf_event_tst* e_pst)
 
     if (0 == e_pst->gc_info.pool_id) return; // Constant (not dinamycally allocated) event.
 
+    assert(CRF_EVENT_FREED != e_pst->gc_info.ref_cnt); // Freed twice.
+
+    if (CRF_EVENT_FREED == e_pst->gc_info.ref_cnt) return; // Already back in its pool.
+
     if (0 != e_pst->gc_info.ref_cnt) return; // Still queued somewhere, or being dispatched.
 
-    self->pool_ast[e_pst->gc_info.pool_id - 1].gc(self->pool_ast+(e_pst->gc_info.pool_id - 1), e_pst);
+    // Mark it before it goes on the free list: once it is there, an
+    // interrupt may take it, and new_event resets the mark.
+    ((crf_event_tst *)e_pst)->gc_info.ref_cnt = CRF_EVENT_FREED;
+
+    if (!self->pool_ast[e_pst->gc_info.pool_id - 1].gc(self->pool_ast+(e_pst->gc_info.pool_id - 1), e_pst))
+    {
+        // Not a block of that pool (a copy of a pool event): nothing freed.
+        ((crf_event_tst *)e_pst)->gc_info.ref_cnt = 0;
+    }
 
     return;
 }
@@ -97,7 +112,15 @@ static void post_left(crf_tst *self, crf_event_tst* e, crf_queue_tst *q)
 
 static void emit(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst* e)
 {
+    // Hold the event while send distributes it. A send function posts it
+    // with CRF_POST, and post runs gc: without the hold, a failed post
+    // would free a new event while send still uses it (posting it to the
+    // next queue), and the gc below would free it a second time.
+    crf_event_ref_cnt_inc(e);
+
     hsm_pst->send(hsm_pst, e);
+
+    crf_event_ref_cnt_dec(e);
 
     gc(self, e); // Frees a new event no receiver accepted.
 }
@@ -147,6 +170,8 @@ bool crf_init(crf_tst *self , crf_hsm_tst **chsm_ap, crf_pool_tst *pool_ast, uin
     self->gc = gc;
 
     if (NULL == chsm_ap) return false;
+
+    if (pool_cnt > CRF_EVENT_POOL_ID_MAX) return false; // pool_id would not fit gc_info.
 
     self->chsm_ap = chsm_ap;
     self->pool_ast = pool_ast;

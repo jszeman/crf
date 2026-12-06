@@ -2,6 +2,7 @@
 #define INC_CEVENT_H_
 
 #include <stdint.h>
+#include <assert.h>
 
 /** cevent - Base class for events
  *
@@ -80,6 +81,13 @@ typedef struct crf_gc_info_tst
 
 #define CRF_EVENT_INVALID_POOL 0
 
+/* Largest pool_id: 1..15 fit the 4-bit field, 0 marks an event not from a pool. */
+#define CRF_EVENT_POOL_ID_MAX 15
+
+/* ref_cnt of an event that went back to its pool. A real count never gets
+ * this high, and new_event resets it when the block is handed out again. */
+#define CRF_EVENT_FREED 0xFFFu
+
 typedef struct crf_event_tst
 {
     const crf_signal_tst    *sig;
@@ -90,15 +98,25 @@ static inline void crf_event_ref_cnt_inc(const crf_event_tst *e_pst)
 {
     if (CRF_EVENT_INVALID_POOL != e_pst->gc_info.pool_id)
     {
+        assert(CRF_EVENT_FREED != e_pst->gc_info.ref_cnt); // Sending a freed event.
+
         ((crf_event_tst *)e_pst)->gc_info.ref_cnt++;
     }
 }
 
+/* Never goes below 0: wrapping would make the count look like CRF_EVENT_FREED
+ * or a huge number of holders, and the event would never be freed. */
 static inline void crf_event_ref_cnt_dec(const crf_event_tst *e_pst)
 {
     if (CRF_EVENT_INVALID_POOL != e_pst->gc_info.pool_id)
     {
-        ((crf_event_tst *)e_pst)->gc_info.ref_cnt--;
+        assert(0 != e_pst->gc_info.ref_cnt);                // More releases than holders.
+        assert(CRF_EVENT_FREED != e_pst->gc_info.ref_cnt);  // Releasing a freed event.
+
+        if ((0 != e_pst->gc_info.ref_cnt) && (CRF_EVENT_FREED != e_pst->gc_info.ref_cnt))
+        {
+            ((crf_event_tst *)e_pst)->gc_info.ref_cnt--;
+        }
     }
 }
 

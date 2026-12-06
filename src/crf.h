@@ -18,8 +18,6 @@
 #include "core/crf_queue.h"
 #include "core/crf_hsm.h"
 
-#define CRF_MAX_POOL_COUNT 4
-
 typedef struct crf_tst crf_tst;
 
 struct crf_tst

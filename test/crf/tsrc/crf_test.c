@@ -132,6 +132,15 @@ TEST(crf, init_NULL)
     TEST_ASSERT_FALSE(res);
 }
 
+/* init_too_many_pools:
+ * pool_id has 4 bits, so more than 15 pools must be rejected.
+ */
+TEST(crf, init_too_many_pools)
+{
+    TEST_ASSERT_FALSE(crf_init(&crf, hsm_ap, pool_ast, CRF_EVENT_POOL_ID_MAX + 1));
+    TEST_ASSERT_TRUE(crf_init(&crf, hsm_ap, pool_ast, POOL_CNT));
+}
+
 
 /* one_small_event: 
  * Create a small event, that fits inside the smaller pool, and check
@@ -388,6 +397,90 @@ TEST(crf, post_to_self_goes_first)
     TEST_ASSERT_EQUAL_PTR(waiting, q_pst->get(q_pst));
 }
 
+static void post_to_both_drivers(crf_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    (void)self;
+
+    CRF_POST(e_pst, &dev_driver);
+    CRF_POST(e_pst, &bus_driver);
+}
+
+/* emit_failed_post_frees_once:
+ * The send function posts a new event to a full queue. The event must go
+ * back to its pool exactly once.
+ */
+TEST(crf, emit_failed_post_frees_once)
+{
+    bus_driver_tst *self = &bus_driver;
+    event_small_tst *e;
+
+    fill_queue(&dev_driver.super);
+
+    e = CRF_NEW(TEST_SIG_RECEIVE);
+    TEST_ASSERT_NOT_NULL(e);
+
+    CRF_EMIT(e);
+
+    TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
+}
+
+/* emit_failed_post_then_accepted:
+ * The send function posts a new event to two queues, and the first one is
+ * full. The event must stay allocated for the second queue.
+ */
+TEST(crf, emit_failed_post_then_accepted)
+{
+    bus_driver_tst *self = &bus_driver;
+    event_small_tst *e;
+
+    fill_queue(&dev_driver.super);
+    bus_driver.super.send = post_to_both_drivers;
+
+    e = CRF_NEW(TEST_SIG_RECEIVE);
+    TEST_ASSERT_NOT_NULL(e);
+
+    CRF_EMIT(e);
+
+    TEST_ASSERT_EQUAL(1, e->e.gc_info.ref_cnt);
+    TEST_ASSERT_EQUAL(POOL_CNT * 4 - 1, drain_pools());
+}
+
+/* gc_twice_frees_once:
+ * A second gc of the same event must not put its block on the free list
+ * again, or the pool would hand it out twice.
+ */
+TEST(crf, gc_twice_frees_once)
+{
+    event_small_tst *e;
+
+    e = CRF_NEW(TEST_SIG_RECEIVE);
+    TEST_ASSERT_NOT_NULL(e);
+
+    CRF_GC(e);
+    CRF_GC(e);
+
+    TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
+}
+
+/* ref_cnt_dec_stops_at_zero:
+ * A release without a holder must not wrap the count, or the event would
+ * never be freed.
+ */
+TEST(crf, ref_cnt_dec_stops_at_zero)
+{
+    event_small_tst *e;
+
+    e = CRF_NEW(TEST_SIG_RECEIVE);
+    TEST_ASSERT_NOT_NULL(e);
+
+    crf_event_ref_cnt_dec(&e->e);
+    TEST_ASSERT_EQUAL(0, e->e.gc_info.ref_cnt);
+
+    CRF_GC(e);
+
+    TEST_ASSERT_EQUAL(POOL_CNT * 4, drain_pools());
+}
+
 /* emit_to_nobody_frees_event:
  * The default send function delivers to nobody. A new event emitted
  * through it must go back to its pool.
@@ -489,6 +582,7 @@ TEST_GROUP_RUNNER(crf)
 {
     RUN_TEST_CASE(crf, init);
     RUN_TEST_CASE(crf, init_NULL);
+    RUN_TEST_CASE(crf, init_too_many_pools);
     RUN_TEST_CASE(crf, one_small_event);
     RUN_TEST_CASE(crf, two_small_event);
     RUN_TEST_CASE(crf, too_many_small_event);
@@ -500,6 +594,10 @@ TEST_GROUP_RUNNER(crf)
     RUN_TEST_CASE(crf, post_to_self_full_queue_frees_event);
     RUN_TEST_CASE(crf, post_to_self_goes_first);
     RUN_TEST_CASE(crf, emit_to_nobody_frees_event);
+    RUN_TEST_CASE(crf, gc_twice_frees_once);
+    RUN_TEST_CASE(crf, ref_cnt_dec_stops_at_zero);
+    RUN_TEST_CASE(crf, emit_failed_post_frees_once);
+    RUN_TEST_CASE(crf, emit_failed_post_then_accepted);
     RUN_TEST_CASE(crf, emit_to_receiver_keeps_event);
     RUN_TEST_CASE(crf, forward_to_full_queue_frees_once);
     RUN_TEST_CASE(crf, forward_keeps_event);
