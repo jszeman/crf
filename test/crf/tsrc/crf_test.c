@@ -116,6 +116,7 @@ TEST(crf, init)
     TEST_ASSERT_TRUE(res);
     TEST_ASSERT_NOT_NULL(crf.new_event);
     TEST_ASSERT_NOT_NULL(crf.post_left);
+    TEST_ASSERT_NOT_NULL(crf.send_unhandled);
 }
 
 /* init: 

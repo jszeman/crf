@@ -54,6 +54,11 @@ typedef struct ltc2471_tst
 
 void ltc2471_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
+#ifdef CRF_SEND_EXAMPLES
+/* Example send function, see the end of crf_ltc2471_functions.c. */
+void ltc2471_send_example(crf_hsm_tst *self, const crf_event_tst *e_pst);
+#endif
+
 bool ltc2471_timeout(ltc2471_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
 
 CRF_LTC2471_SIGNALS(CRF_SIGNAL_DECLARE)

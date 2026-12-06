@@ -42,12 +42,13 @@ const crf_event_tst*       events_apst[4];
 crf_queue_tst              q_st;
 
 
-void fram_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void send_unhandled_fail(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst *e_pst)
 {
-    //printf("\n%s\n", __FUNCTION__);
-        CRF_POST(e_pst, &i2c_master_st);
-
     (void)self;
+    (void)hsm_pst;
+    (void)e_pst;
+
+    TEST_FAIL_MESSAGE("The module emitted a signal its send example does not handle.");
 }
 
 static void drv_tick(uint32_t tick_cnt_u32)
@@ -94,9 +95,10 @@ TEST_SETUP(fram)
         .chunk_size_u8 =        16,
         .size_u32 =             131072
         };
-    fram_st.super.send = fram_send;
+    fram_st.super.send = fram_send_example;
 
     crf_init(&crf, hsm_apst, pool_ast, 1);
+    crf.send_unhandled = send_unhandled_fail;
     crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
     crf_hsm_init((crf_hsm_tst *)&fram_st);
 }

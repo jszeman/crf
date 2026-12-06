@@ -29,6 +29,7 @@ struct crf_tst
     void                (*emit)(crf_tst *self, crf_hsm_tst *hsm, const crf_event_tst* e);
     bool                (*step)(crf_tst *self);
     void                (*gc)(crf_tst *self, const crf_event_tst* e);
+    void                (*send_unhandled)(crf_tst *self, crf_hsm_tst *hsm, const crf_event_tst* e);
 
 
     crf_hsm_tst         **chsm_ap;      //< Pointer to the array of objects in the application
@@ -45,6 +46,7 @@ bool crf_init(crf_tst *self , crf_hsm_tst **chsm_ap, crf_pool_tst *pool_ast, uin
 #define CRF_STEP()                      crf.step(&crf)
 #define CRF_EMIT(event_ptr)             crf.emit(&crf, &(self)->super, (const crf_event_tst *)(event_ptr))
 #define CRF_GC(event_ptr)               crf.gc(&crf, (const crf_event_tst *)(event_ptr))
+#define CRF_SEND_UNHANDLED(hsm_ptr, event_ptr) crf.send_unhandled(&crf, (hsm_ptr), (const crf_event_tst *)(event_ptr))
 #define CRF_SEND_FUNC(hsm_pst)          ((crf_hsm_tst *)hsm_pst)->send
 #define CRF_SIG_VAR(SIGNAL, VAR, E_PST) CRF_TYPEOF(SIGNAL)* VAR = (CRF_TYPEOF(SIGNAL)*)E_PST
 #define CRF_SET_SEND_FUNC(hsm_pst, func) CRF_SEND_FUNC(hsm_pst) = (void (*)(crf_hsm_tst *, const crf_event_tst *))func

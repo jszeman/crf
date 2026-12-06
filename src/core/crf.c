@@ -125,6 +125,19 @@ static void emit(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst* e)
     gc(self, e); // Frees a new event no receiver accepted.
 }
 
+/* send_unhandled
+ *      Called by a send function for a signal it has no branch for: the
+ *      module emits something the application does not route yet. Does
+ *      nothing by default; point it at a log or a breakpoint while
+ *      debugging. The module tests make it fail the test.
+ */
+static void send_unhandled(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst* e)
+{
+    (void)self;
+    (void)hsm_pst;
+    (void)e;
+}
+
 static bool step(crf_tst *self)
 {
     crf_event_tst *e_pst = NULL;
@@ -168,6 +181,7 @@ bool crf_init(crf_tst *self , crf_hsm_tst **chsm_ap, crf_pool_tst *pool_ast, uin
     self->emit = emit;
     self->step = step;
     self->gc = gc;
+    self->send_unhandled = send_unhandled;
 
     if (NULL == chsm_ap) return false;
 

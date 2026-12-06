@@ -39,22 +39,16 @@ crf_pool_tst                pool_ast[1];
 crf_tst                 crf;
 
 const crf_event_tst*       events_apst[4];
-crf_queue_tst              q_st;
+crf_queue_tst              app_q_st;
 
 
-void ltc2471_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void send_unhandled_fail(crf_tst *self, crf_hsm_tst *hsm_pst, const crf_event_tst *e_pst)
 {
-    //printf("\n%s\n", __FUNCTION__);
-    if (e_pst->sig == SIG_LTC2471_SAMPLE)
-    {
-        CRF_POST_TO_QUEUE(e_pst, &q_st);
-    }
-    else
-    {
-        CRF_POST(e_pst, &i2c_master_st);
-    }
-
     (void)self;
+    (void)hsm_pst;
+    (void)e_pst;
+
+    TEST_FAIL_MESSAGE("The module emitted a signal its send example does not handle.");
 }
 
 static void tick_ms(uint32_t tick_cnt_u32)
@@ -75,7 +69,7 @@ static void tick_ms(uint32_t tick_cnt_u32)
 TEST_SETUP(ltc2471)
 {
     memset(events_apst, 0, sizeof events_apst);
-    memset(&q_st, 0, sizeof q_st);
+    memset(&app_q_st, 0, sizeof app_q_st);
     memset(&drv_mock_st, 0, sizeof drv_mock_st);
     memset(&i2c_master_st, 0, sizeof i2c_master_st);
     memset(&crf, 0, sizeof crf);
@@ -85,7 +79,7 @@ TEST_SETUP(ltc2471)
 
     crf_pool_init(pool_ast+0, pool_buff_au8, 24, 16);
 
-    crf_queue_init(&q_st, events_apst, 4);
+    crf_queue_init(&app_q_st, events_apst, 4);
 
     ut_i2c_driver_mock_init(&drv_mock_st);
 
@@ -97,9 +91,10 @@ TEST_SETUP(ltc2471)
         .address_u8 =           0x12,
         .read_timeout_ms_u16 =  10,
         };
-    ltc2471_st.super.send = ltc2471_send;
+    ltc2471_st.super.send = ltc2471_send_example;
 
     crf_init(&crf, hsm_apst, pool_ast, 1);
+    crf.send_unhandled = send_unhandled_fail;
     crf_hsm_init((crf_hsm_tst *)&i2c_master_st);
     crf_hsm_init((crf_hsm_tst *)&ltc2471_st);
 }
@@ -134,7 +129,7 @@ TEST(ltc2471, read_one)
 
     tick_ms(14);
 
-    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    s_pst = (ltc2471_sample_tst*)app_q_st.get(&app_q_st);
     TEST_ASSERT(s_pst);
     TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
     TEST_ASSERT_EQUAL_HEX(0x5566, s_pst->sample_u16);
@@ -158,17 +153,17 @@ TEST(ltc2471, read_two)
 
     tick_ms(14);
 
-    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    s_pst = (ltc2471_sample_tst*)app_q_st.get(&app_q_st);
     TEST_ASSERT(s_pst);
     TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
     TEST_ASSERT_EQUAL_HEX(0x5566, s_pst->sample_u16);
 
-    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    s_pst = (ltc2471_sample_tst*)app_q_st.get(&app_q_st);
     TEST_ASSERT_NULL(s_pst);
 
     tick_ms(14);
 
-    s_pst = (ltc2471_sample_tst*)q_st.get(&q_st);
+    s_pst = (ltc2471_sample_tst*)app_q_st.get(&app_q_st);
     TEST_ASSERT(s_pst);
     TEST_ASSERT_EQUAL(SIG_LTC2471_SAMPLE, s_pst->super.sig);
     TEST_ASSERT_EQUAL_HEX(0x7788, s_pst->sample_u16);

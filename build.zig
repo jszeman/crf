@@ -114,6 +114,7 @@ const suites = [_]Suite{
     },
     .{
         .name = "fram",
+        .macros = &.{"CRF_SEND_EXAMPLES"},
         .sources = &.{
             "src/mod/interfaces/crf_interfaces.c",
             "test/modules/fram/src/main.c",
@@ -132,6 +133,7 @@ const suites = [_]Suite{
     },
     .{
         .name = "lm73",
+        .macros = &.{"CRF_SEND_EXAMPLES"},
         .sources = &.{
             "src/mod/interfaces/crf_interfaces.c",
             "test/modules/lm73/src/main.c",
@@ -150,6 +152,7 @@ const suites = [_]Suite{
     },
     .{
         .name = "ltc2471",
+        .macros = &.{"CRF_SEND_EXAMPLES"},
         .sources = &.{
             "src/mod/interfaces/crf_interfaces.c",
             "test/modules/ltc2471/src/main.c",

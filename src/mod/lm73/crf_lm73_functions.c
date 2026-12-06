@@ -191,3 +191,40 @@ bool lm73_timeout(lm73_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u
 
     (void)e_pst;
 }
+
+#ifdef CRF_SEND_EXAMPLES
+/*
+ * Example send function, compiled only with CRF_SEND_EXAMPLES.
+ *
+ * It has a branch for every signal this module emits. Copy it into your
+ * application, and replace the targets with your own. The module tests use
+ * it as their send function, and fail when the module emits a signal that
+ * has no branch here, so it stays up to date.
+ */
+
+extern i2c_master_tst   i2c_master_st;  // The I2C master of the bus the LM73 sits on.
+extern crf_queue_tst    app_q_st;       // The queue of whoever wants the readings.
+
+void lm73_send_example(crf_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    if ((SIG_I2C_W_TRANSACTION == e_pst->sig) ||
+        (SIG_I2C_R_TRANSACTION == e_pst->sig) ||
+        (SIG_I2C_WR_TRANSACTION == e_pst->sig))
+    {
+        CRF_POST(e_pst, &i2c_master_st);
+    }
+    else if (SIG_LM73_TEMP == e_pst->sig)
+    {
+        CRF_POST_TO_QUEUE(e_pst, &app_q_st);
+    }
+    else if ((SIG_LM73_ONLINE == e_pst->sig) ||
+             (SIG_LM73_OFFLINE == e_pst->sig))
+    {
+        CRF_POST_TO_QUEUE(e_pst, &app_q_st);
+    }
+    else
+    {
+        CRF_SEND_UNHANDLED(self, e_pst);
+    }
+}
+#endif

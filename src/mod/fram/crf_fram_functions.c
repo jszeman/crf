@@ -234,3 +234,32 @@ bool fram_last_transaction(fram_tst *self, const crf_event_tst *e_pst)
 
     (void)e_pst;
 }
+
+#ifdef CRF_SEND_EXAMPLES
+/*
+ * Example send function, compiled only with CRF_SEND_EXAMPLES.
+ *
+ * It has a branch for every signal this module emits. Copy it into your
+ * application, and replace the targets with your own. The module tests use
+ * it as their send function, and fail when the module emits a signal that
+ * has no branch here, so it stays up to date.
+ *
+ * Read and write results are not emitted: they go to the queue given in
+ * the request.
+ */
+
+extern i2c_master_tst   i2c_master_st;  // The I2C master of the bus the FRAM sits on.
+
+void fram_send_example(crf_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    if ((SIG_I2C_W_TRANSACTION == e_pst->sig) ||
+        (SIG_I2C_WR_TRANSACTION == e_pst->sig))
+    {
+        CRF_POST(e_pst, &i2c_master_st);
+    }
+    else
+    {
+        CRF_SEND_UNHANDLED(self, e_pst);
+    }
+}
+#endif
