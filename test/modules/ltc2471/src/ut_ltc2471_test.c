@@ -47,7 +47,7 @@ void ltc2471_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
     //printf("\n%s\n", __FUNCTION__);
     if (e_pst->sig == SIG_LTC2471_SAMPLE)
     {
-        CRF_POST(e_pst, &q_st);
+        CRF_POST_TO_QUEUE(e_pst, &q_st);
     }
     else
     {

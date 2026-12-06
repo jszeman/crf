@@ -64,7 +64,7 @@ void lm73_send(crf_hsm_tst *self, const crf_event_tst *e_pst)
     //printf("\n%s\n", __FUNCTION__);
     if (e_pst->sig == SIG_LM73_TEMP || e_pst->sig == SIG_LM73_ONLINE || e_pst->sig == SIG_LM73_OFFLINE)
     {
-        CRF_POST(e_pst, &q_st);
+        CRF_POST_TO_QUEUE(e_pst, &q_st);
     }
     else
     {

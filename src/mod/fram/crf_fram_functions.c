@@ -133,7 +133,7 @@ void fram_send_read_fail_response(fram_tst *self, const crf_event_tst *e_pst)
 
     status_pst->address_u32 = self->op_st.address_u32 - self->t_st.read_cnt_u16;
     
-    CRF_POST(status_pst, self->op_st.q_pst);
+    CRF_POST_TO_QUEUE(status_pst, self->op_st.q_pst);
 }
 
 /*Send a read success event to the queue designated by the read event.*/
@@ -141,7 +141,7 @@ void fram_send_read_success_response(fram_tst *self, const crf_event_tst *e_pst)
 {
     //printf("\n%s ", __FUNCTION__);
     
-    CRF_POST(&read_success_event_st, self->op_st.q_pst);
+    CRF_POST_TO_QUEUE(&read_success_event_st, self->op_st.q_pst);
 
     (void)e_pst;
 }
@@ -192,7 +192,7 @@ void fram_send_write_fail_response(fram_tst *self, const crf_event_tst *e_pst)
 
     status_pst->address_u32 = self->op_st.address_u32 - (self->t_st.write_cnt_u16 - 2);
 
-    CRF_POST(status_pst, self->op_st.q_pst);
+    CRF_POST_TO_QUEUE(status_pst, self->op_st.q_pst);
 }
 
 /*Send a write success event to the queue designated by the read event.*/
