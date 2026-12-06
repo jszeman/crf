@@ -71,6 +71,14 @@ void s5_l_func (test_hsm_tst *self, const crf_event_tst *e_pst);
 
 void s6_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
+void s71_k_func (test_hsm_tst *self, const crf_event_tst *e_pst);
+
+void s72_guard_func (test_hsm_tst *self, const crf_event_tst *e_pst);
+
+void s72_k_func (test_hsm_tst *self, const crf_event_tst *e_pst);
+
+void s7_k_func (test_hsm_tst *self, const crf_event_tst *e_pst);
+
 void s_entry (test_hsm_tst *self, const crf_event_tst *e_pst);
 
 void s_exit (test_hsm_tst *self, const crf_event_tst *e_pst);
@@ -90,6 +98,8 @@ bool s5_g1 (test_hsm_tst *self, const crf_event_tst *e_pst);
 
 bool s6_guard (test_hsm_tst *self, const crf_event_tst *e_pst);
 
+bool s72_guard (test_hsm_tst *self, const crf_event_tst *e_pst);
+
 
 typedef enum chsm_test_machine_state_id_ten
 {
@@ -99,6 +109,8 @@ typedef enum chsm_test_machine_state_id_ten
     S4 = 7,
     S5 = 8,
     S6 = 10,
+    S71 = 12,
+    S72 = 13,
 } chsm_test_machine_state_id_ten;
 
 /*

@@ -8,6 +8,8 @@ static void s3(crf_hsm_tst *self, const crf_event_tst *e_pst);
 static void s4(crf_hsm_tst *self, const crf_event_tst *e_pst);
 static void s5(crf_hsm_tst *self, const crf_event_tst *e_pst);
 static void s6(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void s71(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void s72(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 static void s11(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
@@ -399,6 +401,11 @@ static void s5(crf_hsm_tst *self, const crf_event_tst *e_pst)
         crf_hsm_transition(self, s11);
         return;
     }
+    else if (e_pst->sig == TEST_SIG_F)
+    {
+        crf_hsm_transition(self, s71);
+        return;
+    }
     else if (e_pst->sig == TEST_SIG_J)
     {
         CRF_HSM_RECALL((test_hsm_tst *)self, e_pst);
@@ -440,6 +447,71 @@ static void s6(crf_hsm_tst *self, const crf_event_tst *e_pst)
     {
         s_entry((test_hsm_tst *)self, e_pst);
         crf_hsm_transition(self, s_history((test_hsm_tst *)self, e_pst));
+        return;
+    }
+}
+
+static void s71(crf_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    if (e_pst->sig == TEST_SIG_E)
+    {
+        s1_entry((test_hsm_tst *)self, e_pst);
+        s11_entry((test_hsm_tst *)self, e_pst);
+        s11_init((test_hsm_tst *)self, e_pst);
+        crf_hsm_transition(self, s11);
+        return;
+    }
+    else if (e_pst->sig == TEST_SIG_J)
+    {
+        crf_hsm_transition(self, s72);
+        return;
+    }
+    else if (e_pst->sig == TEST_SIG_K)
+    {
+        s71_k_func((test_hsm_tst *)self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_M)
+    {
+        s5_entry1((test_hsm_tst *)self, e_pst);
+        s5_entry2((test_hsm_tst *)self, e_pst);
+        crf_hsm_transition(self, s5);
+        return;
+    }
+}
+
+static void s72(crf_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    if (e_pst->sig == TEST_SIG_E)
+    {
+        s1_entry((test_hsm_tst *)self, e_pst);
+        s11_entry((test_hsm_tst *)self, e_pst);
+        s11_init((test_hsm_tst *)self, e_pst);
+        crf_hsm_transition(self, s11);
+        return;
+    }
+    else if (e_pst->sig == TEST_SIG_J)
+    {
+        CRF_HSM_RECALL((test_hsm_tst *)self, e_pst);
+        crf_hsm_transition(self, s3);
+        return;
+    }
+    else if (e_pst->sig == TEST_SIG_K)
+    {
+        s7_k_func((test_hsm_tst *)self, e_pst);
+        s72_k_func((test_hsm_tst *)self, e_pst);
+    }
+    else if (e_pst->sig == TEST_SIG_M)
+    {
+        s5_entry1((test_hsm_tst *)self, e_pst);
+        s5_entry2((test_hsm_tst *)self, e_pst);
+        crf_hsm_transition(self, s5);
+        return;
+    }
+
+    if (!s72_guard((test_hsm_tst *)self, e_pst))
+    {
+        s72_guard_func((test_hsm_tst *)self, e_pst);
+        crf_hsm_transition(self, s71);
         return;
     }
 }

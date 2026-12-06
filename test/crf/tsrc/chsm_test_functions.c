@@ -486,7 +486,8 @@ void s6_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-void s7_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
+
+void s71_k_func (test_hsm_tst *self, const crf_event_tst *e_pst)
 {
     load(self, __func__);
     load(self, " ");
@@ -494,7 +495,31 @@ void s7_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-void s8_entry(test_hsm_tst *self, const crf_event_tst *e_pst)
+void s72_k_func (test_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    load(self, __func__);
+    load(self, " ");
+
+    (void)e_pst;
+}
+
+void s7_k_func (test_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    load(self, __func__);
+    load(self, " ");
+
+    (void)e_pst;
+}
+
+bool s72_guard(test_hsm_tst *self, const crf_event_tst *e_pst)
+{
+    load(self, __func__);
+    load(self, " ");
+    (void)e_pst;
+    return self->s72_guard;
+}
+
+void s72_guard_func (test_hsm_tst *self, const crf_event_tst *e_pst)
 {
     load(self, __func__);
     load(self, " ");

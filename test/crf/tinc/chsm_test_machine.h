@@ -50,6 +50,7 @@ struct test_hsm_tst
     bool        s11_g_guard2;
     bool        s5_g1;
     bool        s6_g;
+    bool        s72_guard;
 
     crf_hsm_state_tpft history_pft;
 };

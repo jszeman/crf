@@ -970,6 +970,54 @@ TEST(hsm, guard_to_history)
     TEST_ASSERT_EQUAL_STRING("s211_exit(6) s21_exit s2_exit s_exit s6_entry s6_guard s_entry s211_id ", hsm.log_buff);
 }
 
+/* sm4_s7_slash_plus:
+ *      Check that /+ extends parent's K event handler
+ *      of overwriting it.
+ */
+TEST(hsm, sm4_s7_slash_plus)
+{
+    crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+    crf_hsm_init(&hsm.super);
+
+    hsm.s72_guard = true;
+    crf_hsm_dispatch(&hsm.super, &event_m); // Go to s5
+    crf_hsm_dispatch(&hsm.super, &event_f); // Go to s71
+    
+    clear_log(&hsm);
+    crf_hsm_dispatch(&hsm.super, &event_k);
+    TEST_ASSERT_EQUAL_STRING("s71_k_func ", hsm.log_buff); // s71 K handler overwrites the handler in the parent
+
+    crf_hsm_dispatch(&hsm.super, &event_j); // Go to s72
+
+    clear_log(&hsm);
+    crf_hsm_dispatch(&hsm.super, &event_k);
+    TEST_ASSERT_EQUAL_STRING("s7_k_func s72_k_func s72_guard ", hsm.log_buff); // s72 K handler extends the handler in the parent
+}
+
+/* sm4_s72_not_guard:
+ *      Check that [not guard()] inverts the condition
+ */
+TEST(hsm, sm4_s72_not_guard)
+{
+    crf_hsm_ctor(&hsm.super, __top__4, events, EVENT_QUEUE_SIZE, 0);
+    crf_hsm_init(&hsm.super);
+
+    hsm.s72_guard = true;
+    crf_hsm_dispatch(&hsm.super, &event_m); // Go to s5
+    crf_hsm_dispatch(&hsm.super, &event_f); // Go to s71
+    crf_hsm_dispatch(&hsm.super, &event_j); // Go to s72
+
+    clear_log(&hsm);
+    crf_hsm_dispatch(&hsm.super, &event_a);
+    TEST_ASSERT_EQUAL_STRING("s72_guard ", hsm.log_buff); // s72 completion guard is evaluated but the guard function is not executed
+    
+    hsm.s72_guard = false;
+
+    clear_log(&hsm);
+    crf_hsm_dispatch(&hsm.super, &event_a);
+    TEST_ASSERT_EQUAL_STRING("s72_guard s72_guard_func ", hsm.log_buff); // s72 completion guard is evaluated to false so the function is executed
+}
+
 /* sm4_doc_file:
  *      This test just writes a bunch of examples into
         a file, that can be referenced in the documantation.
@@ -1163,8 +1211,8 @@ TEST_GROUP_RUNNER(hsm)
     RUN_TEST_CASE(hsm, sm4_doc_file);
     RUN_TEST_CASE(hsm, history);
     RUN_TEST_CASE(hsm, guard_to_history);
-    //RUN_TEST_CASE(hsm, test0);
-    //RUN_TEST_CASE(hsm, test0);
+    RUN_TEST_CASE(hsm, sm4_s7_slash_plus);
+    RUN_TEST_CASE(hsm, sm4_s72_not_guard);
     //RUN_TEST_CASE(hsm, test0);
     //RUN_TEST_CASE(hsm, test0);
     //RUN_TEST_CASE(hsm, test0);
