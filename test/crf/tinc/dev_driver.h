@@ -21,6 +21,6 @@ typedef struct
 
 void dev_driver_clear_log(dev_driver_tst  *self);
 
-crf_hsm_result_ten dev_driver_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
+void dev_driver_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 #endif

@@ -2,10 +2,10 @@
 #include "ltc2471_functions.h"
 #include "mod/crf_ltc2471.h"
 
-static crf_hsm_result_ten s_idle(crf_hsm_tst *self, const crf_event_tst *e_pst);
-static crf_hsm_result_ten s_reading(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void s_idle(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void s_reading(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-static crf_hsm_result_ten s_idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void s_idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == SIG_SYS_TICK_1ms)
     {
@@ -16,25 +16,26 @@ static crf_hsm_result_ten s_idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
     {
         ltc2471_start_read(self, e_pst);
         ltc2471_restart_timer(self, e_pst);
-        return crf_hsm_transition(self, s_reading);
+        crf_hsm_transition(self, s_reading);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }
 
-static crf_hsm_result_ten s_reading(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void s_reading(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == SIG_I2C_RESULT_ADDR_NACK)
     {
         ltc2471_invalidate_sample(self, e_pst);
         ltc2471_restart_timer(self, e_pst);
-        return crf_hsm_transition(self, s_idle);
+        crf_hsm_transition(self, s_idle);
+        return;
     }
     else if (e_pst->sig == SIG_I2C_RESULT_SUCCESS)
     {
         ltc2471_update_sample(self, e_pst);
         ltc2471_restart_timer(self, e_pst);
-        return crf_hsm_transition(self, s_idle);
+        crf_hsm_transition(self, s_idle);
+        return;
     }
     else if (e_pst->sig == SIG_SYS_TICK_1ms)
     {
@@ -45,20 +46,17 @@ static crf_hsm_result_ten s_reading(crf_hsm_tst *self, const crf_event_tst *e_ps
     {
         ltc2471_invalidate_sample(self, e_pst);
         ltc2471_restart_timer(self, e_pst);
-        return crf_hsm_transition(self, s_idle);
+        crf_hsm_transition(self, s_idle);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }
 
 
-crf_hsm_result_ten ltc2471_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
+void ltc2471_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == CRF_SIG_INIT)
     {
         ltc2471_restart_timer(self, e_pst);
-        return crf_hsm_transition(self, s_idle);
+        crf_hsm_transition(self, s_idle);
     }
-
-    return crf_hsm_ignored(self);
 }

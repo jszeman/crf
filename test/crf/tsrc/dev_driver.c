@@ -4,28 +4,28 @@
 #include "dev_driver_functions.h"
 
 
-static crf_hsm_result_ten wait_response(crf_hsm_tst *self, const crf_event_tst *e_pst);
-static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void wait_response(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void idle(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == TEST_SIG_READ)
     {
         send_read_request(self, e_pst);
         start_timer(self, e_pst);
-        return crf_hsm_transition(self, wait_response);
+        crf_hsm_transition(self, wait_response);
+        return;
     }
     else if (e_pst->sig == TEST_SIG_WRITE)
     {
         send_write_request(self, e_pst);
         start_timer(self, e_pst);
-        return crf_hsm_transition(self, wait_response);
+        crf_hsm_transition(self, wait_response);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }
 
-static crf_hsm_result_ten wait_response(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void wait_response(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == TEST_SIG_RECEIVE)
     {
@@ -39,31 +39,31 @@ static crf_hsm_result_ten wait_response(crf_hsm_tst *self, const crf_event_tst *
     {
         cancel_request(self, e_pst);
         dev_drv_init(self, e_pst);
-        return crf_hsm_transition(self, idle);
+        crf_hsm_transition(self, idle);
+        return;
     }
 
     if(timeout(self, e_pst))
     {
         dev_drv_init(self, e_pst);
-        return crf_hsm_transition(self, idle);
+        crf_hsm_transition(self, idle);
+        return;
     }
 
     if(response_complete(self, e_pst))
     {
         dev_drv_init(self, e_pst);
-        return crf_hsm_transition(self, idle);
+        crf_hsm_transition(self, idle);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }
 
-crf_hsm_result_ten dev_driver_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
+void dev_driver_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == CRF_SIG_INIT)
     {
         dev_drv_init(self, e_pst);
-        return crf_hsm_transition(self, idle);
+        crf_hsm_transition(self, idle);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }

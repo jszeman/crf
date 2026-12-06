@@ -52,7 +52,7 @@ typedef struct ltc2471_tst
 
 #define LTC2471_READ_TIMEOUT (((ltc2471_tst *)self)->config_st.read_timeout_ms_u16)
 
-crf_hsm_result_ten ltc2471_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
+void ltc2471_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 bool ltc2471_timeout(crf_hsm_tst *self, const crf_event_tst *e_pst, uint32_t timeout_u32);
 

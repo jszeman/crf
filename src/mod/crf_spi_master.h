@@ -81,7 +81,7 @@ struct spi_master_tst
     spi_transaction_tst cached_tr_st;
 };
 
-crf_hsm_result_ten spi_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
+void spi_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 
 CRF_SPI_MASTER_SIGNALS(CRF_SIGNAL_DECLARE)

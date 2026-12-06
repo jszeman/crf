@@ -93,7 +93,7 @@ struct i2c_master_tst
     i2c_transaction_tst cached_tr_st;
 };
 
-crf_hsm_result_ten i2c_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
+void i2c_master_top(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 
 CRF_I2C_MASTER_SIGNALS(CRF_SIGNAL_DECLARE)

@@ -54,8 +54,8 @@ struct test_hsm_tst
     crf_hsm_state_tpft history_pft;
 };
 
-crf_hsm_result_ten __top__1(crf_hsm_tst *self, const crf_event_tst  *e_pst);
-crf_hsm_result_ten __top__4(crf_hsm_tst *self, const crf_event_tst  *e_pst);
+void __top__1(crf_hsm_tst *self, const crf_event_tst  *e_pst);
+void __top__4(crf_hsm_tst *self, const crf_event_tst  *e_pst);
 
 void clear_log(test_hsm_tst  *self);
 

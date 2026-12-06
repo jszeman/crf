@@ -379,13 +379,13 @@ TEST(crf, emit_to_receiver_keeps_event)
 	TEST_ASSERT_EQUAL(POOL_CNT * 4 - 1, drain_pools());
 }
 
-static crf_hsm_result_ten forward_to_dev_driver(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void forward_to_dev_driver(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
 	(void)self;
 
 	CRF_POST(e_pst, &dev_driver);
 
-	return C_RES_HANDLED;
+	return;
 }
 
 /* forward_to_full_queue_frees_once:

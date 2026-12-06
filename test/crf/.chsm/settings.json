@@ -13,9 +13,7 @@
 					"func_params":      	"crf_hsm_tst *self, const crf_event_tst *e_pst",
 					"func_args":      		"self, e_pst",
 					"include_list":			["crf.h", "chsm_test_functions2.h", "chsm_test_machine.h"],
-					"func_return_type": 	"crf_hsm_result_ten",
 					"transition_func":		"crf_hsm_transition",
-					"ignore_func":			"crf_hsm_ignored",
 					"top_func":     		"__top__4"
 				}
 			},

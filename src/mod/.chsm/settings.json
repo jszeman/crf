@@ -17,9 +17,7 @@
 						"fram_functions.h",
 						"mod/crf_fram.h"
 					],
-					"func_return_type": "crf_hsm_result_ten",
 					"transition_func": "crf_hsm_transition",
-					"ignore_func": "crf_hsm_ignored",
 					"top_func": "fram_top"
 				}
 			},
@@ -59,9 +57,7 @@
 						"i2c_master_functions.h",
 						"mod/crf_i2c_master.h"
 					],
-					"func_return_type": "crf_hsm_result_ten",
 					"transition_func": "crf_hsm_transition",
-					"ignore_func": "crf_hsm_ignored",
 					"top_func": "i2c_master_top"
 				}
 			},
@@ -101,9 +97,7 @@
 						"lm73_functions.h",
 						"mod/crf_lm73.h"
 					],
-					"func_return_type": "crf_hsm_result_ten",
 					"transition_func": "crf_hsm_transition",
-					"ignore_func": "crf_hsm_ignored",
 					"top_func": "lm73_top"
 				}
 			},
@@ -143,9 +137,7 @@
 						"ltc2471_functions.h",
 						"mod/crf_ltc2471.h"
 					],
-					"func_return_type": "crf_hsm_result_ten",
 					"transition_func": "crf_hsm_transition",
-					"ignore_func": "crf_hsm_ignored",
 					"top_func": "ltc2471_top"
 				}
 			},
@@ -185,9 +177,7 @@
 						"spi_master_functions.h",
 						"mod/crf_spi_master.h"
 					],
-					"func_return_type": "crf_hsm_result_ten",
 					"transition_func": "crf_hsm_transition",
-					"ignore_func": "crf_hsm_ignored",
 					"top_func": "spi_master_top"
 				}
 			},

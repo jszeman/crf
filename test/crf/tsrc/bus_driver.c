@@ -4,10 +4,10 @@
 #include "bus_driver_functions.h"
 
 
-static crf_hsm_result_ten waiting(crf_hsm_tst *self, const crf_event_tst *e_pst);
-static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void waiting(crf_hsm_tst *self, const crf_event_tst *e_pst);
+static void idle(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
-static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == TEST_SIG_SEND_DATA)
     {
@@ -19,28 +19,25 @@ static crf_hsm_result_ten idle(crf_hsm_tst *self, const crf_event_tst *e_pst)
     }
     else if (e_pst->sig == TEST_SIG_START_WAIT)
     {
-        return crf_hsm_transition(self, waiting);
+        crf_hsm_transition(self, waiting);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }
 
-static crf_hsm_result_ten waiting(crf_hsm_tst *self, const crf_event_tst *e_pst)
+static void waiting(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == TEST_SIG_STOP_WAIT)
     {
-        return crf_hsm_transition(self, idle);
+        crf_hsm_transition(self, idle);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }
 
-crf_hsm_result_ten bus_driver_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
+void bus_driver_top(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == CRF_SIG_INIT)
     {
-        return crf_hsm_transition(self, idle);
+        crf_hsm_transition(self, idle);
+        return;
     }
-
-    return crf_hsm_ignored(self);
 }

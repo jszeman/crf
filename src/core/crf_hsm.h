@@ -13,7 +13,6 @@
 #include "crf_event.h"
 #include "crf_queue.h"
 
-#define CRF_HSM_MAX_NESTING_LEVEL	8
 
 /* Framework signals */
 #define CRF_HSM_SIGNALS(X) \
@@ -22,53 +21,21 @@
 
 CRF_HSM_SIGNALS(CRF_SIGNAL_DECLARE)
 
-typedef enum
-{
-	C_RES_HANDLED,
-	C_RES_TRANS,
-	C_RES_PARENT,
-	C_RES_IGNORED,
-	C_RES_GUARDS,
-} crf_hsm_result_ten;
-
 typedef struct crf_hsm_tst crf_hsm_tst;
 
 /*
- * This is the type for functions the generated state machine will call.
- */
-typedef void (*crf_hsm_user_func_tpft)(crf_hsm_tst *self, const crf_event_tst *e_pst);
-
-/*
- * This is the type for functions that implement state behaviour. Used only internally by
- * the CRF library.
- * Return:
- * 		C_RES_HANDLED: The event was handled by the state or one of its ancestors
- *		C_RES_IGNORED: The event was ignored since there was no event hander defined for it
- *					   in the state or any of its ancestors
- *		C_RES_TRANS:   The event was handled and resulted in a state transition
- * 		handler function to its parent state, and return a pointer for its own exit function.
+ * State function: handles an event in one state of the machine.
+ *
+ * The code generator flattens the hierarchy, so every state function handles
+ * the events of its ancestors too. A transition only stores the next state
+ * with crf_hsm_transition; the exit, entry and init actions are generated
+ * into the state functions. Nothing needs a result, so they return void.
+ *
  * Params:
  * 		self: Pointer to the state machine.
  *		e_pst: Pointer to the event to be handled.
- *		ctx_pst: Pointer to a call context that stores some information about the states involved
- *			in the event processing.
  */
-typedef crf_hsm_result_ten (*crf_hsm_state_tpft)(crf_hsm_tst *self, const crf_event_tst *e_pst);
-
-/*
- * Call context structure
- * A pointer to such a structure will be passed to state handler functions.
- * In case a state handler wants its parent to handle an event, it should write
- * the pointer to the exit function in *exit_pft, then increase it.
- * If the parent state handler executes a state transition, it should call the functions from
- * the exit_stack_apft array to properly exit the currently active state.
- */
-struct crf_hsm_call_ctx_tst
-{
-	crf_hsm_user_func_tpft		exit_stack_apft[CRF_HSM_MAX_NESTING_LEVEL];
-	crf_hsm_user_func_tpft		*exit_ppft;
-	crf_hsm_state_tpft			start_pft;
-};
+typedef void (*crf_hsm_state_tpft)(crf_hsm_tst *self, const crf_event_tst *e_pst);
 
 /*
  * State machine
@@ -154,24 +121,9 @@ extern const crf_event_tst crf_hsm_init_event_st;
 
 #define CRF_HSM_IS_POW2(n)	((n) > 0 && ((n) & ((n) - 1)) == 0)
 
-static inline crf_hsm_result_ten crf_hsm_transition(crf_hsm_tst *self, crf_hsm_state_tpft target)
+static inline void crf_hsm_transition(crf_hsm_tst *self, crf_hsm_state_tpft target)
 {
 	self->state_handler_pft = target;
-
-    return C_RES_TRANS;
-}
-
-static inline crf_hsm_result_ten crf_hsm_ignored(crf_hsm_tst *self)
-{
-    (void)self;
-    return C_RES_IGNORED;
-}
-
-static inline crf_hsm_result_ten crf_hsm_handled(crf_hsm_tst *self)
-{
-    (void)self;
-    return C_RES_HANDLED;
-	
 }
 
 static inline crf_hsm_state_tpft crf_hsm_get_state(crf_hsm_tst *self)

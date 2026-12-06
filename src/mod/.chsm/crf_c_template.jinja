@@ -11,9 +11,7 @@
         func_params         parameter list of the state functions
         func_args           arguments passed to user functions and guards
         include_list        headers to include
-        func_return_type    return type of the state functions
         transition_func     called with the target state on a transition
-        ignore_func         called when a state does not handle the event
         top_func            name of the public top state function
 #}
 {% set p = data.template_params %}
@@ -22,11 +20,11 @@
 {% endfor %}
 
 {% for state_id, state in data.states.items() | sort(attribute='title') if state.type == 'normal' %}
-static {{p.func_return_type}} {{ state.title }}({{p.func_params}});
+static void {{ state.title }}({{p.func_params}});
 {% endfor %}
 
 {% for state_id, state in data.states.items() | sort(attribute='title') if state.type == 'normal' %}
-static {{p.func_return_type}} {{ state.title }}({{p.func_params}})
+static void {{ state.title }}({{p.func_params}})
 {
     {% for signal_id in state.signals.keys() | sort %}
     {% set signal = state.signals[signal_id] %}
@@ -43,9 +41,11 @@ static {{p.func_return_type}} {{ state.title }}({{p.func_params}})
                 {% endfor %}
                 {% if guard.target %}
                     {% if guard.target_type == 'call' %}
-        return {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+        {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+        return;
                     {% else %}
-        return {{p.transition_func}}(self, {{guard.target_title}});
+        {{p.transition_func}}(self, {{guard.target_title}});
+        return;
                     {% endif %}
                 {% endif %}
             {% else %}
@@ -56,9 +56,11 @@ static {{p.func_return_type}} {{ state.title }}({{p.func_params}})
                 {% endfor %}
                 {% if guard.target %}
                     {% if guard.target_type == 'call' %}
-            return {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+            {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+            return;
                     {% else %}
-            return {{p.transition_func}}(self, {{guard.target_title}});
+            {{p.transition_func}}(self, {{guard.target_title}});
+            return;
                     {% endif %}
                 {% endif %}
         }
@@ -76,21 +78,21 @@ static {{p.func_return_type}} {{ state.title }}({{p.func_params}})
         {% endfor %}
         {% if guard.target %}
             {% if guard.target_type == 'call' %}
-        return {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+        {{p.transition_func}}(self, {{guard.target_title}}({{p.func_args}}{% if guard.target_params %}, {{guard.target_params}}{% endif %}));
+        return;
             {% else %}
-        return {{p.transition_func}}(self, {{guard.target_title}});
+        {{p.transition_func}}(self, {{guard.target_title}});
+        return;
             {% endif %}
         {% endif %}
     }
         {% endif %}
     {% endfor %}
-
-    return{% if p.ignore_func %} {{p.ignore_func}}(self){% endif %};
 }
 
 {% endfor %}
 
-{{p.func_return_type}} {{ p.top_func }}({{p.func_params}})
+void {{ p.top_func }}({{p.func_params}})
 {
     if ({{p.signal_variable}} == {{p.init_signal}})
     {
@@ -99,8 +101,6 @@ static {{p.func_return_type}} {{ state.title }}({{p.func_params}})
         {{func}}({{p.func_args}}{% if param %}, {{param}}{% endif %});
             {% endif %}
         {% endfor %}
-        return {{p.transition_func}}(self, {{data.states.__top__.sys_signals.init.target_title}});
+        {{p.transition_func}}(self, {{data.states.__top__.sys_signals.init.target_title}});
     }
-
-    return{% if p.ignore_func %} {{p.ignore_func}}(self){% endif %};
 }
