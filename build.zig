@@ -99,6 +99,15 @@ const suites = [_]Suite{
         },
     },
     .{
+        .name = "canopen",
+        .sources = &.{
+            "src/mod/canopen/crf_canopen_od.c",
+            "test/modules/canopen/src/main.c",
+            "test/modules/canopen/src/ut_canopen_od_test.c",
+        },
+        .include_dirs = &.{"src"},
+    },
+    .{
         .name = "i2c_master",
         .sources = &.{
             "src/mod/interfaces/crf_interfaces.c",
