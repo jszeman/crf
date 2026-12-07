@@ -81,6 +81,24 @@ const suites = [_]Suite{
         },
     },
     .{
+        .name = "can",
+        // Let the tests simulate interrupts inside the frame ring.
+        .macros = &.{"CRF_CAN_FRAME_RING_TEST_HOOKS"},
+        .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
+            "src/mod/can/crf_can_frame_ring.c",
+            "test/modules/can/src/main.c",
+            "test/modules/can/src/ut_can_frame_test.c",
+            "test/modules/can/src/ut_can_frame_ring_test.c",
+            "test/modules/can/src/ut_can_driver_mock_test.c",
+            "test/modules/interfaces/src/ut_can_driver_mock.c",
+        },
+        .include_dirs = &.{
+            "test/modules/interfaces/inc",
+            "src",
+        },
+    },
+    .{
         .name = "i2c_master",
         .sources = &.{
             "src/mod/interfaces/crf_interfaces.c",

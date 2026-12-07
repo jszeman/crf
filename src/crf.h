@@ -17,6 +17,30 @@
 #include "core/crf_pool.h"
 #include "core/crf_queue.h"
 #include "core/crf_hsm.h"
+#include <limits.h>
+
+/**
+ * @brief Byte idx of the object obj, as an lvalue.
+ *
+ * A byte here is always 8 bits, also on targets where a char is wider. Byte 0
+ * is the lowest address; on little-endian targets it is the least significant
+ * byte of a number. Use CRF_BYTE_SIZEOF() for the number of bytes in obj.
+ */
+#if defined(__TMS320C28XX__)
+    // The C28x has no 8-bit type. The cast only changes the pointer type for the intrinsic,
+    // which addresses the object as an array of 16-bit words.
+    #define CRF_BYTE(obj, idx)          (__byte((int *)&(obj), (idx)))
+#else
+    // The cast views the object as an array of its bytes, which C allows for any object.
+    #define CRF_BYTE(obj, idx)          (((uint8_t *)&(obj))[(idx)])
+#endif
+
+/**
+ * @brief Size of the object obj in 8-bit bytes.
+ *
+ * sizeof counts chars, which are 16 bits wide on the C28x.
+ */
+#define CRF_BYTE_SIZEOF(obj)            ((sizeof(obj) * CHAR_BIT) / 8u)
 
 typedef struct crf_tst crf_tst;
 
