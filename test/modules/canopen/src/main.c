@@ -9,6 +9,7 @@
 static void canopen_run_tests(void)
 {
     RUN_TEST_GROUP(canopen_od);
+    RUN_TEST_GROUP(canopen_nmt);
 }
 
 int main(int argc, const char *argv[])

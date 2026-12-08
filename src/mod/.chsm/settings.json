@@ -198,5 +198,45 @@
                 }
             }
         ]
+    },
+    "crf_canopen.h": {
+        "drawing": "canopen/doc/canopen.html",
+        "jobs": [
+            {
+                "title": "C code gen",
+                "output": "canopen/crf_canopen.c",
+                "template": "crf_c_template.jinja",
+                "template_params": {
+                    "init_signal": "CRF_SIG_INIT",
+                    "signal_prefix": "",
+                    "signal_variable": "e_pst->sig",
+                    "func_params": "crf_hsm_tst *self, const crf_event_tst *e_pst",
+                    "func_args": "(canopen_tst *)self, e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "canopen_functions.h",
+                        "mod/crf_canopen.h"
+                    ],
+                    "transition_func": "crf_hsm_transition",
+                    "top_func": "canopen_top"
+                }
+            },
+            {
+                "title": "C header gen",
+                "output": "canopen/canopen_functions.h",
+                "template": "crf_h_template.jinja",
+                "template_params": {
+                    "func_params": "canopen_tst *self, const crf_event_tst *e_pst",
+                    "include_list": [
+                        "crf.h",
+                        "mod/crf_canopen.h",
+                        "stdbool.h"
+                    ],
+                    "guard_return_type": "bool",
+                    "state_id_type": "canopen_state_id_ten",
+                    "include_guard": "CANOPEN_FUNCTIONS_H"
+                }
+            }
+        ]
     }
 }

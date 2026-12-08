@@ -100,12 +100,23 @@ const suites = [_]Suite{
     },
     .{
         .name = "canopen",
+        .macros = &.{"CRF_SEND_EXAMPLES"},
         .sources = &.{
+            "src/mod/interfaces/crf_interfaces.c",
+            "src/mod/interfaces/crf_sys_if.c",
+            "src/mod/can/crf_can_frame_ring.c",
             "src/mod/canopen/crf_canopen_od.c",
+            "src/mod/canopen/crf_canopen.c",
+            "src/mod/canopen/crf_canopen_functions.c",
+            "test/modules/interfaces/src/ut_can_driver_mock.c",
             "test/modules/canopen/src/main.c",
             "test/modules/canopen/src/ut_canopen_od_test.c",
+            "test/modules/canopen/src/ut_canopen_nmt_test.c",
         },
-        .include_dirs = &.{"src"},
+        .include_dirs = &.{
+            "test/modules/interfaces/inc",
+            "src",
+        },
     },
     .{
         .name = "i2c_master",
