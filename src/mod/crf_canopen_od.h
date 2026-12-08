@@ -28,6 +28,10 @@
  *     bits are used. Use it for every 8-bit object, because CANOPEN_OD_DEF would
  *     make such an object 2 bytes long on the C28x.
  *
+ * A chars object longer than 4 bytes is a string: the bus may write fewer bytes
+ * than its size, and the writer (the SDO server) clears the rest. Every other
+ * object must be written whole.
+ *
  * Objects of 1, 2 and 4 bytes defined with CANOPEN_OD_DEF, and 1-char objects,
  * are read and written with a single access (see canopen_od_get_value()), so
  * an interrupt that uses the variable never sees half of an update. Longer
@@ -146,10 +150,20 @@ uint32_t canopen_od_check_read(const canopen_od_item_tst *item_pst);
 /**
  * @brief Check that the bus may write len_u16 bytes into an object.
  *
+ * The length must equal the object's size; a string (see canopen_od_is_string())
+ * also takes fewer bytes.
+ *
  * @return CANOPEN_ABORT_NONE, CANOPEN_ABORT_READ_ONLY, CANOPEN_ABORT_LENGTH_HIGH
  *         or CANOPEN_ABORT_LENGTH_LOW.
  */
 uint32_t canopen_od_check_write(const canopen_od_item_tst *item_pst, uint16_t len_u16);
+
+/**
+ * @brief True if the object is a string: a chars object longer than 4 bytes.
+ *
+ * Shorter chars objects are 8-bit numbers or short byte arrays, written whole.
+ */
+bool canopen_od_is_string(const canopen_od_item_tst *item_pst);
 
 /**
  * @brief Read byte idx_u16 of an object, in CANopen (little-endian) order.

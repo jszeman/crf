@@ -1,7 +1,7 @@
 /**
  * @file crf_canopen_functions.c
  *
- * @brief Actions and guards of the CANopen NMT state machine.
+ * @brief Actions and guards of the CANopen state machine.
  */
 
 #include <stddef.h>
@@ -44,6 +44,7 @@ static const canopen_nmt_state_event_tst canopen_pre_operational_event_st =
 static void canopen_set_state(canopen_tst *self, canopen_nmt_state_ten state_en,
                               const canopen_nmt_state_event_tst *event_pst);
 static void canopen_send_heartbeat(canopen_tst *self);
+static void canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_frame_tst *frame_pst);
 static void canopen_check_config(canopen_tst *self);
 
 /**
@@ -71,6 +72,8 @@ void canopen_reset_comm(canopen_tst *self, const crf_event_tst *e_pst)
 
     self->nmt_state_en      = CANOPEN_NMT_STATE_INITIALISING;
     self->heartbeat_cnt_u16 = 0u;
+
+    canopen_sdo_reset(&self->sdo_st);
 
     if (!self->config_checked_b)
     {
@@ -101,9 +104,11 @@ void canopen_enter_operational(canopen_tst *self, const crf_event_tst *e_pst)
     (void)e_pst;
 }
 
-/** @brief Entry action of s_stopped. */
+/** @brief Entry action of s_stopped: the SDO server is off, so a transfer ends. */
 void canopen_enter_stopped(canopen_tst *self, const crf_event_tst *e_pst)
 {
+    canopen_sdo_reset(&self->sdo_st);
+
     canopen_set_state(self, CANOPEN_NMT_STATE_STOPPED, &canopen_stopped_event_st);
 
     (void)e_pst;
@@ -177,6 +182,61 @@ bool canopen_nmt_command(canopen_tst *self, const crf_event_tst *e_pst, uint16_t
     return ((CANOPEN_NMT_ALL_NODES == node_id_u16) || (self->config_st.node_id_u16 == node_id_u16));
 }
 
+bool canopen_is_sdo_request(canopen_tst *self, const crf_event_tst *e_pst)
+{
+    const can_frame_tst *frame_pst = NULL;
+
+    assert(NULL != self);
+    assert(NULL != e_pst);
+
+    if (!self->config_valid_b) return false;
+
+    if (SIG_CAN_RX != e_pst->sig) return false;
+
+    // SIG_CAN_RX events are can_frame_event_tst (see crf_can_if.h).
+    frame_pst = &((const can_frame_event_tst *)e_pst)->frame_st;
+
+    if ((CANOPEN_COB_SDO_RX + self->config_st.node_id_u16) != frame_pst->header_un.bit_st.id_u11)
+    {
+        return false;
+    }
+
+    if (0u != frame_pst->header_un.bit_st.rtr_u1) return false;
+
+    return (CANOPEN_SDO_FRAME_LEN == frame_pst->header_un.bit_st.len_u4);
+}
+
+/** @brief Serve an SDO request (see canopen_is_sdo_request()). */
+void canopen_serve_sdo(canopen_tst *self, const crf_event_tst *e_pst)
+{
+    can_frame_tst resp_st = {0};
+
+    assert(NULL != self);
+    assert(NULL != e_pst);
+
+    // The guard let only SIG_CAN_RX events through.
+    if (canopen_sdo_request(&self->sdo_st, self->config_st.od_pst,
+                            &((const can_frame_event_tst *)e_pst)->frame_st, &resp_st))
+    {
+        canopen_send_frame(self, CANOPEN_COB_SDO_TX, &resp_st);
+    }
+}
+
+/** @brief Count a millisecond of an SDO transfer; abort it when it timed out. */
+void canopen_sdo_timeout_tick(canopen_tst *self, const crf_event_tst *e_pst)
+{
+    can_frame_tst resp_st = {0};
+
+    assert(NULL != self);
+
+    (void)e_pst;
+
+    if (canopen_sdo_tick(&self->sdo_st, &resp_st))
+    {
+        canopen_send_frame(self, CANOPEN_COB_SDO_TX, &resp_st);
+    }
+}
+
 /**
  * @brief Check the configuration and find the heartbeat object.
  *
@@ -226,11 +286,22 @@ static void canopen_set_state(canopen_tst *self, canopen_nmt_state_ten state_en,
 /** @brief Send the current NMT state on the heartbeat COB-ID. */
 static void canopen_send_heartbeat(canopen_tst *self)
 {
-    can_frame_event_tst *e_pst = NULL;
+    can_frame_tst frame_st = {0};
 
     if (!self->config_valid_b) return;
 
-    e_pst = CRF_NEW(SIG_CAN_TX);
+    frame_st.header_un.bit_st.len_u4 = 1u;
+
+    // The state values are 0..127, so they fit the byte unchanged.
+    can_frame_set_byte(&frame_st, 0u, (uint16_t)self->nmt_state_en);
+
+    canopen_send_frame(self, CANOPEN_COB_HEARTBEAT, &frame_st);
+}
+
+/** @brief Emit a frame as a SIG_CAN_TX event, with the identifier cob_u16 + node id. */
+static void canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_frame_tst *frame_pst)
+{
+    can_frame_event_tst *e_pst = CRF_NEW(SIG_CAN_TX);
 
     if (NULL == e_pst)
     {
@@ -239,16 +310,10 @@ static void canopen_send_heartbeat(canopen_tst *self)
         return;
     }
 
-    e_pst->frame_st.header_un.all_u32 = 0ul;
-    e_pst->frame_st.mdl_un.all_u32    = 0ul;
-    e_pst->frame_st.mdh_un.all_u32    = 0ul;
+    e_pst->frame_st = *frame_pst;
 
-    // The node id is 1..127, so the identifier stays within 0x701..0x77f.
-    e_pst->frame_st.header_un.bit_st.id_u11 = CANOPEN_COB_HEARTBEAT + self->config_st.node_id_u16;
-    e_pst->frame_st.header_un.bit_st.len_u4 = 1u;
-
-    // The state values are 0..127, so they fit the byte unchanged.
-    can_frame_set_byte(&e_pst->frame_st, 0u, (uint16_t)self->nmt_state_en);
+    // cob_u16 is 0x580 or 0x700 and the node id is 1..127: the sum fits 11 bits.
+    e_pst->frame_st.header_un.bit_st.id_u11 = cob_u16 + self->config_st.node_id_u16;
 
     CRF_EMIT(e_pst);
 }

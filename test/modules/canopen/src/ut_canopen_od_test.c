@@ -19,6 +19,7 @@ typedef struct test_app_tst
     uint8_t                     mode_u8;
     uint8_t                     command_u8;
     char                        name_ac[6];
+    char                        label_ac[8];
     char                        code_ac[3];
     uint8_t                     guard_u8;   // Must stay 0: nothing may write past code_ac.
 } test_app_tst;
@@ -36,6 +37,7 @@ static const canopen_od_item_tst od_ast[] =
     CANOPEN_OD_DEF_CHARS(0x200003, app_st.command_u8, CANOPEN_OD_WO),
     CANOPEN_OD_DEF_CHARS(0x200100, app_st.name_ac,    CANOPEN_OD_RO),
     CANOPEN_OD_DEF_CHARS(0x200101, app_st.code_ac,    CANOPEN_OD_RW),
+    CANOPEN_OD_DEF_CHARS(0x200102, app_st.label_ac,   CANOPEN_OD_RW),
     CANOPEN_OD_DEF_TERMINATOR
 };
 
@@ -159,7 +161,8 @@ TEST(canopen_od, lookup)
 }
 
 /* access:
- *      Reads need RO or RW, writes need WO or RW and the exact size.
+ *      Reads need RO or RW, writes need WO or RW and the exact size; only
+ *      strings (chars objects over 4 bytes) take fewer bytes.
  */
 TEST(canopen_od, access)
 {
@@ -172,6 +175,18 @@ TEST(canopen_od, access)
     TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_NONE, canopen_od_check_write(find(0x200003), 1u));
     TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_LENGTH_HIGH, canopen_od_check_write(find(0x101700), 3u));
     TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_LENGTH_LOW, canopen_od_check_write(find(0x101700), 1u));
+
+    TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_LENGTH_LOW, canopen_od_check_write(find(0x200101), 2u));
+    TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_NONE, canopen_od_check_write(find(0x200102), 0u));
+    TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_NONE, canopen_od_check_write(find(0x200102), 3u));
+    TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_NONE, canopen_od_check_write(find(0x200102), 8u));
+    TEST_ASSERT_EQUAL_HEX32(CANOPEN_ABORT_LENGTH_HIGH, canopen_od_check_write(find(0x200102), 9u));
+
+    TEST_ASSERT_FALSE(canopen_od_is_string(find(0x200002)));
+    TEST_ASSERT_FALSE(canopen_od_is_string(find(0x200101)));
+    TEST_ASSERT_FALSE(canopen_od_is_string(find(0x101804)));
+    TEST_ASSERT_TRUE(canopen_od_is_string(find(0x200100)));
+    TEST_ASSERT_TRUE(canopen_od_is_string(find(0x200102)));
 }
 
 /* bytes:

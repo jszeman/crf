@@ -1,7 +1,8 @@
 /**
  * @file crf_canopen.h
  *
- * @brief CANopen slave (CiA 301): NMT state machine and heartbeat producer.
+ * @brief CANopen slave (CiA 301): NMT state machine, heartbeat producer and
+ *        SDO server.
  *
  * The module is a state machine. The application:
  *
@@ -16,7 +17,7 @@
  *   - posts SIG_CAN_RX events (received frames) and SIG_SYS_TICK_1ms to it;
  *   - routes what it emits with its send function (see canopen_send_example()
  *     at the end of crf_canopen_functions.c):
- *       - SIG_CAN_TX: frames to send (boot-up, heartbeat);
+ *       - SIG_CAN_TX: frames to send (boot-up, heartbeat, SDO responses);
  *       - SIG_CANOPEN_NMT_STATE: the NMT state changed;
  *       - SIG_CANOPEN_RESET_APP: reset node command; reset the application
  *         objects (0x2000..0x9fff) to their power-on values;
@@ -28,6 +29,12 @@
  * it does not wait for the application to handle them. The heartbeat reads
  * the variable of 0x101700 on every tick, so a new producer time takes effect
  * at once.
+ *
+ * The SDO server (see crf_canopen_sdo.h) answers on 0x580 + node id to the
+ * requests on 0x600 + node id, in pre-operational and operational. Entering
+ * stopped or resetting the communication ends a transfer without an abort.
+ * When the event pool is empty a response is lost (tx_fail_cnt_u16 counts
+ * it), and the client times out.
  */
 
 #ifndef CRF_CANOPEN_H
@@ -38,6 +45,7 @@
 #include "crf.h"
 #include "mod/crf_can_if.h"
 #include "mod/crf_canopen_od.h"
+#include "mod/crf_canopen_sdo.h"
 #include "mod/crf_sys_if.h"
 
 /** Valid node ids. */
@@ -106,6 +114,7 @@ typedef struct canopen_tst
     bool                        config_checked_b;   // The configuration has been checked.
     bool                        config_valid_b;     // Node id and dictionary are usable.
     const canopen_od_item_tst   *heartbeat_item_pst; // 0x101700, or NULL if unusable.
+    canopen_sdo_tst             sdo_st;             // The SDO server.
     uint16_t                    heartbeat_cnt_u16;  // ms since the last heartbeat.
     uint16_t                    tx_fail_cnt_u16;    // Frames lost: the pool was empty.
 } canopen_tst;
@@ -119,6 +128,9 @@ void canopen_top(crf_hsm_tst *self, const crf_event_tst *e_pst);
  * @param command_u16   One of the CANOPEN_NMT_* command specifiers.
  */
 bool canopen_nmt_command(canopen_tst *self, const crf_event_tst *e_pst, uint16_t command_u16);
+
+/** @brief Guard: the event is a request to this node's SDO server. */
+bool canopen_is_sdo_request(canopen_tst *self, const crf_event_tst *e_pst);
 
 #ifdef CRF_SEND_EXAMPLES
 /* Example send function, see the end of crf_canopen_functions.c. */

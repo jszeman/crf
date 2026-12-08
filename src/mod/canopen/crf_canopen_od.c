@@ -101,9 +101,19 @@ uint32_t canopen_od_check_write(const canopen_od_item_tst *item_pst, uint16_t le
 
     if (len_u16 > item_pst->len_u16) return CANOPEN_ABORT_LENGTH_HIGH;
 
-    if (len_u16 < item_pst->len_u16) return CANOPEN_ABORT_LENGTH_LOW;
+    if ((len_u16 < item_pst->len_u16) && (!canopen_od_is_string(item_pst)))
+    {
+        return CANOPEN_ABORT_LENGTH_LOW;
+    }
 
     return CANOPEN_ABORT_NONE;
+}
+
+bool canopen_od_is_string(const canopen_od_item_tst *item_pst)
+{
+    assert(NULL != item_pst);
+
+    return (item_pst->chars_b && (CANOPEN_OD_VALUE_LEN_MAX < item_pst->len_u16));
 }
 
 uint16_t canopen_od_get_byte(const canopen_od_item_tst *item_pst, uint16_t idx_u16)

@@ -19,6 +19,12 @@ void canopen_reset_comm (canopen_tst *self, const crf_event_tst *e_pst);
 
 void canopen_reset_node (canopen_tst *self, const crf_event_tst *e_pst);
 
+void canopen_sdo_timeout_tick (canopen_tst *self, const crf_event_tst *e_pst);
+
+void canopen_serve_sdo (canopen_tst *self, const crf_event_tst *e_pst);
+
+
+bool canopen_is_sdo_request (canopen_tst *self, const crf_event_tst *e_pst);
 
 
 typedef enum canopen_state_id_ten

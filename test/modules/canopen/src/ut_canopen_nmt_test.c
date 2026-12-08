@@ -1,7 +1,8 @@
 /**
  * @file ut_canopen_nmt_test.c
  *
- * @brief Tests of the CANopen NMT state machine and heartbeat producer.
+ * @brief Tests of the CANopen state machine: NMT, heartbeat producer, and how
+ *        the SDO server is reached (the protocol is in ut_canopen_sdo_test.c).
  */
 
 #include <stdint.h>
@@ -23,6 +24,7 @@ typedef struct test_app_tst
     uint32_t                    device_type_u32;
     uint16_t                    heartbeat_ms_u16;
     uint32_t                    wide_heartbeat_ms_u32;
+    char                        name_ac[10];
 } test_app_tst;
 
 static test_app_tst             app_st;
@@ -31,6 +33,7 @@ static const canopen_od_item_tst od_ast[] =
 {
     CANOPEN_OD_DEF(0x100000, app_st.device_type_u32,  CANOPEN_OD_RO),
     CANOPEN_OD_DEF(0x101700, app_st.heartbeat_ms_u16, CANOPEN_OD_RW),
+    CANOPEN_OD_DEF_CHARS(0x100800, app_st.name_ac,    CANOPEN_OD_RO),
     CANOPEN_OD_DEF_TERMINATOR
 };
 
@@ -98,6 +101,35 @@ static void receive(uint16_t id_u16, uint16_t len_u16, uint16_t byte0_u16, uint1
     run();
 }
 
+/** @brief Deliver a received SDO frame with the 8 bytes in data_au8. */
+static void sdo_frame(uint16_t id_u16, uint16_t len_u16, uint16_t rtr_u16, const uint8_t *data_au8)
+{
+    can_frame_event_tst *e_pst = CRF_NEW(SIG_CAN_RX);
+
+    TEST_ASSERT_NOT_NULL(e_pst);
+
+    memset(&e_pst->frame_st, 0, sizeof(e_pst->frame_st));
+    e_pst->frame_st.header_un.bit_st.id_u11 = id_u16;
+    e_pst->frame_st.header_un.bit_st.len_u4 = len_u16;
+    e_pst->frame_st.header_un.bit_st.rtr_u1 = rtr_u16;
+
+    for (uint16_t i = 0u; i < CANOPEN_SDO_FRAME_LEN; i++)
+    {
+        can_frame_set_byte(&e_pst->frame_st, i, data_au8[i]);
+    }
+
+    CRF_POST(e_pst, &canopen_st);
+    run();
+}
+
+/** @brief Deliver an SDO request to this node. */
+static void sdo(const uint8_t *data_au8)
+{
+    sdo_frame(CANOPEN_COB_SDO_RX + NODE_ID, CANOPEN_SDO_FRAME_LEN, 0u, data_au8);
+}
+
+#define REQ(...)    ((const uint8_t[8]){__VA_ARGS__})
+
 /** @brief Send an NMT command. */
 static void nmt(uint16_t command_u16, uint16_t node_id_u16)
 {
@@ -138,6 +170,21 @@ static void assert_heartbeat(uint16_t idx_u16, uint16_t state_u16)
     TEST_ASSERT_EQUAL(0, frame_pst->header_un.bit_st.rtr_u1);
     TEST_ASSERT_EQUAL(1, frame_pst->header_un.bit_st.len_u4);
     TEST_ASSERT_EQUAL_HEX16(state_u16, can_frame_get_byte(frame_pst, 0u));
+}
+
+/** @brief Check frame idx_u16 of the last flush: an SDO response with the bytes in exp_au8. */
+static void assert_sdo_response(uint16_t idx_u16, const uint8_t *exp_au8)
+{
+    const can_frame_tst *frame_pst = &can_mock_st.bus_ast[idx_u16];
+
+    TEST_ASSERT_EQUAL_HEX16(CANOPEN_COB_SDO_TX + NODE_ID, frame_pst->header_un.bit_st.id_u11);
+    TEST_ASSERT_EQUAL(0, frame_pst->header_un.bit_st.rtr_u1);
+    TEST_ASSERT_EQUAL(CANOPEN_SDO_FRAME_LEN, frame_pst->header_un.bit_st.len_u4);
+
+    for (uint16_t i = 0u; i < CANOPEN_SDO_FRAME_LEN; i++)
+    {
+        TEST_ASSERT_EQUAL_HEX8_MESSAGE(exp_au8[i], can_frame_get_byte(frame_pst, i), "byte");
+    }
 }
 
 /** @brief Take the next event the module sent to the application, NULL if none. */
@@ -433,6 +480,8 @@ static void assert_silent_node(void)
     nmt(CANOPEN_NMT_START, 0u);
     nmt(CANOPEN_NMT_START, canopen_st.config_st.node_id_u16);
     nmt(CANOPEN_NMT_RESET_NODE, 0u);
+    sdo_frame(CANOPEN_COB_SDO_RX + canopen_st.config_st.node_id_u16, CANOPEN_SDO_FRAME_LEN, 0u,
+              REQ(0x40, 0x00, 0x10, 0x00));
 
     TEST_ASSERT_NULL(app_event());
     TEST_ASSERT_EQUAL(0, flush_bus());
@@ -440,7 +489,7 @@ static void assert_silent_node(void)
 
 /* invalid_node_id:
  *      With a node id outside 1..127 the module stays silent: no boot-up, no
- *      heartbeat, and NMT commands are ignored.
+ *      heartbeat, and NMT commands and SDO requests are ignored.
  */
 TEST(canopen_nmt, invalid_node_id)
 {
@@ -506,6 +555,140 @@ TEST(canopen_nmt, pool_empty)
     (void)events_apv;
 }
 
+/* sdo_served:
+ *      SDO requests are answered on 0x580 + node id in pre-operational and
+ *      operational.
+ */
+TEST(canopen_nmt, sdo_served)
+{
+    app_st.device_type_u32 = 0x00020192ul;
+    boot();
+
+    sdo(REQ(0x40, 0x00, 0x10, 0x00));
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_sdo_response(0u, REQ(0x43, 0x00, 0x10, 0x00, 0x92, 0x01, 0x02, 0x00));
+
+    nmt(CANOPEN_NMT_START, NODE_ID);
+    assert_state_event(CANOPEN_NMT_STATE_OPERATIONAL);
+
+    sdo(REQ(0x23, 0x17, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00));
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_sdo_response(0u, REQ(0x80, 0x17, 0x10, 0x00, 0x12, 0x00, 0x07, 0x06));
+
+    sdo(REQ(0x2b, 0x17, 0x10, 0x00, 0x2c, 0x01));
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_sdo_response(0u, REQ(0x60, 0x17, 0x10, 0x00));
+    TEST_ASSERT_EQUAL(300u, app_st.heartbeat_ms_u16);
+
+    TEST_ASSERT_NULL(app_event());
+}
+
+/* sdo_stopped:
+ *      A stopped node does not answer SDO requests, and stopping ends a
+ *      transfer.
+ */
+TEST(canopen_nmt, sdo_stopped)
+{
+    boot();
+
+    sdo(REQ(0x40, 0x08, 0x10, 0x00));
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_sdo_response(0u, REQ(0x41, 0x08, 0x10, 0x00, 10, 0, 0, 0));
+
+    nmt(CANOPEN_NMT_STOP, NODE_ID);
+    sdo(REQ(0x60));
+    sdo(REQ(0x40, 0x00, 0x10, 0x00));
+    TEST_ASSERT_EQUAL(0, flush_bus());
+
+    nmt(CANOPEN_NMT_START, NODE_ID);
+    sdo(REQ(0x60));
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_sdo_response(0u, REQ(0x80, 0x00, 0x00, 0x00, 0x01, 0x00, 0x04, 0x05));
+}
+
+/* sdo_reset_comm:
+ *      Reset communication ends a transfer.
+ */
+TEST(canopen_nmt, sdo_reset_comm)
+{
+    boot();
+
+    sdo(REQ(0x40, 0x08, 0x10, 0x00));
+    nmt(CANOPEN_NMT_RESET_COMM, NODE_ID);
+    (void)flush_bus();
+
+    sdo(REQ(0x60));
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_sdo_response(0u, REQ(0x80, 0x00, 0x00, 0x00, 0x01, 0x00, 0x04, 0x05));
+}
+
+/* sdo_other_frames:
+ *      Frames for another node's server, of another length, or remote
+ *      requests are not SDO requests.
+ */
+TEST(canopen_nmt, sdo_other_frames)
+{
+    boot();
+
+    sdo_frame(CANOPEN_COB_SDO_RX + NODE_ID + 1u, CANOPEN_SDO_FRAME_LEN, 0u, REQ(0x40, 0, 0x10));
+    sdo_frame(CANOPEN_COB_SDO_TX + NODE_ID, CANOPEN_SDO_FRAME_LEN, 0u, REQ(0x40, 0, 0x10));
+    sdo_frame(CANOPEN_COB_SDO_RX + NODE_ID, 7u, 0u, REQ(0x40, 0, 0x10));
+    sdo_frame(CANOPEN_COB_SDO_RX + NODE_ID, CANOPEN_SDO_FRAME_LEN, 1u, REQ(0x40, 0, 0x10));
+
+    TEST_ASSERT_EQUAL(0, flush_bus());
+}
+
+/* sdo_timeout:
+ *      A segmented transfer the client leaves is aborted after
+ *      CANOPEN_SDO_TIMEOUT_MS.
+ */
+TEST(canopen_nmt, sdo_timeout)
+{
+    boot();
+
+    sdo(REQ(0x40, 0x08, 0x10, 0x00));
+    (void)flush_bus();
+
+    tick(CANOPEN_SDO_TIMEOUT_MS - 1u);
+    TEST_ASSERT_EQUAL(0, flush_bus());
+
+    tick(1u);
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_sdo_response(0u, REQ(0x80, 0x08, 0x10, 0x00, 0x00, 0x00, 0x04, 0x05));
+}
+
+/* sdo_pool_empty:
+ *      A response that finds the pool empty is counted, not sent.
+ */
+TEST(canopen_nmt, sdo_pool_empty)
+{
+    can_frame_event_tst *e_pst      = NULL;
+    void                *events_apv[POOL_EVENT_CNT];
+
+    boot();
+
+    e_pst = CRF_NEW(SIG_CAN_RX);
+    TEST_ASSERT_NOT_NULL(e_pst);
+    memset(&e_pst->frame_st, 0, sizeof(e_pst->frame_st));
+    e_pst->frame_st.header_un.bit_st.id_u11 = CANOPEN_COB_SDO_RX + NODE_ID;
+    e_pst->frame_st.header_un.bit_st.len_u4 = CANOPEN_SDO_FRAME_LEN;
+    can_frame_set_byte(&e_pst->frame_st, 0u, 0x40u);
+    can_frame_set_byte(&e_pst->frame_st, 2u, 0x10u);
+
+    for (uint16_t i = 0u; i < POOL_EVENT_CNT - 1u; i++)
+    {
+        events_apv[i] = pool_ast[0].new(&pool_ast[0]);
+    }
+
+    CRF_POST(e_pst, &canopen_st);
+    run();
+
+    TEST_ASSERT_EQUAL(1, canopen_st.tx_fail_cnt_u16);
+    TEST_ASSERT_EQUAL(0, flush_bus());
+
+    (void)events_apv;
+}
+
 TEST_GROUP_RUNNER(canopen_nmt)
 {
     RUN_TEST_CASE(canopen_nmt, boot_up);
@@ -523,4 +706,10 @@ TEST_GROUP_RUNNER(canopen_nmt)
     RUN_TEST_CASE(canopen_nmt, invalid_od);
     RUN_TEST_CASE(canopen_nmt, wide_heartbeat_time);
     RUN_TEST_CASE(canopen_nmt, pool_empty);
+    RUN_TEST_CASE(canopen_nmt, sdo_served);
+    RUN_TEST_CASE(canopen_nmt, sdo_stopped);
+    RUN_TEST_CASE(canopen_nmt, sdo_reset_comm);
+    RUN_TEST_CASE(canopen_nmt, sdo_other_frames);
+    RUN_TEST_CASE(canopen_nmt, sdo_timeout);
+    RUN_TEST_CASE(canopen_nmt, sdo_pool_empty);
 }
