@@ -254,7 +254,8 @@ static void boot(void)
 
 /* boot_up:
  *      Starting sends the reset events, the boot-up message, and enters
- *      pre-operational.
+ *      pre-operational. SIG_CANOPEN_RESET_NODE is not sent: it is only for
+ *      the command.
  */
 TEST(canopen_nmt, boot_up)
 {
@@ -425,9 +426,9 @@ TEST(canopen_nmt, reset_comm)
 }
 
 /* reset_node:
- *      Reset node resets the application and the communication, and sends
- *      the boot-up message; also from pre-operational, where the state stays
- *      the same but is reported again.
+ *      Reset node first reports the command, then resets the application and
+ *      the communication, and sends the boot-up message; also from
+ *      pre-operational, where the state stays the same but is reported again.
  */
 TEST(canopen_nmt, reset_node)
 {
@@ -435,6 +436,7 @@ TEST(canopen_nmt, reset_node)
 
     nmt(CANOPEN_NMT_RESET_NODE, NODE_ID);
 
+    TEST_ASSERT_EQUAL_PTR(SIG_CANOPEN_RESET_NODE, app_event()->sig);
     TEST_ASSERT_EQUAL_PTR(SIG_CANOPEN_RESET_APP, app_event()->sig);
     TEST_ASSERT_EQUAL_PTR(SIG_CANOPEN_RESET_COMM, app_event()->sig);
     assert_state_event(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
@@ -442,6 +444,27 @@ TEST(canopen_nmt, reset_node)
 
     TEST_ASSERT_EQUAL(1, flush_bus());
     assert_heartbeat(0u, CANOPEN_NMT_STATE_INITIALISING);
+}
+
+/* reset_node_every_state:
+ *      Reset node is reported from operational and stopped too, and also
+ *      when it addresses all nodes.
+ */
+TEST(canopen_nmt, reset_node_every_state)
+{
+    boot();
+
+    nmt(CANOPEN_NMT_START, NODE_ID);
+    clear_app_events();
+    nmt(CANOPEN_NMT_RESET_NODE, NODE_ID);
+    TEST_ASSERT_EQUAL_PTR(SIG_CANOPEN_RESET_NODE, app_event()->sig);
+    clear_app_events();
+
+    nmt(CANOPEN_NMT_STOP, NODE_ID);
+    clear_app_events();
+    nmt(CANOPEN_NMT_RESET_NODE, 0u);
+    TEST_ASSERT_EQUAL_PTR(SIG_CANOPEN_RESET_NODE, app_event()->sig);
+    TEST_ASSERT_EQUAL_PTR(SIG_CANOPEN_RESET_APP, app_event()->sig);
 }
 
 /* reset_restarts_heartbeat:
@@ -700,6 +723,7 @@ TEST_GROUP_RUNNER(canopen_nmt)
     RUN_TEST_CASE(canopen_nmt, malformed);
     RUN_TEST_CASE(canopen_nmt, reset_comm);
     RUN_TEST_CASE(canopen_nmt, reset_node);
+    RUN_TEST_CASE(canopen_nmt, reset_node_every_state);
     RUN_TEST_CASE(canopen_nmt, reset_restarts_heartbeat);
     RUN_TEST_CASE(canopen_nmt, invalid_node_id);
     RUN_TEST_CASE(canopen_nmt, zero_node_id);

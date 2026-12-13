@@ -20,6 +20,7 @@ CRF_CANOPEN_SIGNALS(CRF_SIGNAL_DEFINE)
 /** Size of the heartbeat producer time (UNSIGNED16) in bytes. */
 #define CANOPEN_HEARTBEAT_TIME_LEN      2u
 
+static const crf_event_tst canopen_reset_node_event_st = {.sig = SIG_CANOPEN_RESET_NODE};
 static const crf_event_tst canopen_reset_app_event_st = {.sig = SIG_CANOPEN_RESET_APP};
 static const crf_event_tst canopen_reset_comm_event_st = {.sig = SIG_CANOPEN_RESET_COMM};
 
@@ -50,10 +51,19 @@ static void canopen_check_config(canopen_tst *self);
 /**
  * @brief Initial transition and reset node command: reset the application,
  *        then the communication.
+ *
+ * For the command (any event but the initial one) SIG_CANOPEN_RESET_NODE goes
+ * first, so the application can reset the whole device instead. If its send
+ * function returns, the soft reset below runs.
  */
 void canopen_reset_node(canopen_tst *self, const crf_event_tst *e_pst)
 {
     assert(NULL != self);
+
+    if (&crf_hsm_init_event_st != e_pst)
+    {
+        CRF_EMIT(&canopen_reset_node_event_st);
+    }
 
     self->nmt_state_en = CANOPEN_NMT_STATE_INITIALISING;
 
@@ -340,6 +350,12 @@ void canopen_send_example(crf_hsm_tst *self, const crf_event_tst *e_pst)
 
         // A full tx ring drops the frame; the driver counts it.
         (void)app_can_driver_pst->send(app_can_driver_pst, &frame_pst->frame_st);
+    }
+    else if (SIG_CANOPEN_RESET_NODE == e_pst->sig)
+    {
+        // A real application resets the MCU here and never returns. This
+        // example lets the module go on with the soft reset.
+        CRF_POST_TO_QUEUE(e_pst, &app_q_st);
     }
     else if ((SIG_CANOPEN_NMT_STATE == e_pst->sig)
              || (SIG_CANOPEN_RESET_APP == e_pst->sig)

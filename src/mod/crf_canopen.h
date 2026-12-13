@@ -19,8 +19,14 @@
  *     at the end of crf_canopen_functions.c):
  *       - SIG_CAN_TX: frames to send (boot-up, heartbeat, SDO responses);
  *       - SIG_CANOPEN_NMT_STATE: the NMT state changed;
- *       - SIG_CANOPEN_RESET_APP: reset node command; reset the application
- *         objects (0x2000..0x9fff) to their power-on values;
+ *       - SIG_CANOPEN_RESET_NODE: reset node command received; not sent at
+ *         start-up. The application may reset the whole device here (and
+ *         never return from its send function); the boot-up message then
+ *         comes from the restarted firmware. If the send function returns,
+ *         the module goes on with the soft reset: SIG_CANOPEN_RESET_APP,
+ *         SIG_CANOPEN_RESET_COMM and the boot-up message;
+ *       - SIG_CANOPEN_RESET_APP: start-up or reset node command; reset the
+ *         application objects (0x2000..0x9fff) to their power-on values;
  *       - SIG_CANOPEN_RESET_COMM: reset node or reset communication command;
  *         reset the communication objects (0x1000..0x1fff) to their power-on
  *         values.
@@ -88,6 +94,7 @@ typedef struct canopen_nmt_state_event_tst
 
 #define CRF_CANOPEN_SIGNALS(X) \
     X(SIG_CANOPEN_NMT_STATE, canopen_nmt_state_event_tst) \
+    X(SIG_CANOPEN_RESET_NODE, crf_event_tst)              \
     X(SIG_CANOPEN_RESET_APP, crf_event_tst)               \
     X(SIG_CANOPEN_RESET_COMM, crf_event_tst)
 
