@@ -15,14 +15,20 @@ void canopen_enter_stopped (canopen_tst *self, const crf_event_tst *e_pst);
 
 void canopen_heartbeat_tick (canopen_tst *self, const crf_event_tst *e_pst);
 
+void canopen_life_guard_tick (canopen_tst *self, const crf_event_tst *e_pst);
+
 void canopen_reset_comm (canopen_tst *self, const crf_event_tst *e_pst);
 
 void canopen_reset_node (canopen_tst *self, const crf_event_tst *e_pst);
 
 void canopen_sdo_timeout_tick (canopen_tst *self, const crf_event_tst *e_pst);
 
+void canopen_serve_guard (canopen_tst *self, const crf_event_tst *e_pst);
+
 void canopen_serve_sdo (canopen_tst *self, const crf_event_tst *e_pst);
 
+
+bool canopen_is_guard_request (canopen_tst *self, const crf_event_tst *e_pst);
 
 bool canopen_is_sdo_request (canopen_tst *self, const crf_event_tst *e_pst);
 

@@ -14,6 +14,10 @@ static void s_pre_operational(crf_hsm_tst *self, const crf_event_tst *e_pst)
         {
             canopen_serve_sdo((canopen_tst *)self, e_pst);
         }
+        if (canopen_is_guard_request((canopen_tst *)self, e_pst))
+        {
+            canopen_serve_guard((canopen_tst *)self, e_pst);
+        }
         if (canopen_nmt_command((canopen_tst *)self, e_pst, CANOPEN_NMT_RESET_NODE))
         {
             canopen_reset_node((canopen_tst *)self, e_pst);
@@ -45,6 +49,7 @@ static void s_pre_operational(crf_hsm_tst *self, const crf_event_tst *e_pst)
     {
         canopen_heartbeat_tick((canopen_tst *)self, e_pst);
         canopen_sdo_timeout_tick((canopen_tst *)self, e_pst);
+        canopen_life_guard_tick((canopen_tst *)self, e_pst);
     }
 }
 
@@ -56,6 +61,10 @@ static void s_operational(crf_hsm_tst *self, const crf_event_tst *e_pst)
         {
             canopen_serve_sdo((canopen_tst *)self, e_pst);
         }
+        if (canopen_is_guard_request((canopen_tst *)self, e_pst))
+        {
+            canopen_serve_guard((canopen_tst *)self, e_pst);
+        }
         if (canopen_nmt_command((canopen_tst *)self, e_pst, CANOPEN_NMT_RESET_NODE))
         {
             canopen_reset_node((canopen_tst *)self, e_pst);
@@ -91,6 +100,7 @@ static void s_operational(crf_hsm_tst *self, const crf_event_tst *e_pst)
     {
         canopen_heartbeat_tick((canopen_tst *)self, e_pst);
         canopen_sdo_timeout_tick((canopen_tst *)self, e_pst);
+        canopen_life_guard_tick((canopen_tst *)self, e_pst);
     }
 }
 
@@ -98,6 +108,10 @@ static void s_stopped(crf_hsm_tst *self, const crf_event_tst *e_pst)
 {
     if (e_pst->sig == SIG_CAN_RX)
     {
+        if (canopen_is_guard_request((canopen_tst *)self, e_pst))
+        {
+            canopen_serve_guard((canopen_tst *)self, e_pst);
+        }
         if (canopen_nmt_command((canopen_tst *)self, e_pst, CANOPEN_NMT_RESET_NODE))
         {
             canopen_reset_node((canopen_tst *)self, e_pst);
@@ -133,6 +147,7 @@ static void s_stopped(crf_hsm_tst *self, const crf_event_tst *e_pst)
     {
         canopen_heartbeat_tick((canopen_tst *)self, e_pst);
         canopen_sdo_timeout_tick((canopen_tst *)self, e_pst);
+        canopen_life_guard_tick((canopen_tst *)self, e_pst);
     }
 }
 

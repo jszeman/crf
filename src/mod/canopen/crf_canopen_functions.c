@@ -20,6 +20,12 @@ CRF_CANOPEN_SIGNALS(CRF_SIGNAL_DEFINE)
 /** Size of the heartbeat producer time (UNSIGNED16) in bytes. */
 #define CANOPEN_HEARTBEAT_TIME_LEN      2u
 
+/** Size of the guard time (UNSIGNED16) in bytes. */
+#define CANOPEN_GUARD_TIME_LEN          2u
+
+/** Size of the life time factor (UNSIGNED8) in bytes. */
+#define CANOPEN_LIFE_TIME_FACTOR_LEN    1u
+
 static const crf_event_tst canopen_reset_node_event_st = {.sig = SIG_CANOPEN_RESET_NODE};
 static const crf_event_tst canopen_reset_app_event_st = {.sig = SIG_CANOPEN_RESET_APP};
 static const crf_event_tst canopen_reset_comm_event_st = {.sig = SIG_CANOPEN_RESET_COMM};
@@ -42,11 +48,25 @@ static const canopen_nmt_state_event_tst canopen_pre_operational_event_st =
     .state_en  = CANOPEN_NMT_STATE_PRE_OPERATIONAL
 };
 
+static const canopen_life_guard_event_tst canopen_life_lost_event_st =
+{
+    .super.sig = SIG_CANOPEN_LIFE_GUARD,
+    .lost_b    = true
+};
+
+static const canopen_life_guard_event_tst canopen_life_resumed_event_st =
+{
+    .super.sig = SIG_CANOPEN_LIFE_GUARD,
+    .lost_b    = false
+};
+
 static void canopen_set_state(canopen_tst *self, canopen_nmt_state_ten state_en,
                               const canopen_nmt_state_event_tst *event_pst);
 static void canopen_send_heartbeat(canopen_tst *self);
-static void canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_frame_tst *frame_pst);
+static bool canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_frame_tst *frame_pst);
 static void canopen_check_config(canopen_tst *self);
+static const canopen_od_item_tst *canopen_find_item(const canopen_tst *self, uint32_t mux_u32,
+                                                    uint16_t len_u16);
 
 /**
  * @brief Initial transition and reset node command: reset the application,
@@ -74,7 +94,10 @@ void canopen_reset_node(canopen_tst *self, const crf_event_tst *e_pst)
 
 /**
  * @brief Reset communication command: check the configuration, restart the
- *        heartbeat and send the boot-up message.
+ *        heartbeat and node guarding, and send the boot-up message.
+ *
+ * Life guarding stops until the next guard request. A loss already reported
+ * stays reported: the next request reports it resumed.
  */
 void canopen_reset_comm(canopen_tst *self, const crf_event_tst *e_pst)
 {
@@ -82,6 +105,9 @@ void canopen_reset_comm(canopen_tst *self, const crf_event_tst *e_pst)
 
     self->nmt_state_en      = CANOPEN_NMT_STATE_INITIALISING;
     self->heartbeat_cnt_u16 = 0u;
+    self->guard_toggle_b    = false;
+    self->life_guard_on_b   = false;
+    self->life_cnt_u32      = 0ul;
 
     canopen_sdo_reset(&self->sdo_st);
 
@@ -228,7 +254,7 @@ void canopen_serve_sdo(canopen_tst *self, const crf_event_tst *e_pst)
     if (canopen_sdo_request(&self->sdo_st, self->config_st.od_pst,
                             &((const can_frame_event_tst *)e_pst)->frame_st, &resp_st))
     {
-        canopen_send_frame(self, CANOPEN_COB_SDO_TX, &resp_st);
+        (void)canopen_send_frame(self, CANOPEN_COB_SDO_TX, &resp_st);
     }
 }
 
@@ -243,41 +269,161 @@ void canopen_sdo_timeout_tick(canopen_tst *self, const crf_event_tst *e_pst)
 
     if (canopen_sdo_tick(&self->sdo_st, &resp_st))
     {
-        canopen_send_frame(self, CANOPEN_COB_SDO_TX, &resp_st);
+        (void)canopen_send_frame(self, CANOPEN_COB_SDO_TX, &resp_st);
+    }
+}
+
+bool canopen_is_guard_request(canopen_tst *self, const crf_event_tst *e_pst)
+{
+    const can_frame_tst *frame_pst = NULL;
+
+    assert(NULL != self);
+    assert(NULL != e_pst);
+
+    if (!self->config_valid_b) return false;
+
+    if (SIG_CAN_RX != e_pst->sig) return false;
+
+    // SIG_CAN_RX events are can_frame_event_tst (see crf_can_if.h).
+    frame_pst = &((const can_frame_event_tst *)e_pst)->frame_st;
+
+    if ((CANOPEN_COB_NODE_GUARD + self->config_st.node_id_u16)
+        != frame_pst->header_un.bit_st.id_u11)
+    {
+        return false;
+    }
+
+    // The request is a remote frame; its length does not matter.
+    return (0u != frame_pst->header_un.bit_st.rtr_u1);
+}
+
+/**
+ * @brief Answer a node guarding request (see canopen_is_guard_request()) and
+ *        restart the life time.
+ *
+ * The toggle bit changes only when the answer was sent: a lost answer is a
+ * missing one for the master, not a toggle error.
+ */
+void canopen_serve_guard(canopen_tst *self, const crf_event_tst *e_pst)
+{
+    can_frame_tst   frame_st = {0};
+    uint16_t        byte_u16 = 0u;
+
+    assert(NULL != self);
+
+    (void)e_pst;
+
+    // The state values are 0..127: bit 7 is free for the toggle bit.
+    byte_u16 = (uint16_t)self->nmt_state_en;
+
+    if (self->guard_toggle_b)
+    {
+        byte_u16 |= CANOPEN_GUARD_TOGGLE;
+    }
+
+    frame_st.header_un.bit_st.len_u4 = 1u;
+    can_frame_set_byte(&frame_st, 0u, byte_u16);
+
+    if (canopen_send_frame(self, CANOPEN_COB_NODE_GUARD, &frame_st))
+    {
+        self->guard_toggle_b = !self->guard_toggle_b;
+    }
+
+    self->life_cnt_u32    = 0ul;
+    self->life_guard_on_b = true;
+
+    if (self->life_lost_b)
+    {
+        self->life_lost_b = false;
+
+        CRF_EMIT(&canopen_life_resumed_event_st);
     }
 }
 
 /**
- * @brief Check the configuration and find the heartbeat object.
+ * @brief Count milliseconds since the last guard request; report life
+ *        guarding lost after guard time (0x100C00) * life time factor
+ *        (0x100D00) ms. Runs only after the first request.
+ */
+void canopen_life_guard_tick(canopen_tst *self, const crf_event_tst *e_pst)
+{
+    uint32_t guard_ms_u32   = 0ul;
+    uint32_t factor_u32     = 0ul;
+    uint32_t life_ms_u32    = 0ul;
+
+    assert(NULL != self);
+
+    (void)e_pst;
+
+    if ((!self->life_guard_on_b) || self->life_lost_b) return;
+
+    if ((NULL != self->guard_time_item_pst) && (NULL != self->life_factor_item_pst))
+    {
+        (void)canopen_od_get_value(self->guard_time_item_pst, &guard_ms_u32);  // 2 bytes: fits.
+        (void)canopen_od_get_value(self->life_factor_item_pst, &factor_u32);   // 1 byte: fits.
+    }
+
+    // At most 0xffff * 0xff: fits 32 bits.
+    life_ms_u32 = guard_ms_u32 * factor_u32;
+
+    if (0ul == life_ms_u32)
+    {
+        self->life_cnt_u32 = 0ul;
+
+        return;
+    }
+
+    self->life_cnt_u32++;
+
+    if (self->life_cnt_u32 >= life_ms_u32)
+    {
+        self->life_lost_b = true;
+
+        CRF_EMIT(&canopen_life_lost_event_st);
+    }
+}
+
+/**
+ * @brief Check the configuration and find the heartbeat and guarding objects.
  *
  * Runs once: the duplicate check of the dictionary is quadratic, and the
  * configuration does not change after the first reset.
  */
 static void canopen_check_config(canopen_tst *self)
 {
-    const canopen_od_item_tst *item_pst = NULL;
-
     assert(NULL != self);
 
-    self->config_checked_b   = true;
-    self->heartbeat_item_pst = NULL;
-    self->config_valid_b     = (CANOPEN_NODE_ID_MIN <= self->config_st.node_id_u16)
-                               && (CANOPEN_NODE_ID_MAX >= self->config_st.node_id_u16)
-                               && (canopen_od_check(self->config_st.od_pst));
+    self->config_checked_b     = true;
+    self->heartbeat_item_pst   = NULL;
+    self->guard_time_item_pst  = NULL;
+    self->life_factor_item_pst = NULL;
+    self->config_valid_b       = (CANOPEN_NODE_ID_MIN <= self->config_st.node_id_u16)
+                                 && (CANOPEN_NODE_ID_MAX >= self->config_st.node_id_u16)
+                                 && (canopen_od_check(self->config_st.od_pst));
 
     if (!self->config_valid_b) return;
 
-    if (CANOPEN_ABORT_NONE != canopen_od_lookup(self->config_st.od_pst,
-                                                CANOPEN_OD_HEARTBEAT_TIME, &item_pst))
+    // A wider heartbeat variable could hold periods the 16-bit counter never reaches.
+    self->heartbeat_item_pst   = canopen_find_item(self, CANOPEN_OD_HEARTBEAT_TIME,
+                                                   CANOPEN_HEARTBEAT_TIME_LEN);
+    self->guard_time_item_pst  = canopen_find_item(self, CANOPEN_OD_GUARD_TIME,
+                                                   CANOPEN_GUARD_TIME_LEN);
+    self->life_factor_item_pst = canopen_find_item(self, CANOPEN_OD_LIFE_TIME_FACTOR,
+                                                   CANOPEN_LIFE_TIME_FACTOR_LEN);
+}
+
+/** @brief The object mux_u32 if it is in the dictionary with len_u16 bytes, else NULL. */
+static const canopen_od_item_tst *canopen_find_item(const canopen_tst *self, uint32_t mux_u32,
+                                                    uint16_t len_u16)
+{
+    const canopen_od_item_tst *item_pst = NULL;
+
+    if (CANOPEN_ABORT_NONE != canopen_od_lookup(self->config_st.od_pst, mux_u32, &item_pst))
     {
-        return;
+        return NULL;
     }
 
-    // A wider variable could hold periods the 16-bit counter never reaches.
-    if (CANOPEN_HEARTBEAT_TIME_LEN == item_pst->len_u16)
-    {
-        self->heartbeat_item_pst = item_pst;
-    }
+    return (len_u16 == item_pst->len_u16) ? item_pst : NULL;
 }
 
 /** @brief Enter an NMT state; tell the application only if it changed. */
@@ -305,11 +451,15 @@ static void canopen_send_heartbeat(canopen_tst *self)
     // The state values are 0..127, so they fit the byte unchanged.
     can_frame_set_byte(&frame_st, 0u, (uint16_t)self->nmt_state_en);
 
-    canopen_send_frame(self, CANOPEN_COB_HEARTBEAT, &frame_st);
+    (void)canopen_send_frame(self, CANOPEN_COB_HEARTBEAT, &frame_st);
 }
 
-/** @brief Emit a frame as a SIG_CAN_TX event, with the identifier cob_u16 + node id. */
-static void canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_frame_tst *frame_pst)
+/**
+ * @brief Emit a frame as a SIG_CAN_TX event, with the identifier cob_u16 + node id.
+ *
+ * @return false if the pool was empty and the frame is lost.
+ */
+static bool canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_frame_tst *frame_pst)
 {
     can_frame_event_tst *e_pst = CRF_NEW(SIG_CAN_TX);
 
@@ -317,7 +467,7 @@ static void canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_fr
     {
         self->tx_fail_cnt_u16++;
 
-        return;
+        return false;
     }
 
     e_pst->frame_st = *frame_pst;
@@ -326,6 +476,8 @@ static void canopen_send_frame(canopen_tst *self, uint16_t cob_u16, const can_fr
     e_pst->frame_st.header_un.bit_st.id_u11 = cob_u16 + self->config_st.node_id_u16;
 
     CRF_EMIT(e_pst);
+
+    return true;
 }
 
 #ifdef CRF_SEND_EXAMPLES
@@ -358,6 +510,7 @@ void canopen_send_example(crf_hsm_tst *self, const crf_event_tst *e_pst)
         CRF_POST_TO_QUEUE(e_pst, &app_q_st);
     }
     else if ((SIG_CANOPEN_NMT_STATE == e_pst->sig)
+             || (SIG_CANOPEN_LIFE_GUARD == e_pst->sig)
              || (SIG_CANOPEN_RESET_APP == e_pst->sig)
              || (SIG_CANOPEN_RESET_COMM == e_pst->sig))
     {

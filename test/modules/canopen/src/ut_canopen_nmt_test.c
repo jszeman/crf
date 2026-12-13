@@ -25,15 +25,19 @@ typedef struct test_app_tst
     uint16_t                    heartbeat_ms_u16;
     uint32_t                    wide_heartbeat_ms_u32;
     char                        name_ac[10];
+    uint16_t                    guard_time_ms_u16;
+    uint8_t                     life_factor_u8;
 } test_app_tst;
 
 static test_app_tst             app_st;
 
 static const canopen_od_item_tst od_ast[] =
 {
-    CANOPEN_OD_DEF(0x100000, app_st.device_type_u32,  CANOPEN_OD_RO),
-    CANOPEN_OD_DEF(0x101700, app_st.heartbeat_ms_u16, CANOPEN_OD_RW),
-    CANOPEN_OD_DEF_CHARS(0x100800, app_st.name_ac,    CANOPEN_OD_RO),
+    CANOPEN_OD_DEF(0x100000, app_st.device_type_u32,    CANOPEN_OD_RO),
+    CANOPEN_OD_DEF(0x101700, app_st.heartbeat_ms_u16,   CANOPEN_OD_RW),
+    CANOPEN_OD_DEF_CHARS(0x100800, app_st.name_ac,      CANOPEN_OD_RO),
+    CANOPEN_OD_DEF(0x100C00, app_st.guard_time_ms_u16,  CANOPEN_OD_RW),
+    CANOPEN_OD_DEF_CHARS(0x100D00, app_st.life_factor_u8, CANOPEN_OD_RW),
     CANOPEN_OD_DEF_TERMINATOR
 };
 
@@ -130,6 +134,12 @@ static void sdo(const uint8_t *data_au8)
 
 #define REQ(...)    ((const uint8_t[8]){__VA_ARGS__})
 
+/** @brief Deliver a node guarding request (remote frame) on id_u16. */
+static void guard_request(uint16_t id_u16)
+{
+    sdo_frame(id_u16, 1u, 1u, REQ(0));
+}
+
 /** @brief Send an NMT command. */
 static void nmt(uint16_t command_u16, uint16_t node_id_u16)
 {
@@ -185,6 +195,25 @@ static void assert_sdo_response(uint16_t idx_u16, const uint8_t *exp_au8)
     {
         TEST_ASSERT_EQUAL_HEX8_MESSAGE(exp_au8[i], can_frame_get_byte(frame_pst, i), "byte");
     }
+}
+
+/** @brief Check frame idx_u16 of the last flush: a node guarding answer with byte0_u16. */
+static void assert_guard_answer(uint16_t idx_u16, uint16_t byte0_u16)
+{
+    const can_frame_tst *frame_pst = &can_mock_st.bus_ast[idx_u16];
+
+    TEST_ASSERT_EQUAL_HEX16(CANOPEN_COB_NODE_GUARD + NODE_ID, frame_pst->header_un.bit_st.id_u11);
+    TEST_ASSERT_EQUAL(0, frame_pst->header_un.bit_st.rtr_u1);
+    TEST_ASSERT_EQUAL(1, frame_pst->header_un.bit_st.len_u4);
+    TEST_ASSERT_EQUAL_HEX16(byte0_u16, can_frame_get_byte(frame_pst, 0u));
+}
+
+/** @brief Request node guarding and check the one answer. */
+static void guard(uint16_t byte0_u16)
+{
+    guard_request(CANOPEN_COB_NODE_GUARD + NODE_ID);
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_guard_answer(0u, byte0_u16);
 }
 
 /** @brief Take the next event the module sent to the application, NULL if none. */
@@ -712,6 +741,222 @@ TEST(canopen_nmt, sdo_pool_empty)
     (void)events_apv;
 }
 
+/** @brief The next application event must be SIG_CANOPEN_LIFE_GUARD with lost_b. */
+static void assert_life_event(bool lost_b)
+{
+    const crf_event_tst *e_pst = app_event();
+
+    TEST_ASSERT_NOT_NULL(e_pst);
+    TEST_ASSERT_EQUAL_PTR(SIG_CANOPEN_LIFE_GUARD, e_pst->sig);
+    TEST_ASSERT_EQUAL(lost_b, ((const canopen_life_guard_event_tst *)e_pst)->lost_b);
+}
+
+/* guard_answer:
+ *      A guard request is answered in every NMT state with the state and a
+ *      toggle bit that starts at 0 and alternates. The heartbeat does not
+ *      change this.
+ */
+TEST(canopen_nmt, guard_answer)
+{
+    app_st.heartbeat_ms_u16 = 1000u;
+    boot();
+
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+    guard(CANOPEN_GUARD_TOGGLE | CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+
+    nmt(CANOPEN_NMT_START, NODE_ID);
+    guard(CANOPEN_NMT_STATE_OPERATIONAL);
+    guard(CANOPEN_GUARD_TOGGLE | CANOPEN_NMT_STATE_OPERATIONAL);
+
+    nmt(CANOPEN_NMT_STOP, NODE_ID);
+    guard(CANOPEN_NMT_STATE_STOPPED);
+    guard(CANOPEN_GUARD_TOGGLE | CANOPEN_NMT_STATE_STOPPED);
+
+    // Only the state changes reach the application.
+    assert_state_event(CANOPEN_NMT_STATE_OPERATIONAL);
+    assert_state_event(CANOPEN_NMT_STATE_STOPPED);
+    TEST_ASSERT_NULL(app_event());
+}
+
+/* guard_toggle_reset:
+ *      A communication reset restarts the toggle bit at 0; other NMT
+ *      commands do not.
+ */
+TEST(canopen_nmt, guard_toggle_reset)
+{
+    boot();
+
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+
+    nmt(CANOPEN_NMT_START, NODE_ID);
+    guard(CANOPEN_GUARD_TOGGLE | CANOPEN_NMT_STATE_OPERATIONAL);
+    guard(CANOPEN_NMT_STATE_OPERATIONAL);
+
+    nmt(CANOPEN_NMT_RESET_COMM, NODE_ID);
+    (void)flush_bus();
+    clear_app_events();
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+    guard(CANOPEN_GUARD_TOGGLE | CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+
+    nmt(CANOPEN_NMT_RESET_NODE, NODE_ID);
+    (void)flush_bus();
+    clear_app_events();
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+}
+
+/* guard_other_frames:
+ *      Data frames on the guarding COB-ID and remote frames for other nodes
+ *      are not guard requests; the request's length does not matter.
+ */
+TEST(canopen_nmt, guard_other_frames)
+{
+    boot();
+
+    sdo_frame(CANOPEN_COB_NODE_GUARD + NODE_ID, 1u, 0u, REQ(0));
+    guard_request(CANOPEN_COB_NODE_GUARD + NODE_ID + 1u);
+    guard_request(CANOPEN_COB_SDO_RX + NODE_ID);
+    TEST_ASSERT_EQUAL(0, flush_bus());
+
+    sdo_frame(CANOPEN_COB_NODE_GUARD + NODE_ID, 0u, 1u, REQ(0));
+    TEST_ASSERT_EQUAL(1, flush_bus());
+    assert_guard_answer(0u, CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+}
+
+/* guard_invalid_config:
+ *      A node with an invalid configuration does not answer.
+ */
+TEST(canopen_nmt, guard_invalid_config)
+{
+    canopen_st.config_st.node_id_u16 = 0u;
+    crf_hsm_init(&canopen_st.super);
+    run();
+    (void)flush_bus();
+
+    guard_request(CANOPEN_COB_NODE_GUARD);
+    TEST_ASSERT_EQUAL(0, flush_bus());
+}
+
+/* life_guard:
+ *      After the first request, no request within guard time * life time
+ *      factor reports life guarding lost, once; the next request answers and
+ *      reports it resumed.
+ */
+TEST(canopen_nmt, life_guard)
+{
+    app_st.guard_time_ms_u16 = 100u;
+    app_st.life_factor_u8    = 3u;
+    boot();
+
+    // Not started before the first request.
+    tick(1000u);
+    TEST_ASSERT_NULL(app_event());
+
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+
+    // Each request restarts the life time.
+    tick(299u);
+    guard(CANOPEN_GUARD_TOGGLE | CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+    tick(299u);
+    TEST_ASSERT_NULL(app_event());
+
+    tick(1u);
+    assert_life_event(true);
+
+    tick(1000u);
+    TEST_ASSERT_NULL(app_event());
+
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+    assert_life_event(false);
+    TEST_ASSERT_NULL(app_event());
+
+    tick(300u);
+    assert_life_event(true);
+}
+
+/* life_guard_off:
+ *      A guard time or life time factor of 0 turns life guarding off, and a
+ *      new value takes effect at once.
+ */
+TEST(canopen_nmt, life_guard_off)
+{
+    app_st.guard_time_ms_u16 = 100u;
+    boot();
+
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+    tick(1000u);
+    TEST_ASSERT_NULL(app_event());
+
+    app_st.life_factor_u8    = 2u;
+    app_st.guard_time_ms_u16 = 0u;
+    tick(1000u);
+    TEST_ASSERT_NULL(app_event());
+
+    app_st.guard_time_ms_u16 = 10u;
+    tick(19u);
+    TEST_ASSERT_NULL(app_event());
+    tick(1u);
+    assert_life_event(true);
+}
+
+/* life_guard_reset_comm:
+ *      A communication reset stops life guarding until the next request.
+ */
+TEST(canopen_nmt, life_guard_reset_comm)
+{
+    app_st.guard_time_ms_u16 = 10u;
+    app_st.life_factor_u8    = 1u;
+    boot();
+
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+
+    nmt(CANOPEN_NMT_RESET_COMM, NODE_ID);
+    clear_app_events();
+    tick(100u);
+    TEST_ASSERT_NULL(app_event());
+
+    (void)flush_bus();
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+    tick(10u);
+    assert_life_event(true);
+}
+
+/* guard_pool_empty:
+ *      An answer that finds the pool empty is counted, not sent, and the
+ *      toggle bit stays: the next answer has the toggle bit the lost one had.
+ */
+TEST(canopen_nmt, guard_pool_empty)
+{
+    can_frame_event_tst *e_pst      = NULL;
+    void                *events_apv[POOL_EVENT_CNT];
+    uint16_t            i;
+
+    boot();
+
+    e_pst = CRF_NEW(SIG_CAN_RX);
+    TEST_ASSERT_NOT_NULL(e_pst);
+    memset(&e_pst->frame_st, 0, sizeof(e_pst->frame_st));
+    e_pst->frame_st.header_un.bit_st.id_u11 = CANOPEN_COB_NODE_GUARD + NODE_ID;
+    e_pst->frame_st.header_un.bit_st.rtr_u1 = 1u;
+
+    for (i = 0u; i < POOL_EVENT_CNT - 1u; i++)
+    {
+        events_apv[i] = pool_ast[0].new(&pool_ast[0]);
+    }
+
+    CRF_POST(e_pst, &canopen_st);
+    run();
+
+    TEST_ASSERT_EQUAL(1, canopen_st.tx_fail_cnt_u16);
+    TEST_ASSERT_EQUAL(0, flush_bus());
+
+    for (i = 0u; i < POOL_EVENT_CNT - 1u; i++)
+    {
+        TEST_ASSERT_TRUE(pool_ast[0].gc(&pool_ast[0], events_apv[i]));
+    }
+
+    guard(CANOPEN_NMT_STATE_PRE_OPERATIONAL);
+}
+
 TEST_GROUP_RUNNER(canopen_nmt)
 {
     RUN_TEST_CASE(canopen_nmt, boot_up);
@@ -736,4 +981,12 @@ TEST_GROUP_RUNNER(canopen_nmt)
     RUN_TEST_CASE(canopen_nmt, sdo_other_frames);
     RUN_TEST_CASE(canopen_nmt, sdo_timeout);
     RUN_TEST_CASE(canopen_nmt, sdo_pool_empty);
+    RUN_TEST_CASE(canopen_nmt, guard_answer);
+    RUN_TEST_CASE(canopen_nmt, guard_toggle_reset);
+    RUN_TEST_CASE(canopen_nmt, guard_other_frames);
+    RUN_TEST_CASE(canopen_nmt, guard_invalid_config);
+    RUN_TEST_CASE(canopen_nmt, life_guard);
+    RUN_TEST_CASE(canopen_nmt, life_guard_off);
+    RUN_TEST_CASE(canopen_nmt, life_guard_reset_comm);
+    RUN_TEST_CASE(canopen_nmt, guard_pool_empty);
 }
